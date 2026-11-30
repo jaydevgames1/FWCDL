@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits – FWCDL</title>
+<meta name="description" content="The people behind FWCDL, the counter makers, and where the data comes from.">
+<meta property="og:title" content="Credits – FWCDL">
+<meta property="og:description" content="The people behind FWCDL, the counter makers, and where the data comes from.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#0b0b0b;--line:#1c1c1c;--mute:#8d8d8d;--a:#00e5ff;--fd:'Big Shoulders Display','Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:#000;color:#ececec;font-family:var(--fb)}
+.wrap{max-width:880px;margin:0 auto;padding:32px 24px}
+a{color:inherit;text-decoration:none}
+h1{margin:8px 0 0;font:800 clamp(44px,8vw,72px)/1 var(--fd);text-transform:uppercase}
+.human{margin:18px 0 0;padding:12px 16px;border:1px solid var(--a);border-radius:8px;font-weight:600;letter-spacing:.02em}
+h2{margin:44px 0 14px;font-size:13px;letter-spacing:.14em;color:var(--mute);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px}
+.card.f{border-color:#0a5560}
+.av{width:48px;height:48px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font:700 22px var(--fd);color:var(--a);flex:none;object-fit:cover}
+.nm{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.rl{font-size:12px;letter-spacing:.1em;color:var(--a);margin-top:2px}
+.thx{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--panel)}
+.thx b{display:block;font-size:17px}.thx span{color:var(--mute);font-size:14px}
+.thx a{color:var(--a);border-bottom:1px solid var(--a)}
+.empty{color:var(--mute)}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<div class="wrap">
+<h1>Credits</h1>
+<p class="human">This was made by a REAL HUMAN not a ROBO CHUD</p>
+<h2>CO-FOUNDERS</h2><div class="grid" id="founders"><p class="empty">Loading…</p></div>
+<h2>ADMINS</h2><div class="grid" id="admins"><p class="empty">Loading…</p></div>
+<h2>COUNTER MAKERS</h2><div class="grid" id="makers"><p class="empty">Loading…</p></div>
+<h2>THANKS</h2><div class="grid" id="thanks"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+// EDIT THIS LIST to change the thank-you cards: [title, text, optional link]
+var THANKS=[
+['AREDL','The level list, positions and verification data come from the All Rated Extreme Demon List.','https://aredl.net'],
+['Frame window counter makers','Everyone who made the counter videos shown on the site.',null]
+];
+var C=window.FWCDL,$=function(i){return document.getElementById(i)};
+C.mountHeader('credits');
+function card(s,f){
+var d=document.createElement('div');d.className='card'+(f?' f':'');
+var av;
+if(s.avatar_url){av=document.createElement('img');av.src=s.avatar_url;av.alt='';av.width=48;av.height=48;av.className='av'}
+else{av=document.createElement('div');av.className='av';av.textContent=(s.display_name||'?').charAt(0).toUpperCase()}
+var t=document.createElement('div'),n=document.createElement('div'),r=document.createElement('div');
+n.className='nm';n.textContent=s.display_name||'Unknown';r.className='rl';r.textContent=s.role==='founder'?'CO-FOUNDER':s.role==='maker'?s.count+(s.count===1?' COUNTER':' COUNTERS'):'ADMIN';
+t.append(n,r);d.append(av,t);return d}
+function fill(id,list,f){var b=$(id);b.innerHTML='';
+if(!list.length){b.innerHTML='<p class="empty">Nobody listed yet.</p>';return}
+list.forEach(function(s){b.appendChild(card(s,f))})}
+THANKS.forEach(function(t){
+var d=document.createElement('div');d.className='thx';
+var b=document.createElement('b'),s=document.createElement('span');b.textContent=t[0];s.textContent=t[1]+' ';
+if(t[2]){var a=document.createElement('a');a.href=t[2];a.target='_blank';a.rel='noopener';a.textContent='Visit';s.appendChild(a)}
+d.append(b,s);$('thanks').appendChild(d)});
+(async function(){
+if(!C.configured()){fill('founders',[]);fill('admins',[]);fill('makers',[]);return}
+var sb=C.sb(),r=await sb.from('staff').select('*').order('sort_order');
+if(r.error){$('founders').innerHTML='<p class="empty">Could not load: '+C.esc(r.error.message)+'</p>';$('admins').innerHTML='';return}
+fill('founders',r.data.filter(function(s){return s.role==='founder'}),true);
+fill('admins',r.data.filter(function(s){return s.role!=='founder'}),false);
+var cr=await sb.from('counters').select('counter_by');
+if(cr.error){$('makers').innerHTML='<p class="empty">Could not load.</p>';return}
+var m={};cr.data.forEach(function(x){var k=(x.counter_by||'').trim();if(!k)return;var l=k.toLowerCase();(m[l]=m[l]||{display_name:k,role:'maker',count:0}).count++});
+fill('makers',Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.count-a.count||a.display_name.localeCompare(b.display_name)}),false)})();
+</script>
+</body>
+</html>

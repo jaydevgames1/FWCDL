@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Graph – FWCDL</title>
+<meta name="description" content="Plot rank or verification date against precision for every counted level.">
+<meta property="og:title" content="Graph – FWCDL">
+<meta property="og:description" content="Plot rank or verification date against precision for every counted level.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#0b0b0b;--line:#1c1c1c;--mute:#8d8d8d;--a:#00e5ff;--fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:#000;color:#ececec;font-family:var(--fb)}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+main{padding:24px 40px 60px;max-width:1200px;margin:0 auto}
+h1{margin:0;font:800 clamp(38px,6vh,56px)/1 var(--fd);text-transform:uppercase}
+.ctl{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0;align-items:flex-end}
+.ctl label.l{display:block;font-size:12px;letter-spacing:.12em;color:var(--mute);margin-bottom:6px}
+input[type=search]{background:var(--panel);border:1px solid #2c2c2c;border-radius:4px;min-height:40px;padding:0 12px;min-width:230px}
+select{background:var(--panel);border:1px solid #2c2c2c;border-radius:4px;min-height:40px;padding:0 12px;min-width:190px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#00e5ff}
+.box{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px}
+svg{display:block;width:100%;height:auto}
+.ax{stroke:#2a2a2a}.tx{fill:#8d8d8d;font:12px 'Barlow',sans-serif}.tt{fill:#8d8d8d;font:600 12px 'Barlow',sans-serif;letter-spacing:.1em}
+.ln{fill:none;stroke:#555;stroke-width:1.5}
+circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke-width:2.5}
+.tip{position:absolute;z-index:5;pointer-events:none;min-width:190px;max-width:260px;background:#000;border:1px solid #333;border-radius:8px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.7);font-size:13px}
+.tip .h{display:flex;align-items:center;gap:8px;color:var(--a);font-size:12px;letter-spacing:.08em;font-weight:600}
+.tip .h i{width:10px;height:10px;border-radius:50%;border:1px solid #777;flex:none}
+.tip .n{font:800 22px/1.1 var(--fd);margin:4px 0 6px;text-transform:uppercase;overflow-wrap:anywhere}
+.tip .r{display:flex;justify-content:space-between;gap:12px;color:var(--mute);padding:1px 0}.tip .r b{color:#ececec;font-weight:600;text-align:right}
+.note{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media(max-width:640px){main{padding:20px 12px}}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main>
+<h1>Graph</h1>
+<div class="ctl">
+<div><label class="l" for="xs">X AXIS</label><select id="xs"><option value="rank">Rank</option><option value="date">Date verified</option></select></div>
+<div><label class="l" for="ys">Y AXIS</label><select id="ys"><option value="precision">Precision (σ/s)</option><option value="reliability">Reliability</option></select></div>
+<div><label class="l" for="sh">SHOW</label><select id="sh"><option value="all">All counters</option><option value="nan">NaN only</option><option value="alt">Non-NaN only</option></select></div>
+<div><label class="l" for="hl">HIGHLIGHT LEVEL</label><input id="hl" type="search" list="hll" placeholder="Type a level name or rank" autocomplete="off"><datalist id="hll"></datalist></div>
+<label class="chk"><input type="checkbox" id="cn" checked>Connect dots</label>
+<label class="chk"><input type="checkbox" id="ol">Ignore outliers</label>
+</div>
+<div class="box" id="box"><div id="chart"><p class="note">Loading…</p></div><div class="tip" id="tip" hidden></div></div>
+<div class="legend"><span><i style="background:#22c55e"></i>NaN counter (default)</span><span><i style="background:#f97316"></i>Other counter (default)</span><span>Admins can set a custom colour per level.</span></div>
+<p class="note" id="st"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)};
+C.mountHeader('graph');
+var LV=[],BY={},DET={},P=[],started=false,W=900,H=460,M={l:58,r:22,t:16,b:44};
+function ticks(lo,hi,n){var r=hi-lo||1,s=Math.pow(10,Math.floor(Math.log10(r/n))),e=r/n/s,st=(e<1.5?1:e<3.5?2:e<7.5?5:10)*s,o=[];for(var v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
+function rankTicks(lo,hi,n){var st=Math.max(1,Math.round((hi-lo)/n));if(st>5)st=Math.round(st/5)*5;var o=[];for(var v=Math.ceil(lo/st)*st;v<=hi;v+=st)o.push(v);return o}
+function dateTicks(lo,hi){var o=[],d=new Date(lo),yrs=(hi-lo)/31557600000;
+if(yrs>1.5){for(var y=d.getUTCFullYear()+1;Date.UTC(y,0,1)<=hi;y++)o.push([Date.UTC(y,0,1),String(y)])}
+else{var m=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1));while(m.getTime()<=hi){o.push([m.getTime(),m.toLocaleString('en',{month:'short',year:'2-digit',timeZone:'UTC'})]);m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1))}}
+return o}
+function qt(a,t){var i=(a.length-1)*t,f=Math.floor(i);return a[f]+(a[Math.min(f+1,a.length-1)]-a[f])*(i-f)}
+function vdate(d){var v=d&&d.verifications&&d.verifications[0],s=(v&&(v.submitted_at||v.created_at||v.verified_at||v.date))||(d&&(d.verified_at||d.published_at)),t=Date.parse(s);return isNaN(t)?null:t}
+function dark(c){var n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<45}
+function pts(){
+var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0;
+LV.forEach(function(l){var b=BY[l.id],d=b&&(b.nan||b.alt);if(!d)return;
+if(sh!=='all'&&d.source!==sh)return;
+var x=xm==='rank'?l.position:DET[l.id]&&DET[l.id].t;
+if(x==null){miss++;return}
+var col=C.okc(b.nan&&b.nan.colour)||C.okc(b.alt&&b.alt.colour)||(d.source==='nan'?'#22c55e':'#f97316');
+out.push({l:l,d:d,x:x,y:ym==='precision'?parseFloat(d.precision):+d.reliability,c:col,t:DET[l.id]&&DET[l.id].t})});
+if($('ol').checked&&out.length>4){var ys=out.map(function(a){return a.y}).sort(function(a,b){return a-b}),q1=qt(ys,.25),q3=qt(ys,.75),i=q3-q1,lo=q1-1.5*i,hi=q3+1.5*i,n=out.length;
+out=out.filter(function(a){return a.y>=lo&&a.y<=hi});hid=n-out.length}
+return {p:out,miss:miss,hid:hid}}
+function hm(a,h){return ('#'+a.l.position+' '+a.l.name).toLowerCase().indexOf(h)>-1}
+function draw(){
+var xm=$('xs').value,ym=$('ys').value,r=pts(),p=r.p,ch=$('chart');P=p;$('tip').hidden=true;
+if(!p.length){ch.innerHTML='<p class="note">'+(xm==='date'&&r.miss?'Loading verification dates…':'No data to show.')+'</p>';return}
+var xs=p.map(function(a){return a.x}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs);
+if(x0===x1){x0-=1;x1+=1}
+var yv=p.map(function(a){return a.y}),y1=Math.max.apply(0,yv)*1.05,y0=ym==='reliability'?Math.min(50,Math.min.apply(0,yv)):0;
+var pw=W-M.l-M.r,ph=H-M.t-M.b,X=function(v){return M.l+(v-x0)/(x1-x0)*pw},Y=function(v){return M.t+ph-(v-y0)/(y1-y0)*ph};
+var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scatter plot">';
+ticks(y0,y1,6).forEach(function(v){s+='<line class="ax" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tx" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>'});
+(xm==='rank'?rankTicks(x0,x1,8).map(function(v){return [v,'#'+v]}):dateTicks(x0,x1)).forEach(function(t){s+='<line class="ax" x1="'+X(t[0])+'" x2="'+X(t[0])+'" y1="'+M.t+'" y2="'+(H-M.b)+'"/><text class="tx" x="'+X(t[0])+'" y="'+(H-M.b+18)+'" text-anchor="middle">'+t[1]+'</text>'});
+s+='<text class="tt" x="'+(M.l+pw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+(xm==='rank'?'RANK':'DATE VERIFIED')+'</text><text class="tt" transform="translate(14 '+(M.t+ph/2)+') rotate(-90)" text-anchor="middle">'+(ym==='precision'?'PRECISION (σ/s)':'RELIABILITY')+'</text>';
+if($('cn').checked&&p.length>1){var sp=p.slice().sort(function(a,b){return a.x-b.x});s+='<polyline class="ln" points="'+sp.map(function(a){return X(a.x).toFixed(1)+','+Y(a.y).toFixed(1)}).join(' ')+'"/>'}
+var hl=$('hl').value.trim().toLowerCase(),any=hl&&p.some(function(a){return hm(a,hl)});
+p.forEach(function(a,i){var mt=hl&&hm(a,hl);s+='<a href="/list/#'+a.l.position+'" aria-label="'+E('#'+a.l.position+' '+a.l.name)+'"><circle data-i="'+i+'" cx="'+X(a.x).toFixed(1)+'" cy="'+Y(a.y).toFixed(1)+'" r="'+(mt?11:6)+'" opacity="'+(any&&!mt?.2:1)+'" fill="'+a.c+'" stroke="'+(dark(a.c)?'#ececec':'#000')+'"/></a>'});
+ch.innerHTML=s+'</svg>';
+$('st').textContent=p.length+' levels plotted'+(r.hid?' · '+r.hid+' outlier'+(r.hid>1?'s':'')+' hidden':'')+(r.miss?' · '+r.miss+' waiting on or missing a verification date':'')}
+var tip=$('tip');
+$('chart').addEventListener('mousemove',function(e){
+var c=e.target.closest&&e.target.closest('circle');if(!c){tip.hidden=true;return}
+var a=P[+c.dataset.i],d=a.d,ds=a.t?new Date(a.t).toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'}):null;
+tip.innerHTML='<div class="h"><i style="background:'+a.c+'"></i>'+E(C.rankText(a.l.position))+'</div><div class="n">'+E(a.l.name)+'</div>'+
+'<div class="r"><span>Precision</span><b>'+parseFloat(d.precision).toFixed(2)+' σ/s</b></div><div class="r"><span>Reliability</span><b>'+d.reliability+'</b></div><div class="r"><span>Counter by</span><b>'+E(d.counter_by)+'</b></div><div class="r"><span>Type</span><b>'+(d.source==='nan'?'NaN':'Other')+'</b></div>'+(ds?'<div class="r"><span>Verified</span><b>'+ds+'</b></div>':'');
+tip.hidden=false;
+var b=$('box').getBoundingClientRect(),x=e.clientX-b.left+16,y=e.clientY-b.top+16;
+if(x+tip.offsetWidth>b.width-6)x=e.clientX-b.left-tip.offsetWidth-16;
+if(y+tip.offsetHeight>b.height-6)y=e.clientY-b.top-tip.offsetHeight-16;
+tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px'});
+$('chart').addEventListener('mouseleave',function(){tip.hidden=true});
+async function loadDates(){
+if(started)return;started=true;
+var q=LV.filter(function(l){return BY[l.id]&&!DET[l.id]}),t;
+async function w(){while(q.length){var l=q.shift();
+try{var d=await C.getJSON(C.AREDL_BASE+'/levels/'+l.id);DET[l.id]={t:vdate(d)}}catch(e){DET[l.id]={t:null}}
+if($('xs').value==='date'){clearTimeout(t);t=setTimeout(draw,250)}}}
+await Promise.all([w(),w(),w()]);draw()}
+$('hl').oninput=draw;
+['xs','ys','sh','cn','ol'].forEach(function(i){$(i).onchange=function(){if(i==='xs'&&this.value==='date')loadDates();draw()}});
+(async function(){
+if(!C.configured()){$('chart').innerHTML='<p class="note">Fill in config.js first.</p>';return}
+try{var sb=C.sb();
+var r=await Promise.all([C.levels(),sb.from('counters').select('*')]);if(r[1].error)throw r[1].error;
+LV=r[0].slice(0,C.LIST_SIZE);
+r[1].data.forEach(function(c){var b=BY[c.aredl_level_id]||(BY[c.aredl_level_id]={nan:null,alt:null});if(c.source==='nan')b.nan=c;else if(!b.alt||c.reliability>b.alt.reliability)b.alt=c});
+$('hll').innerHTML=LV.filter(function(l){return BY[l.id]}).map(function(l){return '<option value="#'+l.position+' '+E(l.name)+'">'}).join('');
+draw()}catch(e){$('chart').innerHTML='<p class="note">Could not load: '+E(e.message||e)+'</p>'}})();
+</script>
+</body>
+</html>
