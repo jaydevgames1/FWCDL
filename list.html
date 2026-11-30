@@ -210,7 +210,7 @@ n.textContent=t.name;n.style.color=C.rowColor(d.source,v);
 $('scale').setAttribute('aria-label','Reliability: '+t.name)}
 function renderMain(){
 if(!cur)return;
-var l=cur,b=bk(l),d=dOf(l,src),none=!b.nan&&!b.alt;
+var l=cur,b=bk(l),d=dOf(l,src),none=!b.nan&&!b.alts.length;
 $('kick').textContent=C.rankLabel(l.position);$('title').textContent=l.name;$('stb').textContent=isStar(l)?'★ Starred':'☆ Star';
 renderPill(b);
 var fr=$('frame');

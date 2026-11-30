@@ -45,7 +45,29 @@ window.FWCDL = {
     return null;
   };
   C.name = function (o) { return o ? (o.global_name || o.username || o.name || null) : null; };
+    // ---------- shared: precision (optional) ----------
+  C.hasPrec = function (p) { return p != null && p !== '' && !isNaN(parseFloat(p)); };
+  C.precText = function (p, star) { return C.hasPrec(p) ? parseFloat(p).toFixed(2) + (star ? '*' : '') : '—'; };
 
+  // ---------- shared: reliability tiers ----------
+  C.TIERS = [
+    { k: 'rel',   name: 'Reliable',              min: 90, val: 96, alt: 92, desc: 'The counter can be trusted.' },
+    { k: 'semi',  name: 'Semi-unreliable',       min: 75, val: 82, alt: 82, desc: 'Mostly right, with some doubts.' },
+    { k: 'unrel', name: 'Unreliable',            min: 60, val: 67, alt: 67, desc: 'Serious doubts about the numbers.' },
+    { k: 'bad',   name: 'Completely unreliable', min: 0,  val: 52, alt: 52, desc: 'Not trustworthy. Shown as red.' }
+  ];
+  C.tierOf = function (v) {
+    v = +v;
+    for (var i = 0; i < C.TIERS.length; i++) if (v >= C.TIERS[i].min) return C.TIERS[i];
+    return C.TIERS[C.TIERS.length - 1];
+  };
+  C.tierVal = function (t, src) { return src === 'nan' ? t.val : t.alt; };
+  C.rowColor = function (src, rel) {
+    if (rel == null) return '#ef4444';
+    var k = C.tierOf(rel).k;
+    return k === 'rel' ? (src === 'nan' ? '#22c55e' : '#86efac') : k === 'semi' ? '#facc15' : k === 'unrel' ? '#f97316' : '#ef4444';
+  };
+  C.rgba = function (h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
   // ---------- shared: precision (optional) ----------
   C.hasPrec = function (p) { return p != null && p !== '' && !isNaN(parseFloat(p)); };
   C.precText = function (p, star) { return C.hasPrec(p) ? parseFloat(p).toFixed(2) + (star ? '*' : '') : '—'; };
