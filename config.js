@@ -4,7 +4,8 @@ window.FWCDL = {
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3JlYXNja2NxbXhjcGNzZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMxNDMsImV4cCI6MjExMTQzOTE0M30.OsXvplUiOdV6Cma-hPQcoCK9XoewR7iW4QVAgWUURd0',
   // ====== usually leave these alone ======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
-  LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded)
+    DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',   
+    LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded)        
 };
 (function (C) {
   C.configured = function () { return !/YOUR-/.test(C.SUPABASE_URL + C.SUPABASE_ANON_KEY); };
@@ -47,7 +48,7 @@ window.FWCDL = {
 
   // ---------- shared: precision (optional) ----------
   C.hasPrec = function (p) { return p != null && p !== '' && !isNaN(parseFloat(p)); };
-  C.precText = function (p) { return C.hasPrec(p) ? parseFloat(p).toFixed(2) : '—'; };
+  C.precText = function (p, star) { return C.hasPrec(p) ? parseFloat(p).toFixed(2) + (star ? '*' : '') : '—'; };
 
   // ---------- shared: reliability tiers ----------
   // val = number stored in the DB. Alternates use a slightly lower "Reliable" value so they stay below the NaN counter.
@@ -66,10 +67,59 @@ window.FWCDL = {
   // list / graph colour: NaN green, reliable non-NaN light green, semi/unreliable orange, unusable or none red
   C.rowColor = function (src, rel) {
     if (rel == null) return '#ef4444';
-    var t = C.tierOf(rel);
-    return t.k === 'rel' ? (src === 'nan' ? '#22c55e' : '#86efac') : t.k === 'bad' ? '#ef4444' : '#f97316';
+    var k = C.tierOf(rel).k;
+    return k === 'rel' ? (src === 'nan' ? '#22c55e' : '#86efac') : k === 'semi' ? '#facc15' : k === 'unrel' ? '#f97316' : '#ef4444';
   };
-  C.rgba = function (h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+    // ---------- shared: creators (taken from counters.counter_by) + picker ----------
+  C.creators = function (rows) {
+    var m = {};
+    (rows || []).forEach(function (r) {
+      var k = String(r.counter_by || '').trim(); if (!k) return;
+      var l = k.toLowerCase(); (m[l] = m[l] || { name: k, count: 0 }).count++;
+    });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
+  };
+  // turns a text input into "pick an existing creator, or type a new one"
+  C.creatorPick = function (input, list) {
+    if (!input || input._cp) return;
+    input._cp = true;
+    var wrap = document.createElement('div'), dd = document.createElement('div'), st = document.createElement('div'), items = [], act = -1, skip = false;
+    wrap.className = 'cp'; dd.className = 'cpl'; dd.hidden = true; dd.setAttribute('role', 'listbox'); st.className = 'cps';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input); wrap.appendChild(dd); wrap.appendChild(st);
+    input.setAttribute('autocomplete', 'off');
+    function find(v) { var l = v.trim().toLowerCase(); return list.filter(function (c) { return c.name.toLowerCase() === l; })[0] || null; }
+    function status() {
+      var v = input.value.trim(), f = find(v);
+      st.innerHTML = !v ? '' : f ? '<span class="ok">✓ Existing creator</span> · ' + f.count + ' counter' + (f.count > 1 ? 's' : '') : '<span class="nw">New creator</span> · will be added';
+    }
+    function mark() { [].forEach.call(dd.children, function (b, i) { b.classList.toggle('on', i === act); }); }
+    function paint() {
+      var v = input.value.trim(), l = v.toLowerCase();
+      items = list.filter(function (c) { return !l || c.name.toLowerCase().indexOf(l) > -1; }).slice(0, 8).map(function (c) { return { name: c.name, sub: c.count + ' counter' + (c.count > 1 ? 's' : ''), nw: false }; });
+      if (v && !find(v)) items.push({ name: v, sub: 'Add as new creator', nw: true });
+      act = -1;
+      dd.innerHTML = items.map(function (it, i) { return '<button type="button" class="cpi' + (it.nw ? ' nw' : '') + '" role="option" data-i="' + i + '"><b>' + (it.nw ? '+ ' : '') + C.esc(it.name) + '</b><small>' + C.esc(it.sub) + '</small></button>'; }).join('');
+      dd.hidden = !items.length;
+    }
+    function choose(i) {
+      var it = items[i]; if (!it) return;
+      input.value = it.name; dd.hidden = true; skip = true;
+      input.dispatchEvent(new Event('input', { bubbles: true })); skip = false;
+    }
+    dd.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    dd.addEventListener('click', function (e) { var b = e.target.closest('.cpi'); if (b) choose(+b.dataset.i); });
+    input.addEventListener('focus', paint);
+    input.addEventListener('blur', function () { dd.hidden = true; });
+    input.addEventListener('input', function () { status(); if (!skip && document.activeElement === input) paint(); });
+    input.addEventListener('keydown', function (e) {
+      if (dd.hidden) { if (e.key === 'ArrowDown') paint(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark(); }
+      else if (e.key === 'Enter' && act > -1) { e.preventDefault(); choose(act); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dd.hidden = true; }
+    });
+    status();
+  };
 
   // ---------- shared: logo, favicon, header + nav ----------
   C.LOGO = '<svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 12V4h8M28 4h8v8M36 28v8h-8M12 36H4v-8" stroke="#ececec" stroke-width="2.5"/><g fill="#ececec" opacity=".55"><rect x="8.5" y="15" width="3" height="10"/><rect x="13.5" y="13" width="3" height="14"/><rect x="23.5" y="13" width="3" height="14"/><rect x="28.5" y="15" width="3" height="10"/></g><rect x="18.5" y="9" width="3" height="22" fill="#00e5ff"/></svg>';
@@ -96,6 +146,10 @@ window.FWCDL = {
       ".nav a{display:flex;align-items:center;padding:0 14px;height:100%;color:#fff;font:600 16px 'Barlow',sans-serif;border-bottom:3px solid transparent;text-decoration:none}" +
       ".nav a:hover{background:#0b0b0b}.nav a[aria-current='page']{border-bottom-color:#00e5ff}" +
       ".acct{display:flex;align-items:center;gap:12px}" +
+            ".dsc{min-height:36px;padding:0 14px;border-radius:999px;background:#5865F2;color:#fff;display:inline-flex;align-items:center;font:600 13px 'Barlow',sans-serif;text-decoration:none;white-space:nowrap}.dsc:hover{filter:brightness(1.12)}.dsc .sm{display:none}" +
+      ".cp{position:relative}.cpl{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:8px;z-index:60;max-height:260px;overflow-y:auto;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.cpl[hidden]{display:none}" +
+      ".cpi{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;background:none;border:0;border-radius:4px;color:#ececec;font:500 14px 'Barlow',sans-serif;text-align:left;cursor:pointer}.cpi b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpi small{color:#8d8d8d;font-size:12px;flex:none}.cpi:hover,.cpi.on{background:#151515}.cpi.nw b{color:#00e5ff}" +
+      ".cps{margin-top:6px;font:13px 'Barlow',sans-serif;color:#8d8d8d}.cps:empty{display:none}.cps .ok{color:#4ade80}.cps .nw{color:#00e5ff}" +
       ".hc{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#00e5ff;color:#000;font:600 13px 'Barlow',sans-serif;cursor:pointer}.hc:hover{filter:brightness(1.1)}.hc .sm{display:none}" +
       ".pf,.bellw{position:relative}.pfb,.bell{width:40px;height:40px;border-radius:50%;border:2px solid #2c2c2c;background:#0b0b0b;padding:0;cursor:pointer;overflow:visible;color:#00e5ff;font:700 18px 'Barlow Condensed',sans-serif;display:flex;align-items:center;justify-content:center}" +
       ".pfb{overflow:hidden}.bell{color:#ececec}" +
@@ -114,13 +168,13 @@ window.FWCDL = {
       ".ne{padding:16px 14px;color:#8d8d8d;font:14px 'Barlow',sans-serif}" +
       "@media(max-width:700px){.bar{flex-wrap:wrap;height:auto;gap:0;padding:0 12px}.brand{height:56px}.acct{margin-left:auto;height:56px;gap:10px}" +
       ".nav{order:3;width:100%;height:46px;margin:0;border-top:1px solid #1c1c1c}.nav a{flex:1;justify-content:center;padding:0 6px;font-size:15px}" +
-      ".hc .lg{display:none}.hc .sm{display:inline}.np{position:fixed;left:8px;right:8px;top:60px;width:auto}.pfm{min-width:180px}}";
+            ".hc .lg,.dsc .lg{display:none}.hc .sm,.dsc .sm{display:inline}.np{position:fixed;left:8px;right:8px;top:60px;width:auto}.pfm{min-width:180px}}";
     document.head.appendChild(s);
     var el = document.getElementById('hdr');
     el.className = 'bar';
     el.innerHTML = '<a class="brand" href="/home" aria-label="FWCDL home">' + C.LOGO + '<b>FWC<i>DL</i></b></a><nav class="nav" aria-label="Pages">' +
       C.NAV.map(function (n) { return '<a href="' + n[2] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') +
-      '</nav><div class="acct" id="acct"><div class="bellw" id="bellw"></div><div id="acctp"></div></div>';
+            '</nav><div class="acct" id="acct"><a class="dsc" id="dsc" href="' + C.esc(C.DISCORD_URL || '#') + '" target="_blank" rel="noopener noreferrer"><span class="lg">Official Discord Server</span><span class="sm">Discord</span></a><div class="bellw" id="bellw"></div><div id="acctp"></div></div>';
     if (!C.configured() || typeof supabase === 'undefined') return;
     var sb = C.sb(), acct = document.getElementById('acctp');
 

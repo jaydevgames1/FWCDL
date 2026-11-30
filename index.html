@@ -103,7 +103,8 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <ul class="tiers">
 <li><i style="background:#22c55e"></i>NaN counter, reliable</li>
 <li><i style="background:#86efac"></i>Other counter, reliable</li>
-<li><i style="background:#f97316"></i>Semi-unreliable or unreliable</li>
+<li><i style="background:#facc15"></i>Semi-unreliable</li>
+<li><i style="background:#f97316"></i>Unreliable</li>
 <li><i style="background:#ef4444"></i>Completely unreliable, or no counter</li>
 </ul></div>
 <div class="card"><h3>Rank labels</h3><p>The top 150 show their <b>Pointercrate</b> rank. Anything lower shows its <b>AREDL</b> rank.</p></div>
@@ -162,7 +163,7 @@ var best=Object.keys(lv).map(function(k){return lv[k]}),nn=d.filter(function(r){
 var cards=[[best.length,'Levels with a counter'],[nn,'NaN counters'],[d.length-nn,'Alternate videos']];
 $('stats').innerHTML=cards.map(function(c){return '<div class="card"><div class="num">'+c[0]+'</div><p>'+c[1]+'</p></div>'}).join('');
 var top=best.filter(function(r){return C.hasPrec(r.precision)}).sort(function(a,b){return parseFloat(b.precision)-parseFloat(a.precision)}).slice(0,5);
-$('top').innerHTML=top.length?top.map(function(r){return row(r,pos[r.aredl_level_id],C.precText(r.precision))}).join(''):'<p class="empty">Nothing yet.</p>';
+$('top').innerHTML=top.length?top.map(function(r){return row(r,pos[r.aredl_level_id],C.precText(r.precision,r.precision_star))}).join(''):'<p class="empty">Nothing yet.</p>';
 var nw=d.slice().sort(function(a,b){return Date.parse(b.created_at)-Date.parse(a.created_at)}).slice(0,5);
 $('new').innerHTML=nw.length?nw.map(function(r){return row(r,pos[r.aredl_level_id],new Date(r.created_at).toLocaleDateString('en',{month:'short',day:'numeric'}))}).join(''):'<p class="empty">Nothing yet.</p>';
 }catch(e){$('stats').innerHTML='<div class="card empty">Could not load live stats.</div>';$('top').innerHTML=$('new').innerHTML=''}})();

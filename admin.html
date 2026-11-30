@@ -137,7 +137,7 @@ var r=await fetch('/.netlify/functions/notify',{method:'POST',headers:{'Content-
 if(!r.ok)throw new Error((await r.text())||r.status);
 return true}catch(e){toast('Saved, but the Discord post failed: '+(e.message||e),true);return false}}
 function post(kind,row,l,custom){var nm=l?l.name:(row.level_name||'Unknown level');
-return announce(HD[kind],['**'+nm+'**'+(l?' ('+C.rankText(l.position)+')':''),(C.hasPrec(row.precision)?'Precision '+Number(row.precision).toFixed(2)+' σ/s':'Precision not measured')+' · '+C.tierOf(row.reliability).name+' · '+(row.source==='nan'?'NaN':'Alternate')+' counter by '+row.counter_by,l&&kind!=='removed'?'<'+location.origin+'/list/#'+l.position+'>':''],custom)}
+return announce(HD[kind],['**'+nm+'**'+(l?' ('+C.rankText(l.position)+')':''),(C.hasPrec(row.precision)?'Precision '+Number(row.precision).toFixed(2)+(row.precision_star?'*':'')+' σ/s':'Precision not measured')+' · '+C.tierOf(row.reliability).name+' · '+(row.source==='nan'?'NaN':'Alternate')+' counter by '+row.counter_by,l&&kind!=='removed'?'<'+location.origin+'/list/#'+l.position+'>':''],custom)}
 function annOn(){return !!($('anc')&&$('anc').checked)}
 function annNote(){return $('anm')?$('anm').value.trim():''}
 function annHTML(on){return '<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="anc" style="width:18px;min-height:18px"'+(on?' checked':'')+'>POST TO #FWCDL-CHANGELOGS</label><input id="anm" maxlength="500" placeholder="Custom message (optional)" style="margin-top:8px"><p class="note">Pings the changelog role. Leave the message empty to post just the update.</p></div>'}
@@ -199,6 +199,7 @@ var h='';
 if(!o.fixed)h+='<div class="f"><label for="vurl">Video link</label><div class="rowf"><input id="vurl" type="url" placeholder="Paste a YouTube link" value="'+E(o.vurl||'')+'"><button class="btn" type="button" id="yb">Find on YouTube</button></div><div id="yts"></div></div><div id="pvw"></div><div class="f"><label for="by">Counter by</label><input id="by" maxlength="80" value="'+E(o.by||'')+'"></div>';
 h+='<div class="f"><div class="lbl">TYPE</div><div class="pill" role="group" aria-label="Type"><button type="button" id="tN">NaN</button><button type="button" id="tA2">Alternate</button></div><p class="note" id="tnote"></p></div>';
 h+='<div class="f"><label for="prec">Precision (σ/s)<span class="opt">optional</span></label><input id="prec" type="number" step="0.01" min="0" max="999.99" placeholder="Leave empty if not measured" value="'+E(o.prec==null?'':o.prec)+'"></div>';
+if(!o.fixed)h+='<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pstar" style="width:18px;min-height:18px"'+(o.star?' checked':'')+'>ADD AN ASTERISK (*) TO THE PRECISION</label><p class="note">Use this when the score is very deceptive. It shows as 412.57* and a warning appears under it on the list.</p></div>';
 if(!o.nofw)h+='<div class="f"><div class="lbl">FRAME WINDOWS</div><div id="fw"></div><button type="button" class="chip" id="fwadd" style="margin-top:8px">+ Add row</button><p class="note">Each row is a frame count (1:), a range (0-1:) or open-ended (12+:, press +). Pick a colour per row or leave Auto. Order is automatic, lowest first.</p></div>';
 if(!o.nofw)h+='<div class="f"><div class="lbl">DOT COLOUR (GRAPH)</div>'+C.colHTML('dc','Default (by reliability)')+'</div>';
 h+='<div class="f"><div class="lbl">RELIABILITY<output id="relo"></output></div>'
@@ -230,7 +231,7 @@ var nr=others(isNan)[0];
 function paintPv(){
 var l=lvlCtx(),c=C.rowColor(ty,rv),by=$('by')?$('by').value.trim():(curS?curS.counter_by:''),pr=$('prec').value,p=$('pvr');
 p.style.setProperty('--g',C.rgba(c,.5));
-p.innerHTML='<span class="rk">#'+(l?l.position:'—')+'</span><span class="nm">'+E(l?l.name:((curS&&curS.level_name)||'Level'))+'</span><span class="meta"><span class="au">'+E(by||'Counter by')+'</span><span class="pr">'+(pr===''||isNaN(parseFloat(pr))?'—':parseFloat(pr).toFixed(2))+'</span></span>'}
+p.innerHTML='<span class="rk">#'+(l?l.position:'—')+'</span><span class="nm">'+E(l?l.name:((curS&&curS.level_name)||'Level'))+'</span><span class="meta"><span class="au">'+E(by||'Counter by')+'</span><span class="pr">'+(pr===''||isNaN(parseFloat(pr))?'—':parseFloat(pr).toFixed(2)+($('pstar')&&$('pstar').checked?'*':''))+'</span></span>'}
 function paintRel(){
 var t=C.tierOf(rv);
 [].forEach.call(document.querySelectorAll('.tl'),function(b){var x=C.TIERS.filter(function(z){return z.k===b.dataset.k})[0];
@@ -251,7 +252,8 @@ $('tN').onclick=function(){ty='nan';paint()};$('tA2').onclick=function(){ty='alt
 $('tprev').onclick=function(){step(-1)};$('tnext').onclick=function(){step(1)};
 [].forEach.call(document.querySelectorAll('.tl'),function(b){b.onclick=function(){setTier(b.dataset.k)}});
 $('tiers').addEventListener('keydown',function(e){var d=(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:(e.key==='ArrowRight'||e.key==='ArrowDown')?1:0;if(!d)return;e.preventDefault();step(d)});
-$('prec').oninput=paintPv;if($('by'))$('by').oninput=paintPv;
+$('prec').oninput=paintPv;if($('by'))$('by').oninput=paintPv;if($('pstar'))$('pstar').onchange=paintPv;
+if($('by'))C.creatorPick($('by'),C.creators([].concat.apply([],Object.keys(CT).map(function(k){return CT[k]}))));
 if($('vurl')){$('vurl').oninput=preview;$('yb').onclick=ytSearch}
 if($('fw')){C.fwSort(editing&&editing.windows).forEach(addFW);$('fwadd').onclick=function(){addFW()}}
 if(document.querySelector('.col.dc'))C.colSet(document.querySelector('.col.dc'),editing&&editing.colour);
@@ -273,8 +275,8 @@ var l=cur,rs=rows(l).slice().sort(function(a,b){return (isNan(b)?1:0)-(isNan(a)?
 var h='<p class="kick">'+C.rankLabel(l.position)+'</p><h1>'+E(l.name)+'</h1><h2>Counters on this level</h2>';
 if(!rs.length)h+='<p class="note">None yet. Add the first one below.</p>';
 rs.forEach(function(r){var t=ytThumb(r.video_url),nw=(r.windows||[]).length;
-h+='<div class="cc"><a class="th" href="'+E(safeUrl(r.video_url)?r.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+(t?'<img src="'+t+'" alt="">':'<span>Open</span>')+'</a><div class="ci"><div><span class="tag'+(isNan(r)?' n':'')+'">'+(isNan(r)?'NaN':'ALT')+'</span> <b>'+E(r.counter_by)+'</b></div><div class="note">'+(C.hasPrec(r.precision)?'Precision '+C.precText(r.precision)+' σ/s':'Precision not set')+' · <span style="color:'+C.rowColor(r.source,r.reliability)+'">'+C.tierOf(r.reliability).name+'</span> ('+r.reliability+') · '+(nw?nw+' frame window rows':'no frame windows')+'</div></div><div class="ca"><button class="chip" type="button" data-e="'+r.id+'">Edit</button><button class="chip dng" type="button" data-d="'+r.id+'">Delete</button></div></div>'});
-h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,rel:editing.reliability}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
+h+='<div class="cc"><a class="th" href="'+E(safeUrl(r.video_url)?r.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+(t?'<img src="'+t+'" alt="">':'<span>Open</span>')+'</a><div class="ci"><div><span class="tag'+(isNan(r)?' n':'')+'">'+(isNan(r)?'NaN':'ALT')+'</span> <b>'+E(r.counter_by)+'</b></div><div class="note">'+(C.hasPrec(r.precision)?'Precision '+C.precText(r.precision,r.precision_star)+' σ/s':'Precision not set')+' · <span style="color:'+C.rowColor(r.source,r.reliability)+'">'+C.tierOf(r.reliability).name+'</span> ('+r.reliability+') · '+(nw?nw+' frame window rows':'no frame windows')+'</div></div><div class="ca"><button class="chip" type="button" data-e="'+r.id+'">Edit</button><button class="chip dng" type="button" data-d="'+r.id+'">Delete</button></div></div>'});
+h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,star:editing.precision_star,rel:editing.reliability}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
 return h}
 function bindLevel(){
 bindCtl();preview();
@@ -283,7 +285,7 @@ var ws=readFW();
 if(!ws)return toast('Frame windows: every row needs a "from" and an amount, and "to" can\'t be lower than "from".',true);
 var pv=$('prec').value.trim(),pn=pv===''?null:parseFloat(pv);
 if(pv!==''&&isNaN(pn))return toast('Precision must be a number, or empty.',true);
-var row={aredl_level_id:cur.id,gd_level_id:cur.level_id||null,level_name:cur.name,source:ty,video_url:$('vurl').value.trim(),counter_by:$('by').value.trim(),precision:pn,reliability:rv,windows:ws,colour:C.colGet(document.querySelector('.col.dc'))};
+var row={aredl_level_id:cur.id,gd_level_id:cur.level_id||null,level_name:cur.name,source:ty,video_url:$('vurl').value.trim(),counter_by:$('by').value.trim(),precision:pn,precision_star:pn!==null&&!!($('pstar')&&$('pstar').checked),reliability:rv,windows:ws,colour:C.colGet(document.querySelector('.col.dc'))};
 if(!row.video_url||!row.counter_by)return toast('Fill in the link and who made it.',true);
 if(!safeUrl(row.video_url))return toast('The video link must start with https://',true);
 var go=annOn(),note=annNote(),was=!!editing,x=editing?await sb.from('counters').update(row).eq('id',editing.id):await sb.from('counters').insert(row);
@@ -297,10 +299,12 @@ if(!confirm('Delete this counter?'+(go?' It will also be announced in Discord.':
 var x=await sb.from('counters').delete().eq('id',b.dataset.d);if(x.error)return toast(x.error.message,true);
 var posted=go&&r0?await post('removed',r0,cur,note):null;
 if(posted!==false)toast('Deleted'+(posted?' · posted to Discord':''));await load()}})}
+function creatorNote(n){var t=String(n||'').trim().toLowerCase(),f=C.creators([].concat.apply([],Object.keys(CT).map(function(k){return CT[k]}))).filter(function(c){return c.name.toLowerCase()===t})[0];
+return '<p class="note">'+(f?'<span style="color:#4ade80">✓ Existing creator</span> ('+f.count+' counter'+(f.count>1?'s':'')+')':'<span style="color:#00e5ff">New creator.</span> It will be added on approval.')+'</p>'}
 function suggPanel(){
 var s=curS,l=lvlOf(s.aredl_level_id),id=C.ytId(s.video_url);
 return '<p class="kick">'+(l?C.rankLabel(l.position):'SUGGESTION')+'</p><h1>'+E(s.level_name||'Unknown level')+'</h1><div class="sgrid"><div>'+(id?pvHTML(id):'')+'<p class="note"><a href="'+E(safeUrl(s.video_url)?s.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+E(s.video_url)+'</a></p></div><div>'
-+'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p><p class="note">Precision they gave: '+(C.hasPrec(s.precision)?Number(s.precision).toFixed(2)+' σ/s':'not given')+'</p>'+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
++'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p>'+creatorNote(s.counter_by)+'<p class="note">Precision they gave: '+(C.hasPrec(s.precision)?Number(s.precision).toFixed(2)+' σ/s':'not given')+'</p>'+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
 +'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision})+'<div class="f"><label for="anote">Note to the submitter (optional, shown in their notifications)</label><input id="anote" maxlength="200"></div>'+annHTML(true)+'<p class="note">You will be taken to the new counter afterwards to add frame windows and a colour.</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
 +'<div class="card"><h2>Or reject</h2><label for="why" class="lbl">REASON (SHOWN TO THE SUBMITTER)</label><input id="why" maxlength="200" style="margin-top:6px"><div class="row"><button class="btn" type="button" id="no">Reject</button></div></div></div></div>'}
 function bindSugg(){
@@ -322,6 +326,7 @@ if(v==null||v==='')return 'none';
 if(k==='reliability')return C.tierOf(v).name+' ('+v+')';
 if(k==='windows')return (Array.isArray(v)?v.length:0)+' rows';
 if(k==='precision')return Number(v).toFixed(2)+' σ/s';
+if(typeof v==='boolean')return v?'yes':'no';
 if(k==='source')return v==='nan'?'NaN':'Alternate';
 var s=String(v);return s.length>50?s.slice(0,47)+'…':s}
 function auBody(r){

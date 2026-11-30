@@ -57,7 +57,7 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 <label class="chk"><input type="checkbox" id="ol">Ignore outliers</label>
 </div>
 <div class="box" id="box"><div id="chart"><p class="note">Loading…</p></div><div class="tip" id="tip" hidden></div></div>
-<div class="legend"><span><i style="background:#22c55e"></i>NaN counter (reliable)</span><span><i style="background:#86efac"></i>Other counter (reliable)</span><span><i style="background:#f97316"></i>Semi-unreliable / unreliable</span><span><i style="background:#ef4444"></i>Completely unreliable</span><span>Admins can set a custom colour per level.</span></div>
+<div class="legend"><span><i style="background:#22c55e"></i>NaN counter (reliable)</span><span><i style="background:#86efac"></i>Other counter (reliable)</span><span><i style="background:#facc15"></i>Semi-unreliable</span><span><i style="background:#f97316"></i>Unreliable</span><span><i style="background:#ef4444"></i>Completely unreliable</span><span>Admins can set a custom colour per level.</span></div>
 <p class="note" id="st"></p>
 <p class="note hint">Tap a dot for details, tap it again to open the level.</p>
 </main>
@@ -78,12 +78,11 @@ function vdate(d){var v=d&&d.verifications&&d.verifications[0],s=(v&&(v.submitte
 function dark(c){var n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<45}
 function pts(){
 var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0,nop=0;
-LV.forEach(function(l){var b=BY[l.id],d=b&&(b.nan||b.alt);if(!d)return;
-if(sh!=='all'&&d.source!==sh)return;
+LV.forEach(function(l){var b=BY[l.id],d=b&&(sh==='nan'?b.nan:sh==='alt'?b.alts[0]:(b.nan||b.alts[0]));if(!d)return;
 if(ym==='precision'&&!C.hasPrec(d.precision)){nop++;return}
 var x=xm==='rank'?l.position:DET[l.id]&&DET[l.id].t;
 if(x==null){miss++;return}
-var col=C.okc(b.nan&&b.nan.colour)||C.okc(b.alt&&b.alt.colour)||C.rowColor(d.source,d.reliability);
+var col=C.okc(d.colour)||C.okc(b.nan&&b.nan.colour)||C.rowColor(d.source,d.reliability);
 out.push({l:l,d:d,x:x,y:ym==='precision'?parseFloat(d.precision):+d.reliability,c:col,t:DET[l.id]&&DET[l.id].t})});
 if($('ol').checked&&out.length>4){var ys=out.map(function(a){return a.y}).sort(function(a,b){return a-b}),q1=qt(ys,.25),q3=qt(ys,.75),i=q3-q1,lo=q1-1.5*i,hi=q3+1.5*i,n=out.length;
 out=out.filter(function(a){return a.y>=lo&&a.y<=hi});hid=n-out.length}
@@ -110,7 +109,7 @@ var tip=$('tip'),tapped=null;
 function showTip(c,cx,cy){
 var a=P[+c.dataset.i],d=a.d,ds=a.t?new Date(a.t).toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'}):null;
 tip.innerHTML='<div class="h"><i style="background:'+a.c+'"></i>'+E(C.rankText(a.l.position))+'</div><div class="n">'+E(a.l.name)+'</div>'+
-'<div class="r"><span>Precision</span><b>'+(C.hasPrec(d.precision)?C.precText(d.precision)+' σ/s':'N/A')+'</b></div><div class="r"><span>Reliability</span><b>'+E(C.tierOf(d.reliability).name)+' ('+d.reliability+')</b></div><div class="r"><span>Counter by</span><b>'+E(d.counter_by)+'</b></div><div class="r"><span>Type</span><b>'+(d.source==='nan'?'NaN':'Other')+'</b></div>'+(ds?'<div class="r"><span>Verified</span><b>'+ds+'</b></div>':'');
+'<div class="r"><span>Precision</span><b>'+(C.hasPrec(d.precision)?C.precText(d.precision,d.precision_star)+' σ/s':'N/A')+'</b></div><div class="r"><span>Reliability</span><b>'+E(C.tierOf(d.reliability).name)+' ('+d.reliability+')</b></div><div class="r"><span>Counter by</span><b>'+E(d.counter_by)+'</b></div><div class="r"><span>Type</span><b>'+(d.source==='nan'?'NaN':'Other')+'</b></div>'+(ds?'<div class="r"><span>Verified</span><b>'+ds+'</b></div>':'');
 tip.hidden=false;
 var b=$('box').getBoundingClientRect(),x=cx-b.left+16,y=cy-b.top+16;
 if(x+tip.offsetWidth>b.width-6)x=cx-b.left-tip.offsetWidth-16;
@@ -134,7 +133,8 @@ if(!C.configured()){$('chart').innerHTML='<p class="note">Fill in config.js firs
 try{var sb=C.sb();
 var r=await Promise.all([C.levels(),sb.from('counters').select('*')]);if(r[1].error)throw r[1].error;
 LV=r[0].slice(0,C.LIST_SIZE);
-r[1].data.forEach(function(c){var b=BY[c.aredl_level_id]||(BY[c.aredl_level_id]={nan:null,alt:null});if(c.source==='nan')b.nan=c;else if(!b.alt||c.reliability>b.alt.reliability)b.alt=c});
+r[1].data.forEach(function(c){var b=BY[c.aredl_level_id]||(BY[c.aredl_level_id]={nan:null,alts:[]});if(c.source==='nan')b.nan=c;else b.alts.push(c)});
+Object.keys(BY).forEach(function(k){BY[k].alts.sort(function(x,y){return y.reliability-x.reliability})});
 $('hll').innerHTML=LV.filter(function(l){return BY[l.id]}).map(function(l){return '<option value="#'+l.position+' '+E(l.name)+'">'}).join('');
 draw()}catch(e){$('chart').innerHTML='<p class="note">Could not load: '+E(e.message||e)+'</p>'}})();
 </script>
