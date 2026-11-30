@@ -42,7 +42,8 @@ p b,li b{color:#ececec}
 ul.ck{margin:0;padding:0;list-style:none;max-width:720px}
 ul.ck li{padding:10px 0 10px 28px;position:relative;color:#b5b5b5;border-bottom:1px solid var(--line)}
 ul.ck li::before{content:"";position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:2px;background:var(--a)}
-.rel{width:260px;height:10px;border-radius:999px;background:linear-gradient(90deg,#ef4444,#facc15 50%,#22c55e);margin-top:8px}
+.tiers{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:#b5b5b5}
+.tiers li{display:flex;align-items:center;gap:8px}.tiers i{flex:none;width:12px;height:12px;border-radius:50%}
 .rows{display:grid;gap:0}
 .rw{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .rw .rk{font:700 20px var(--fd);color:var(--mute);width:56px}.rw .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
@@ -97,8 +98,14 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <p class="kick">READING THE NUMBERS</p>
 <h2>Precision and reliability</h2>
 <div class="cards">
-<div class="card"><h3>Precision score</h3><p>One number summarising how tight a level's windows are overall, in σ/s. Higher means less forgiving.</p></div>
-<div class="card"><h3>Reliability</h3><p>How much we trust the counter. <b>High</b> is 90+, <b>Medium</b> is 75 to 89 and <b>Low</b> is below 75.</p><div class="rel" aria-hidden="true"></div></div>
+<div class="card"><h3>Precision score</h3><p>One number summarising how tight a level's windows are overall, in σ/s. Higher means less forgiving. Some counters don't have a score yet, and those show N/A.</p></div>
+<div class="card"><h3>Reliability</h3><p>How much we trust a counter, rated by an admin. In the list, each level is coloured by it:</p>
+<ul class="tiers">
+<li><i style="background:#22c55e"></i>NaN counter, reliable</li>
+<li><i style="background:#86efac"></i>Other counter, reliable</li>
+<li><i style="background:#f97316"></i>Semi-unreliable or unreliable</li>
+<li><i style="background:#ef4444"></i>Completely unreliable, or no counter</li>
+</ul></div>
 <div class="card"><h3>Rank labels</h3><p>The top 150 show their <b>Pointercrate</b> rank. Anything lower shows its <b>AREDL</b> rank.</p></div>
 </div>
 </section>
@@ -154,8 +161,8 @@ var d=Object.keys(pos).length?res.data.filter(function(r){return pos[r.aredl_lev
 var best=Object.keys(lv).map(function(k){return lv[k]}),nn=d.filter(function(r){return r.source==='nan'}).length;
 var cards=[[best.length,'Levels with a counter'],[nn,'NaN counters'],[d.length-nn,'Alternate videos']];
 $('stats').innerHTML=cards.map(function(c){return '<div class="card"><div class="num">'+c[0]+'</div><p>'+c[1]+'</p></div>'}).join('');
-var top=best.slice().sort(function(a,b){return parseFloat(b.precision)-parseFloat(a.precision)}).slice(0,5);
-$('top').innerHTML=top.length?top.map(function(r){return row(r,pos[r.aredl_level_id],parseFloat(r.precision).toFixed(2))}).join(''):'<p class="empty">Nothing yet.</p>';
+var top=best.filter(function(r){return C.hasPrec(r.precision)}).sort(function(a,b){return parseFloat(b.precision)-parseFloat(a.precision)}).slice(0,5);
+$('top').innerHTML=top.length?top.map(function(r){return row(r,pos[r.aredl_level_id],C.precText(r.precision))}).join(''):'<p class="empty">Nothing yet.</p>';
 var nw=d.slice().sort(function(a,b){return Date.parse(b.created_at)-Date.parse(a.created_at)}).slice(0,5);
 $('new').innerHTML=nw.length?nw.map(function(r){return row(r,pos[r.aredl_level_id],new Date(r.created_at).toLocaleDateString('en',{month:'short',day:'numeric'}))}).join(''):'<p class="empty">Nothing yet.</p>';
 }catch(e){$('stats').innerHTML='<div class="card empty">Could not load live stats.</div>';$('top').innerHTML=$('new').innerHTML=''}})();

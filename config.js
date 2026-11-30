@@ -45,6 +45,32 @@ window.FWCDL = {
   };
   C.name = function (o) { return o ? (o.global_name || o.username || o.name || null) : null; };
 
+  // ---------- shared: precision (optional) ----------
+  C.hasPrec = function (p) { return p != null && p !== '' && !isNaN(parseFloat(p)); };
+  C.precText = function (p) { return C.hasPrec(p) ? parseFloat(p).toFixed(2) : '—'; };
+
+  // ---------- shared: reliability tiers ----------
+  // val = number stored in the DB. Alternates use a slightly lower "Reliable" value so they stay below the NaN counter.
+  C.TIERS = [
+    { k: 'rel',   name: 'Reliable',              min: 90, val: 96, alt: 92, desc: 'The counter can be trusted.' },
+    { k: 'semi',  name: 'Semi-unreliable',       min: 75, val: 82, alt: 82, desc: 'Mostly right, with some doubts.' },
+    { k: 'unrel', name: 'Unreliable',            min: 60, val: 67, alt: 67, desc: 'Serious doubts about the numbers.' },
+    { k: 'bad',   name: 'Completely unreliable', min: 0,  val: 52, alt: 52, desc: 'Not trustworthy. Shown as red.' }
+  ];
+  C.tierOf = function (v) {
+    v = +v;
+    for (var i = 0; i < C.TIERS.length; i++) if (v >= C.TIERS[i].min) return C.TIERS[i];
+    return C.TIERS[C.TIERS.length - 1];
+  };
+  C.tierVal = function (t, src) { return src === 'nan' ? t.val : t.alt; };
+  // list / graph colour: NaN green, reliable non-NaN light green, semi/unreliable orange, unusable or none red
+  C.rowColor = function (src, rel) {
+    if (rel == null) return '#ef4444';
+    var t = C.tierOf(rel);
+    return t.k === 'rel' ? (src === 'nan' ? '#22c55e' : '#86efac') : t.k === 'bad' ? '#ef4444' : '#f97316';
+  };
+  C.rgba = function (h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+
   // ---------- shared: logo, favicon, header + nav ----------
   C.LOGO = '<svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 12V4h8M28 4h8v8M36 28v8h-8M12 36H4v-8" stroke="#ececec" stroke-width="2.5"/><g fill="#ececec" opacity=".55"><rect x="8.5" y="15" width="3" height="10"/><rect x="13.5" y="13" width="3" height="14"/><rect x="23.5" y="13" width="3" height="14"/><rect x="28.5" y="15" width="3" height="10"/></g><rect x="18.5" y="9" width="3" height="22" fill="#00e5ff"/></svg>';
   C.favicon = function () {
@@ -127,7 +153,7 @@ window.FWCDL = {
           var st = stars.indexOf(r.aredl_level_id) > -1;
           items.push({ t: Date.parse(r.created_at), k: st ? 'star' : 'new', href: '/list/#' + r.aredl_level_id,
             h: (st ? '★ ' : '') + (r.source === 'nan' ? 'New NaN counter: ' : 'New alternate video: ') + r.level_name,
-            s: 'by ' + r.counter_by + ' · ' + Number(r.precision).toFixed(2) + ' σ/s' + (st ? ' · a level you starred' : '') });
+            s: 'by ' + r.counter_by + (C.hasPrec(r.precision) ? ' · ' + Number(r.precision).toFixed(2) + ' σ/s' : '') + (st ? ' · a level you starred' : '') });
         });
         if (SIGNED) {
           var m = await sb.from('suggestions').select('level_name,aredl_level_id,status,review_note,reviewed_at,created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10);

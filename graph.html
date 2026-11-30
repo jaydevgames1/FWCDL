@@ -57,7 +57,7 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 <label class="chk"><input type="checkbox" id="ol">Ignore outliers</label>
 </div>
 <div class="box" id="box"><div id="chart"><p class="note">Loading…</p></div><div class="tip" id="tip" hidden></div></div>
-<div class="legend"><span><i style="background:#22c55e"></i>NaN counter (default)</span><span><i style="background:#f97316"></i>Other counter (default)</span><span>Admins can set a custom colour per level.</span></div>
+<div class="legend"><span><i style="background:#22c55e"></i>NaN counter (reliable)</span><span><i style="background:#86efac"></i>Other counter (reliable)</span><span><i style="background:#f97316"></i>Semi-unreliable / unreliable</span><span><i style="background:#ef4444"></i>Completely unreliable</span><span>Admins can set a custom colour per level.</span></div>
 <p class="note" id="st"></p>
 <p class="note hint">Tap a dot for details, tap it again to open the level.</p>
 </main>
@@ -77,21 +77,22 @@ function qt(a,t){var i=(a.length-1)*t,f=Math.floor(i);return a[f]+(a[Math.min(f+
 function vdate(d){var v=d&&d.verifications&&d.verifications[0],s=(v&&(v.submitted_at||v.created_at||v.verified_at||v.date))||(d&&(d.verified_at||d.published_at)),t=Date.parse(s);return isNaN(t)?null:t}
 function dark(c){var n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<45}
 function pts(){
-var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0;
+var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0,nop=0;
 LV.forEach(function(l){var b=BY[l.id],d=b&&(b.nan||b.alt);if(!d)return;
 if(sh!=='all'&&d.source!==sh)return;
+if(ym==='precision'&&!C.hasPrec(d.precision)){nop++;return}
 var x=xm==='rank'?l.position:DET[l.id]&&DET[l.id].t;
 if(x==null){miss++;return}
-var col=C.okc(b.nan&&b.nan.colour)||C.okc(b.alt&&b.alt.colour)||(d.source==='nan'?'#22c55e':'#f97316');
+var col=C.okc(b.nan&&b.nan.colour)||C.okc(b.alt&&b.alt.colour)||C.rowColor(d.source,d.reliability);
 out.push({l:l,d:d,x:x,y:ym==='precision'?parseFloat(d.precision):+d.reliability,c:col,t:DET[l.id]&&DET[l.id].t})});
 if($('ol').checked&&out.length>4){var ys=out.map(function(a){return a.y}).sort(function(a,b){return a-b}),q1=qt(ys,.25),q3=qt(ys,.75),i=q3-q1,lo=q1-1.5*i,hi=q3+1.5*i,n=out.length;
 out=out.filter(function(a){return a.y>=lo&&a.y<=hi});hid=n-out.length}
-return {p:out,miss:miss,hid:hid}}
+return {p:out,miss:miss,hid:hid,nop:nop}}
 function hm(a,h){return ('#'+a.l.position+' '+a.l.name).toLowerCase().indexOf(h)>-1}
 function draw(){
 var xm=$('xs').value,ym=$('ys').value,r=pts(),p=r.p,ch=$('chart');P=p;$('tip').hidden=true;tapped=null;
 var cw=ch.clientWidth||900;W=Math.max(300,Math.min(900,cw));H=W<600?Math.round(W*.95):460;M.l=W<600?44:58;M.r=W<600?14:22;
-if(!p.length){ch.innerHTML='<p class="note">'+(xm==='date'&&r.miss?'Loading verification dates…':'No data to show.')+'</p>';return}
+if(!p.length){ch.innerHTML='<p class="note">'+(xm==='date'&&r.miss?'Loading verification dates…':'No data to show.')+'</p>';$('st').textContent=r.nop?r.nop+' without a precision score':'';return}
 var xs=p.map(function(a){return a.x}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs);
 if(x0===x1){x0-=1;x1+=1}
 var yv=p.map(function(a){return a.y}),y1=Math.max.apply(0,yv)*1.05,y0=ym==='reliability'?Math.min(50,Math.min.apply(0,yv)):0;
@@ -104,12 +105,12 @@ if($('cn').checked&&p.length>1){var sp=p.slice().sort(function(a,b){return a.x-b
 var hl=$('hl').value.trim().toLowerCase(),any=hl&&p.some(function(a){return hm(a,hl)});
 p.forEach(function(a,i){var mt=hl&&hm(a,hl);s+='<a href="/list/#'+a.l.position+'" aria-label="'+E('#'+a.l.position+' '+a.l.name)+'"><circle data-i="'+i+'" cx="'+X(a.x).toFixed(1)+'" cy="'+Y(a.y).toFixed(1)+'" r="'+(mt?11:6)+'" opacity="'+(any&&!mt?.2:1)+'" fill="'+a.c+'" stroke="'+(dark(a.c)?'#ececec':'#000')+'"/></a>'});
 ch.innerHTML=s+'</svg>';
-$('st').textContent=p.length+' levels plotted'+(r.hid?' · '+r.hid+' outlier'+(r.hid>1?'s':'')+' hidden':'')+(r.miss?' · '+r.miss+' waiting on or missing a verification date':'')}
+$('st').textContent=p.length+' levels plotted'+(r.hid?' · '+r.hid+' outlier'+(r.hid>1?'s':'')+' hidden':'')+(r.miss?' · '+r.miss+' waiting on or missing a verification date':'')+(r.nop?' · '+r.nop+' without a precision score':'')}
 var tip=$('tip'),tapped=null;
 function showTip(c,cx,cy){
 var a=P[+c.dataset.i],d=a.d,ds=a.t?new Date(a.t).toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'}):null;
 tip.innerHTML='<div class="h"><i style="background:'+a.c+'"></i>'+E(C.rankText(a.l.position))+'</div><div class="n">'+E(a.l.name)+'</div>'+
-'<div class="r"><span>Precision</span><b>'+parseFloat(d.precision).toFixed(2)+' σ/s</b></div><div class="r"><span>Reliability</span><b>'+d.reliability+'</b></div><div class="r"><span>Counter by</span><b>'+E(d.counter_by)+'</b></div><div class="r"><span>Type</span><b>'+(d.source==='nan'?'NaN':'Other')+'</b></div>'+(ds?'<div class="r"><span>Verified</span><b>'+ds+'</b></div>':'');
+'<div class="r"><span>Precision</span><b>'+(C.hasPrec(d.precision)?C.precText(d.precision)+' σ/s':'N/A')+'</b></div><div class="r"><span>Reliability</span><b>'+E(C.tierOf(d.reliability).name)+' ('+d.reliability+')</b></div><div class="r"><span>Counter by</span><b>'+E(d.counter_by)+'</b></div><div class="r"><span>Type</span><b>'+(d.source==='nan'?'NaN':'Other')+'</b></div>'+(ds?'<div class="r"><span>Verified</span><b>'+ds+'</b></div>':'');
 tip.hidden=false;
 var b=$('box').getBoundingClientRect(),x=cx-b.left+16,y=cy-b.top+16;
 if(x+tip.offsetWidth>b.width-6)x=cx-b.left-tip.offsetWidth-16;
