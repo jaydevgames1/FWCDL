@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin - FWCDL</title>
+<title>FWCDL admin</title>
 <meta name="description" content="Admin tools for FWCDL.">
 <meta property="og:title" content="FWCDL admin">
 <meta property="og:description" content="Admin tools for FWCDL.">
@@ -107,6 +107,18 @@ C.mountHeader('admin');
 var sb,uid=null,ALL=[],LV=[],CT={},SG=[],mode='L',cur=null,curS=null,editing=null,ty='nan',q='',stat='all',tt;
 var CH=[['all','All'],['nan','NaN'],['alt','Non-NaN'],['none','None']];
 function toast(m,bad){var t=$('toast');t.textContent=m;t.className=bad?'bad':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},bad?7000:2500)}
+var HD={added:'🆕 **Counter added**',edited:'✏️ **Counter updated**',removed:'🗑️ **Counter removed**',approved:'✅ **Counter approved**'};
+async function announce(head,lines,custom){
+try{var s=(await sb.auth.getSession()).data.session;if(!s)throw new Error('Signed out');
+var msg=head+'\n'+lines.filter(Boolean).join('\n')+(custom?'\n\n'+custom:'');
+var r=await fetch('/.netlify/functions/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token},body:JSON.stringify({content:msg})});
+if(!r.ok)throw new Error((await r.text())||r.status);
+return true}catch(e){toast('Saved, but the Discord post failed: '+(e.message||e),true);return false}}
+function post(kind,row,l,custom){var nm=l?l.name:(row.level_name||'Unknown level');
+return announce(HD[kind],['**'+nm+'**'+(l?' ('+C.rankText(l.position)+')':''),'Precision '+Number(row.precision).toFixed(2)+' σ/s · Reliability '+row.reliability+' · '+(row.source==='nan'?'NaN':'Alternate')+' counter by '+row.counter_by,l&&kind!=='removed'?'<'+location.origin+'/list/#'+l.position+'>':''],custom)}
+function annOn(){return !!($('anc')&&$('anc').checked)}
+function annNote(){return $('anm')?$('anm').value.trim():''}
+function annHTML(on){return '<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="anc" style="width:18px;min-height:18px"'+(on?' checked':'')+'>POST TO #FWCDL-CHANGELOGS</label><input id="anm" maxlength="500" placeholder="Custom message (optional)" style="margin-top:8px"><p class="note">Pings the changelog role. Leave the message empty to post just the update.</p></div>'}
 function rows(l){return CT[l.id]||[]}
 function isNan(r){return r.source==='nan'}
 function status(l){var r=rows(l);return r.some(isNan)?'nan':(r.length?'alt':'none')}
@@ -217,7 +229,7 @@ var h='<p class="kick">'+C.rankLabel(l.position)+'</p><h1>'+E(l.name)+'</h1><h2>
 if(!rs.length)h+='<p class="note">None yet. Add the first one below.</p>';
 rs.forEach(function(r){var t=ytThumb(r.video_url),nw=(r.windows||[]).length;
 h+='<div class="cc"><a class="th" href="'+E(r.video_url)+'" target="_blank" rel="noopener noreferrer">'+(t?'<img src="'+t+'" alt="">':'<span>Open</span>')+'</a><div class="ci"><div><span class="tag'+(isNan(r)?' n':'')+'">'+(isNan(r)?'NaN':'ALT')+'</span> <b>'+E(r.counter_by)+'</b></div><div class="note">Precision '+Number(r.precision).toFixed(2)+' σ/s · Reliability '+r.reliability+' ('+relWord(r.reliability)+') · '+(nw?nw+' frame window rows':'no frame windows')+'</div></div><div class="ca"><button class="chip" type="button" data-e="'+r.id+'">Edit</button><button class="chip dng" type="button" data-d="'+r.id+'">Delete</button></div></div>'});
-h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,rel:editing.reliability}:{})+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
+h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,rel:editing.reliability}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
 return h}
 function bindLevel(){
 bindCtl();preview();
@@ -226,25 +238,31 @@ var ws=readFW();
 if(!ws)return toast('Frame windows: every row needs a "from" and an amount, and "to" can\'t be lower than "from".',true);
 var row={aredl_level_id:cur.id,gd_level_id:cur.level_id||null,level_name:cur.name,source:ty,video_url:$('vurl').value.trim(),counter_by:$('by').value.trim(),precision:parseFloat($('prec').value),reliability:parseInt($('rel').value,10),windows:ws,colour:C.colGet(document.querySelector('.col.dc'))};
 if(!row.video_url||!row.counter_by||isNaN(row.precision))return toast('Fill in the link, who made it, and the precision.',true);
-var x=editing?await sb.from('counters').update(row).eq('id',editing.id):await sb.from('counters').insert(row);
+var go=annOn(),note=annNote(),was=!!editing,x=editing?await sb.from('counters').update(row).eq('id',editing.id):await sb.from('counters').insert(row);
 if(x.error)return toast(x.error.message,true);
-toast(editing?'Saved changes':'Counter added');editing=null;await load()};
+var posted=go?await post(was?'edited':'added',row,cur,note):null;
+if(posted!==false)toast((was?'Saved changes':'Counter added')+(posted?' · posted to Discord':''));editing=null;await load()};
 if($('cancel'))$('cancel').onclick=function(){editing=null;resetTy();renderMain()};
 [].forEach.call(document.querySelectorAll('[data-e]'),function(b){b.onclick=function(){editing=rows(cur).filter(function(x){return x.id===b.dataset.e})[0];ty=editing.source;renderMain();$('vurl').scrollIntoView({behavior:'smooth',block:'center'})}});
-[].forEach.call(document.querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!confirm('Delete this counter?'))return;var x=await sb.from('counters').delete().eq('id',b.dataset.d);if(x.error)return toast(x.error.message,true);toast('Deleted');await load()}})}
+[].forEach.call(document.querySelectorAll('[data-d]'),function(b){b.onclick=async function(){var go=annOn(),note=annNote(),r0=rows(cur).filter(function(x){return x.id===b.dataset.d})[0];
+if(!confirm('Delete this counter?'+(go?' It will also be announced in Discord.':'')))return;
+var x=await sb.from('counters').delete().eq('id',b.dataset.d);if(x.error)return toast(x.error.message,true);
+var posted=go&&r0?await post('removed',r0,cur,note):null;
+if(posted!==false)toast('Deleted'+(posted?' · posted to Discord':''));await load()}})}
 function suggPanel(){
 var s=curS,l=lvlOf(s.aredl_level_id),id=C.ytId(s.video_url);
 return '<p class="kick">'+(l?C.rankLabel(l.position):'SUGGESTION')+'</p><h1>'+E(s.level_name||'Unknown level')+'</h1><div class="sgrid"><div>'+(id?pvHTML(id):'')+'<p class="note"><a href="'+E(s.video_url)+'" target="_blank" rel="noopener noreferrer">'+E(s.video_url)+'</a></p></div><div>'
 +'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p><p class="note">Precision they gave: '+(s.precision==null?'not given':Number(s.precision).toFixed(2)+' σ/s')+'</p>'+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
-+'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision})+'<p class="note">Add frame windows afterwards from the Levels tab (Edit).</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
++'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision})+''+annHTML(true)+'<p class="note">You will be taken to the new counter afterwards to add frame windows and a colour.</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
 +'<div class="card"><h2>Or reject</h2><label for="why" class="lbl">REASON (OPTIONAL)</label><input id="why" maxlength="200" style="margin-top:6px"><div class="row"><button class="btn" type="button" id="no">Reject</button></div></div></div></div>'}
 function bindSugg(){
 bindCtl();
 $('ok').onclick=async function(){
 var a={p_id:curS.id,p_source:ty,p_reliability:parseInt($('rel').value,10)},pr=$('prec').value;
 if(pr!=='')a.p_precision=parseFloat(pr);else if(curS.precision==null)return toast('Enter a precision first.',true);
-var lid=curS.aredl_level_id,x=await sb.rpc('approve_suggestion',a);if(x.error)return toast(x.error.message,true);
-toast('Approved. Add frame windows and a colour below.');mode='L';cur=lvlOf(lid)||cur;editing=null;await load();
+var go=annOn(),note=annNote(),sg=curS,lid=sg.aredl_level_id,x=await sb.rpc('approve_suggestion',a);if(x.error)return toast(x.error.message,true);
+var posted=go?await post('approved',{level_name:sg.level_name,precision:a.p_precision!=null?a.p_precision:sg.precision,reliability:a.p_reliability,source:a.p_source,counter_by:sg.counter_by},lvlOf(lid),note):null;
+if(posted!==false)toast('Approved'+(posted?' and posted to Discord':'')+'. Add frame windows and a colour below.');mode='L';cur=lvlOf(lid)||cur;editing=null;await load();
 var rs=CT[lid]||[];if(rs.length){editing=rs[rs.length-1];ty=editing.source;renderRail();renderMain();if($('fwadd'))$('fwadd').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('no').onclick=async function(){
 var x=await sb.from('suggestions').update({status:'rejected',review_note:$('why').value.trim()||null,reviewed_at:new Date().toISOString()}).eq('id',curS.id);
