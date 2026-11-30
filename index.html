@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Home - FWCDL</title>
+<meta name="theme-color" content="#000000">
+<title>FWCDL – Frame Window Counter Demon List</title>
+<meta name="description" content="Frame window counters for Geometry Dash's hardest levels: precision scores, frame window tables and reliability ratings.">
+<meta property="og:title" content="FWCDL – Frame Window Counter Demon List">
+<meta property="og:description" content="Frame window counters for Geometry Dash's hardest levels: precision scores, frame window tables and reliability ratings.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--panel:#0b0b0b;--line:#1c1c1c;--mute:#8d8d8d;--a:#00e5ff;--fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;color-scheme:dark;box-sizing:border-box}
@@ -53,9 +59,9 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 
 <div class="hero">
 <p class="kick">FRAME WINDOW COUNTER DEMON LIST</p>
-<h1>Every Extreme,<br><em>frame by frame.</em></h1>
+<h1>Every demon,<br><em>frame by frame.</em></h1>
 <p class="lead">FWCDL documents how tight the hardest Geometry Dash levels really are, using frame window counters to put a number on timing precision instead of guessing.</p>
-<div class="cta"><a class="btn pri" href="list.html">Browse the list</a><a class="btn" href="graph.html">See the graph</a></div>
+<div class="cta"><a class="btn pri" href="/list">Browse the list</a><a class="btn" href="/graph">See the graph</a></div>
 </div>
 
 <section>
@@ -63,11 +69,11 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <div>
 <p class="kick">THE BASICS</p>
 <h2>What is a frame window counter?</h2>
-<p>Every input in Geometry Dash has to land inside a small window of game frames to survive. A <b>frame window counter</b> is a video overlay that tallies, across a whole level, how many of those inputs had a window of 1 frame, 2 frames, 3 frames, and so on.</p>
-<p>The result is a table like the one on the right. Windows of <b>0-1 frames</b> are really hard, having 0-1 frames to complete said input, so a level with a lot of them is brutally precise, whatever its placement says.</p>
+<p>Every input in Geometry Dash has to land inside a small window of game frames to work. A <b>frame window counter</b> is a video overlay that tallies, across a whole level, how many of those inputs had a window of 1 frame, 2 frames, 3 frames, and so on.</p>
+<p>The result is a table like the one on the right. Windows of <b>0-1 frames</b> are effectively frame perfect, so a level with a lot of them is brutally precise, whatever its placement says.</p>
 </div>
 <div class="demo" aria-label="Example counter (illustrative numbers)">
-<div class="l">EXAMPLE OF A PRECISION SCORE</div>
+<div class="l">EXAMPLE · PRECISION SCORE</div>
 <div class="big">240.60<small>σ/s</small></div>
 <div class="fw"><span style="color:#ff6b8a">0-1:</span><span>5</span><span style="color:#fb923c">2-3:</span><span>14</span><span style="color:#fde047">3-4:</span><span>32</span><span style="color:#4ade80">4-5:</span><span>23</span><span style="color:#60a5fa">6-8:</span><span>23</span><span style="color:#a78bfa">12+:</span><span>28</span></div>
 <p class="empty" style="margin:12px 0 0">Illustrative numbers, not a real level.</p>
@@ -77,13 +83,13 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 
 <section>
 <p class="kick">OUR REFERENCE</p>
-<h2>Who is NaN, and why do we prioritise their method?</h2>
+<h2>What is NaN, and why do we prioritise it?</h2>
 <p>A <b>NaN counter</b> is a frame window counter made with NaN GD's method, the series you'll see labelled "NaN Counter" in the video. It's the one we treat as the reference for each level.</p>
 <ul class="ck">
 <li><b>One method everywhere.</b> When every level is measured the same way, scores are actually comparable from level to level.</li>
-<li><b>Accurate precision.</b> The counter accounts for the real windows with justified calculations, not an approximation.</li>
+<li><b>Accurate gaps and hitborders.</b> The counter accounts for the real gaps and hitboxes, not an approximation.</li>
 <li><b>One clear answer per level.</b> A single reference stops the list turning into a pile of competing numbers.</li>
-<li><b>Alternates still count.</b> Other makers' counters are shown as Alternate videos, but they always rank below the NaN counter on reliability (Except in special cases).</li>
+<li><b>Alternates still count.</b> Other makers' counters are shown as Alternate videos, but they always rank below the NaN counter on reliability.</li>
 </ul>
 </section>
 
@@ -103,7 +109,7 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <ul class="ck">
 <li><b>Comparing levels fairly.</b> Placement says how hard a level is overall, while precision says how unforgiving its timings are.</li>
 <li><b>Choosing what to practise.</b> See exactly how many tight windows a level has before you commit to grinding it.</li>
-<li><b>Settling arguments.</b> "Is it really that precise?" has an answer now, and it's one you can link to.</li>
+<li><b>Settling arguments.</b> "Is it really frame perfect?" has an answer now, and it's one you can link to.</li>
 <li><b>Giving creators and verifiers context.</b> Show how demanding a verification or a layout really was.</li>
 <li><b>Spotting outliers.</b> The graph shows levels that are much tighter or looser than their placement suggests.</li>
 </ul>
@@ -123,9 +129,9 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <p class="kick">GET STARTED</p>
 <h2>Where to next?</h2>
 <div class="cards">
-<a class="card" href="list.html"><h3>The list</h3><p>Every level with its counter, precision score and frame window table. Use the filter button to sort and narrow it down.</p></a>
-<a class="card" href="graph.html"><h3>The graph</h3><p>Plot rank or verification date against precision. Hover any dot for the details.</p></a>
-<a class="card" href="credits.html"><h3>Credits</h3><p>The people behind the list, and where the data comes from.</p></a>
+<a class="card" href="/list"><h3>The list</h3><p>Every level with its counter, precision score and frame window table. Use the filter button to sort and narrow it down.</p></a>
+<a class="card" href="/graph"><h3>The graph</h3><p>Plot rank or verification date against precision. Hover any dot for the details.</p></a>
+<a class="card" href="/credits"><h3>Credits</h3><p>The people behind the list, and where the data comes from.</p></a>
 </div>
 <p style="margin-top:20px">See a level with no counter, or a better video? Open it in the list and hit <b>Suggest a video</b>.</p>
 </section>
@@ -133,18 +139,18 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <footer>FWCDL is a fan-made project. Level positions and verification data come from the <a href="https://aredl.net" target="_blank" rel="noopener" style="color:var(--a)">AREDL</a>.</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
+<script src="/config.js"></script>
 <script>
 var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)};
 C.mountHeader('home');
-function row(r,pos,val){var h=pos?'list.html#'+pos:'list.html';return '<a class="rw" href="'+h+'"><span class="rk">'+(pos?'#'+pos:'—')+'</span><span class="nm">'+E(r.level_name)+'</span><span class="pr">'+val+'</span></a>'}
+function row(r,pos,val){var h=pos?'/list/#'+pos:'/list';return '<a class="rw" href="'+h+'"><span class="rk">'+(pos?'#'+pos:'—')+'</span><span class="nm">'+E(r.level_name)+'</span><span class="pr">'+val+'</span></a>'}
 (async function(){
 if(!C.configured()){$('stats').innerHTML='<div class="card empty">Fill in config.js to show live stats.</div>';return}
 try{
-var sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY),res=await sb.from('counters').select('*');
+var sb=C.sb(),res=await sb.from('counters').select('*');
 if(res.error)throw res.error;
 var pos={};try{(await C.levels()).forEach(function(l){pos[l.id]=l.position})}catch(e){}
-var d=res.data,lv={};d.forEach(function(r){var b=lv[r.aredl_level_id];if(!b||(r.source==='nan'&&b.source!=='nan'))lv[r.aredl_level_id]=r});
+var d=Object.keys(pos).length?res.data.filter(function(r){return pos[r.aredl_level_id]!=null}):res.data,lv={};d.forEach(function(r){var b=lv[r.aredl_level_id];if(!b||(r.source==='nan'&&b.source!=='nan'))lv[r.aredl_level_id]=r});
 var best=Object.keys(lv).map(function(k){return lv[k]}),nn=d.filter(function(r){return r.source==='nan'}).length;
 var cards=[[best.length,'Levels with a counter'],[nn,'NaN counters'],[d.length-nn,'Alternate videos']];
 $('stats').innerHTML=cards.map(function(c){return '<div class="card"><div class="num">'+c[0]+'</div><p>'+c[1]+'</p></div>'}).join('');

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
 <title>FWCDL admin</title>
 <meta name="description" content="Admin tools for FWCDL.">
 <meta property="og:title" content="FWCDL admin">
@@ -73,7 +74,7 @@ output{color:var(--text);margin-left:8px;letter-spacing:0}
 #toast{position:fixed;right:20px;bottom:20px;background:#0b0b0b;border:1px solid var(--a);border-radius:8px;padding:12px 16px;z-index:50;max-width:min(420px,90vw)}
 #toast.bad{border-color:#ef4444;color:#ffb4b4}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
-@media(max-width:900px){.shell{grid-template-columns:1fr;height:auto}.rail{max-height:340px;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px;overflow:visible}.sgrid{grid-template-columns:1fr}.cc{flex-wrap:wrap}}
+@media(max-width:900px){.shell{grid-template-columns:1fr;height:auto}.rail{max-height:340px;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px;overflow:visible}.sgrid{grid-template-columns:1fr}.cc{flex-wrap:wrap}main{scroll-margin-top:104px}.rowf{flex-wrap:wrap}.rail{max-height:50vh}}
 </style>
 </head>
 <body>
@@ -161,13 +162,13 @@ if(!a.length){h.innerHTML='<div class="empty">No levels match.</div>';return}
 a.forEach(function(l){var s=status(l),b=document.createElement('button');b.type='button';
 b.className='item '+(s==='nan'?'g':s==='alt'?'o':'r')+(cur&&cur.id===l.id?' on':'');
 b.innerHTML='<span class="rk">#'+l.position+'</span><span class="nm">'+E(l.name)+'</span><span class="dot">'+rows(l).length+'</span>';
-b.onclick=function(){cur=l;editing=null;resetTy();renderRail();renderMain()};h.appendChild(b)})
+b.onclick=function(){cur=l;editing=null;resetTy();renderRail();renderMain();if(matchMedia('(max-width:900px)').matches)$('main').scrollIntoView({behavior:'smooth'})};h.appendChild(b)})
 }else{
 if(!SG.length){h.innerHTML='<div class="empty">No pending suggestions.</div>';return}
 SG.forEach(function(s){var l=lvlOf(s.aredl_level_id),b=document.createElement('button');b.type='button';
 b.className='item'+(curS&&curS.id===s.id?' on':'');
 b.innerHTML='<span class="rk">'+(l?'#'+l.position:'—')+'</span><span class="nm">'+E(s.level_name||'Unknown')+'</span><span class="dot">'+E(s.counter_by)+'</span>';
-b.onclick=function(){curS=s;resetTy();renderRail();renderMain()};h.appendChild(b)})}}
+b.onclick=function(){curS=s;resetTy();renderRail();renderMain();if(matchMedia('(max-width:900px)').matches)$('main').scrollIntoView({behavior:'smooth'})};h.appendChild(b)})}}
 function ctl(o){
 var h='';
 if(!o.fixed)h+='<div class="f"><label for="vurl">Video link</label><div class="rowf"><input id="vurl" type="url" placeholder="Paste a YouTube link" value="'+E(o.vurl||'')+'"><button class="btn" type="button" id="yb">Find on YouTube</button></div><div id="yts"></div></div><div id="pvw"></div><div class="f"><label for="by">Counter by</label><input id="by" maxlength="80" value="'+E(o.by||'')+'"></div>';
@@ -253,14 +254,15 @@ function suggPanel(){
 var s=curS,l=lvlOf(s.aredl_level_id),id=C.ytId(s.video_url);
 return '<p class="kick">'+(l?C.rankLabel(l.position):'SUGGESTION')+'</p><h1>'+E(s.level_name||'Unknown level')+'</h1><div class="sgrid"><div>'+(id?pvHTML(id):'')+'<p class="note"><a href="'+E(s.video_url)+'" target="_blank" rel="noopener noreferrer">'+E(s.video_url)+'</a></p></div><div>'
 +'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p><p class="note">Precision they gave: '+(s.precision==null?'not given':Number(s.precision).toFixed(2)+' σ/s')+'</p>'+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
-+'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision})+''+annHTML(true)+'<p class="note">You will be taken to the new counter afterwards to add frame windows and a colour.</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
-+'<div class="card"><h2>Or reject</h2><label for="why" class="lbl">REASON (OPTIONAL)</label><input id="why" maxlength="200" style="margin-top:6px"><div class="row"><button class="btn" type="button" id="no">Reject</button></div></div></div></div>'}
++'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision})+''+'<div class="f"><label for="anote">Note to the submitter (optional, shown in their notifications)</label><input id="anote" maxlength="200"></div>'+annHTML(true)+'<p class="note">You will be taken to the new counter afterwards to add frame windows and a colour.</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
++'<div class="card"><h2>Or reject</h2><label for="why" class="lbl">REASON (SHOWN TO THE SUBMITTER)</label><input id="why" maxlength="200" style="margin-top:6px"><div class="row"><button class="btn" type="button" id="no">Reject</button></div></div></div></div>'}
 function bindSugg(){
 bindCtl();
 $('ok').onclick=async function(){
 var a={p_id:curS.id,p_source:ty,p_reliability:parseInt($('rel').value,10)},pr=$('prec').value;
 if(pr!=='')a.p_precision=parseFloat(pr);else if(curS.precision==null)return toast('Enter a precision first.',true);
-var go=annOn(),note=annNote(),sg=curS,lid=sg.aredl_level_id,x=await sb.rpc('approve_suggestion',a);if(x.error)return toast(x.error.message,true);
+var go=annOn(),note=annNote(),nt=$('anote')?$('anote').value.trim():'',sg=curS,lid=sg.aredl_level_id,x=await sb.rpc('approve_suggestion',a);if(x.error)return toast(x.error.message,true);
+if(nt)await sb.from('suggestions').update({review_note:nt}).eq('id',sg.id);
 var posted=go?await post('approved',{level_name:sg.level_name,precision:a.p_precision!=null?a.p_precision:sg.precision,reliability:a.p_reliability,source:a.p_source,counter_by:sg.counter_by},lvlOf(lid),note):null;
 if(posted!==false)toast('Approved'+(posted?' and posted to Discord':'')+'. Add frame windows and a colour below.');mode='L';cur=lvlOf(lid)||cur;editing=null;await load();
 var rs=CT[lid]||[];if(rs.length){editing=rs[rs.length-1];ty=editing.source;renderRail();renderMain();if($('fwadd'))$('fwadd').scrollIntoView({behavior:'smooth',block:'center'})}};

@@ -1,9 +1,10 @@
+// ====== FILL THESE TWO IN ======
 window.FWCDL = {
   SUPABASE_URL: 'https://phoreasckcqmxcpcseja.supabase.co',
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3JlYXNja2NxbXhjcGNzZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMxNDMsImV4cCI6MjExMTQzOTE0M30.OsXvplUiOdV6Cma-hPQcoCK9XoewR7iW4QVAgWUURd0',
   // ====== usually leave these alone ======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
-  LIST_SIZE: 100000        
+  LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded)
 };
 (function (C) {
   C.configured = function () { return !/YOUR-/.test(C.SUPABASE_URL + C.SUPABASE_ANON_KEY); };
@@ -12,7 +13,7 @@ window.FWCDL = {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
-  // fetch JSON, retrying once or twice if AREDL rate-limits for some damn reason (429)
+  // fetch JSON, retrying once or twice if AREDL rate-limits us (429)
   C.getJSON = async function (url, tries) {
     tries = tries == null ? 2 : tries;
     var r = await fetch(url);
@@ -69,43 +70,130 @@ window.FWCDL = {
       ".nav a{display:flex;align-items:center;padding:0 14px;height:100%;color:#fff;font:600 16px 'Barlow',sans-serif;border-bottom:3px solid transparent;text-decoration:none}" +
       ".nav a:hover{background:#0b0b0b}.nav a[aria-current='page']{border-bottom-color:#00e5ff}" +
       ".acct{display:flex;align-items:center;gap:12px}" +
-      ".hc{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#00e5ff;color:#000;font:600 13px 'Barlow',sans-serif;cursor:pointer}.hc:hover{filter:brightness(1.1)}" +
-      ".pf{position:relative}.pfb{width:40px;height:40px;border-radius:50%;border:2px solid #2c2c2c;background:#0b0b0b;padding:0;cursor:pointer;overflow:hidden;color:#00e5ff;font:700 18px 'Barlow Condensed',sans-serif;display:flex;align-items:center;justify-content:center}" +
-      ".pfb:hover,.pfb[aria-expanded='true']{border-color:#00e5ff}.pfb img{width:100%;height:100%;object-fit:cover}" +
-      ".pfm{position:absolute;right:0;top:48px;min-width:200px;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:8px;padding:6px;display:flex;flex-direction:column;z-index:30}.pfm[hidden]{display:none}" +
+      ".hc{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#00e5ff;color:#000;font:600 13px 'Barlow',sans-serif;cursor:pointer}.hc:hover{filter:brightness(1.1)}.hc .sm{display:none}" +
+      ".pf,.bellw{position:relative}.pfb,.bell{width:40px;height:40px;border-radius:50%;border:2px solid #2c2c2c;background:#0b0b0b;padding:0;cursor:pointer;overflow:visible;color:#00e5ff;font:700 18px 'Barlow Condensed',sans-serif;display:flex;align-items:center;justify-content:center}" +
+      ".pfb{overflow:hidden}.bell{color:#ececec}" +
+      ".pfb:hover,.pfb[aria-expanded='true'],.bell:hover,.bell[aria-expanded='true']{border-color:#00e5ff}.bell:hover,.bell[aria-expanded='true']{color:#00e5ff}.pfb img{width:100%;height:100%;object-fit:cover}" +
+      ".bell .bd{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font:700 11px 'Barlow',sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #000}.bell .bd[hidden]{display:none}" +
+      ".pfm,.np{position:absolute;right:0;top:48px;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:8px;z-index:40}.pfm[hidden],.np[hidden]{display:none}" +
+      ".pfm{min-width:200px;padding:6px;display:flex;flex-direction:column;z-index:30}" +
       ".pfm .pfn{padding:10px 12px;font:600 15px 'Barlow',sans-serif;border-bottom:1px solid #1c1c1c;margin-bottom:4px;overflow-wrap:anywhere;color:#ececec}" +
       ".pfm a,.pfm button{min-height:44px;display:flex;align-items:center;padding:0 12px;background:none;border:0;border-radius:4px;text-align:left;cursor:pointer;font:600 14px 'Barlow',sans-serif;width:100%;color:#ececec;text-decoration:none}" +
       ".pfm a:hover,.pfm button:hover{background:#151515;color:#00e5ff}" +
-      "@media(max-width:640px){.bar{gap:10px;padding:0 10px}.brand b{display:none}.nav a{padding:0 9px;font-size:14px}.hc{padding:0 10px}}";
+      ".np{width:min(380px,92vw);max-height:70vh;overflow-y:auto}" +
+      ".nph{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #1c1c1c;position:sticky;top:0;background:#0b0b0b}" +
+      ".nph b{font:800 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#ececec}.nph button{background:none;border:0;color:#00e5ff;font:600 13px 'Barlow',sans-serif;cursor:pointer;min-height:36px}" +
+      ".ni{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #1c1c1c;color:#ececec;text-decoration:none;font:400 14px/1.35 'Barlow',sans-serif}.ni:hover{background:#111}.ni.u{background:#07161a}" +
+      ".ni i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px}.ni b{display:block;font-weight:600}.ni span{display:block;color:#8d8d8d;font-size:13px;overflow-wrap:anywhere}" +
+      ".ne{padding:16px 14px;color:#8d8d8d;font:14px 'Barlow',sans-serif}" +
+      "@media(max-width:700px){.bar{flex-wrap:wrap;height:auto;gap:0;padding:0 12px}.brand{height:56px}.acct{margin-left:auto;height:56px;gap:10px}" +
+      ".nav{order:3;width:100%;height:46px;margin:0;border-top:1px solid #1c1c1c}.nav a{flex:1;justify-content:center;padding:0 6px;font-size:15px}" +
+      ".hc .lg{display:none}.hc .sm{display:inline}.np{position:fixed;left:8px;right:8px;top:60px;width:auto}.pfm{min-width:180px}}";
     document.head.appendChild(s);
     var el = document.getElementById('hdr');
     el.className = 'bar';
     el.innerHTML = '<a class="brand" href="/home" aria-label="FWCDL home">' + C.LOGO + '<b>FWC<i>DL</i></b></a><nav class="nav" aria-label="Pages">' +
       C.NAV.map(function (n) { return '<a href="' + n[2] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') +
-      '</nav><div class="acct" id="acct"></div>';
+      '</nav><div class="acct" id="acct"><div class="bellw" id="bellw"></div><div id="acctp"></div></div>';
     if (!C.configured() || typeof supabase === 'undefined') return;
-    var sb = C.sb(), acct = document.getElementById('acct');
+    var sb = C.sb(), acct = document.getElementById('acctp');
+
+    // ---------- notification bell ----------
+    var bellw = document.getElementById('bellw'), NOTES = [], SIGNED = false, SEEN = 'fwcdl_seen_anon', busy = false;
+    bellw.innerHTML = '<button type="button" class="bell" id="bellb" aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bd" id="bd" hidden></span></button><div class="np" id="np" hidden></div>';
+    var bellb = document.getElementById('bellb'), np = document.getElementById('np'), bd = document.getElementById('bd');
+    var COL = { 'new': '#00e5ff', star: '#facc15', ok: '#22c55e', no: '#ef4444', wait: '#8d8d8d', adm: '#f97316' };
+    function seen() { var v = parseInt(localStorage.getItem(SEEN), 10); return isNaN(v) ? Date.now() - 7 * 864e5 : v; }
+    function ago(t) { var d = (Date.now() - t) / 1000; return d < 60 ? 'just now' : d < 3600 ? Math.floor(d / 60) + 'm ago' : d < 86400 ? Math.floor(d / 3600) + 'h ago' : Math.floor(d / 86400) + 'd ago'; }
+    function markSeen() { try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) {} paint(); }
+    function paint() {
+      var sn = seen(), un = NOTES.filter(function (n) { return !n.pend && n.t > sn; }).length;
+      bd.hidden = !un; bd.textContent = un > 9 ? '9+' : un;
+      np.innerHTML = '<div class="nph"><b>Notifications</b><button type="button" id="mar">Mark all read</button></div>' +
+        (NOTES.length ? NOTES.map(function (n) {
+          return '<a class="ni' + (!n.pend && n.t > sn ? ' u' : '') + '" href="' + C.esc(n.href) + '"><i style="background:' + COL[n.k] + '"></i><div><b>' + C.esc(n.h) + '</b><span>' + C.esc(n.s) + '</span><span>' + ago(n.t) + '</span></div></a>';
+        }).join('') : '<div class="ne">Nothing yet. New counters, and decisions on your suggestions, will show up here.</div>') +
+        (SIGNED ? '' : '<div class="ne">Sign in with Discord to hear back about your suggestions.</div>');
+      document.getElementById('mar').onclick = function (e) { e.stopPropagation(); markSeen(); };
+    }
+    async function loadNotes(user, adm) {
+      if (busy) return; busy = true;
+      SIGNED = !!(user && !user.is_anonymous); SEEN = 'fwcdl_seen_' + (SIGNED ? user.id : 'anon');
+      var items = [], stars = [];
+      try { stars = JSON.parse(localStorage.getItem('fwcdl_stars') || '[]'); } catch (e) {}
+      try {
+        var c = await sb.from('counters').select('aredl_level_id,level_name,source,counter_by,precision,created_at').order('created_at', { ascending: false }).limit(8);
+        (c.data || []).forEach(function (r) {
+          var st = stars.indexOf(r.aredl_level_id) > -1;
+          items.push({ t: Date.parse(r.created_at), k: st ? 'star' : 'new', href: '/list/#' + r.aredl_level_id,
+            h: (st ? '★ ' : '') + (r.source === 'nan' ? 'New NaN counter: ' : 'New alternate video: ') + r.level_name,
+            s: 'by ' + r.counter_by + ' · ' + Number(r.precision).toFixed(2) + ' σ/s' + (st ? ' · a level you starred' : '') });
+        });
+        if (SIGNED) {
+          var m = await sb.from('suggestions').select('level_name,aredl_level_id,status,review_note,reviewed_at,created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10);
+          (m.data || []).forEach(function (r) {
+            var href = '/list/#' + r.aredl_level_id;
+            if (r.status === 'pending') items.push({ t: Date.parse(r.created_at), k: 'wait', pend: true, href: href, h: 'Waiting for review: ' + r.level_name, s: 'Your suggestion is in the queue.' });
+            else { var ok = r.status !== 'rejected';
+              items.push({ t: Date.parse(r.reviewed_at || r.created_at), k: ok ? 'ok' : 'no', href: href, h: (ok ? 'Accepted: ' : 'Rejected: ') + r.level_name,
+                s: r.review_note ? 'Reason: ' + r.review_note : (ok ? 'Your video was added to the list.' : 'No reason was given.') }); }
+          });
+        }
+        if (adm) {
+          var p = await sb.from('suggestions').select('id,created_at', { count: 'exact' }).eq('status', 'pending').order('created_at', { ascending: false }).limit(1);
+          if (p.count) items.push({ t: Date.parse(p.data[0].created_at), k: 'adm', href: '/admin', h: p.count + ' suggestion' + (p.count > 1 ? 's' : '') + ' waiting for review', s: 'Open the admin page to approve or reject.' });
+        }
+      } catch (e) {}
+      NOTES = items.sort(function (a, b) { return b.t - a.t; });
+      busy = false; paint();
+    }
+    function closeNp() { if (!np.hidden) { np.hidden = true; bellb.setAttribute('aria-expanded', 'false'); markSeen(); } }
+    bellb.onclick = function (e) {
+      e.stopPropagation();
+      if (!np.hidden) { closeNp(); return; }
+      var mn = document.getElementById('pfm'); if (mn) mn.hidden = true;
+      np.hidden = false; bellb.setAttribute('aria-expanded', 'true'); paint();
+      sb.auth.getSession().then(function (r) { var u = r.data.session && r.data.session.user; if (u) loadNotes(u, !!document.getElementById('adl') && !document.getElementById('adl').hidden); });
+    };
+    np.onclick = function (e) { e.stopPropagation(); };
+    paint();
+
+    // ---------- profile ----------
     function render(user) {
       var h = '';
       if (user && !user.is_anonymous) {
         var m = user.user_metadata || {}, nm = (m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || 'Signed in';
         h = '<div class="pf"><button type="button" class="pfb" id="pfb" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">' + (m.avatar_url ? '<img src="' + C.esc(m.avatar_url) + '" alt="">' : C.esc(nm.charAt(0).toUpperCase())) + '</button><div class="pfm" id="pfm" hidden><div class="pfn">' + C.esc(nm) + '</div><a href="/admin" id="adl" hidden>Admin page</a><button type="button" id="so">Sign out</button></div></div>';
-      } else h = '<button class="hc" id="si" type="button">Sign in with Discord</button>';
+      } else h = '<button class="hc" id="si" type="button"><span class="lg">Sign in with Discord</span><span class="sm">Sign in</span></button>';
       acct.innerHTML = h;
       var pfb = document.getElementById('pfb'), si = document.getElementById('si');
       if (pfb) {
-        pfb.onclick = function (e) { e.stopPropagation(); var mn = document.getElementById('pfm'), o = mn.hidden; mn.hidden = !o; pfb.setAttribute('aria-expanded', o); };
+        pfb.onclick = function (e) { e.stopPropagation(); closeNp(); var mn = document.getElementById('pfm'), o = mn.hidden; mn.hidden = !o; pfb.setAttribute('aria-expanded', o); };
         document.getElementById('so').onclick = function () { sb.auth.signOut(); };
-        setTimeout(function () { sb.rpc('is_admin').then(function (r) { var a = document.getElementById('adl'); if (r.data === true && a) a.hidden = false; }); }, 0);
       }
       if (si) si.onclick = function () { sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.origin + location.pathname } }); };
+      setTimeout(async function () {
+        var adm = false;
+        if (user && !user.is_anonymous) {
+          var r = await sb.rpc('is_admin'); adm = r.data === true;
+          var a = document.getElementById('adl'); if (adm && a) a.hidden = false;
+        }
+        loadNotes(user, adm);
+      }, 0);
     }
     sb.auth.onAuthStateChange(function (_e, s) { render(s && s.user); });
-    document.addEventListener('click', function () { var mn = document.getElementById('pfm'); if (mn && !mn.hidden) { mn.hidden = true; document.getElementById('pfb').setAttribute('aria-expanded', 'false'); } });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var mn = document.getElementById('pfm'); if (mn && !mn.hidden) { mn.hidden = true; document.getElementById('pfb').setAttribute('aria-expanded', 'false'); document.getElementById('pfb').focus(); } } });
+    document.addEventListener('click', function () {
+      var mn = document.getElementById('pfm'); if (mn && !mn.hidden) { mn.hidden = true; document.getElementById('pfb').setAttribute('aria-expanded', 'false'); }
+      closeNp();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      closeNp();
+      var mn = document.getElementById('pfm'); if (mn && !mn.hidden) { mn.hidden = true; document.getElementById('pfb').setAttribute('aria-expanded', 'false'); document.getElementById('pfb').focus(); }
+    });
   };
 
-  // ---------- shared: ranks and colours ----------
+  // ---------- shared: ranks + colours ----------
   C.rankLabel = function (p) { return '#' + p + (p <= 150 ? ' ON POINTERCRATE' : ' ON THE AREDL'); };
   C.rankText = function (p) { return '#' + p + ' on ' + (p <= 150 ? 'Pointercrate' : 'the AREDL'); };
   C.okc = function (c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : null; };
@@ -149,5 +237,3 @@ window.FWCDL = {
     }).join('') + '</div>';
   };
 })(window.FWCDL);
-
-// if you're reading this this NOT AI THIS IS MADE BY A HUMAN

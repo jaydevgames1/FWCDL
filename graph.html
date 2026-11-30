@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Graph – FWCDL</title>
 <meta name="description" content="Plot rank or verification date against precision for every counted level.">
 <meta property="og:title" content="Graph – FWCDL">
@@ -39,7 +40,8 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mute)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
-@media(max-width:640px){main{padding:20px 12px}}
+.hint{display:none}@media(hover:none){.hint{display:block}}
+@media(max-width:640px){main{padding:20px 12px}.ctl{gap:10px}.ctl>div{flex:1 1 140px}select,input[type=search]{min-width:0;width:100%}}
 </style>
 </head>
 <body>
@@ -57,6 +59,7 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 <div class="box" id="box"><div id="chart"><p class="note">Loading…</p></div><div class="tip" id="tip" hidden></div></div>
 <div class="legend"><span><i style="background:#22c55e"></i>NaN counter (default)</span><span><i style="background:#f97316"></i>Other counter (default)</span><span>Admins can set a custom colour per level.</span></div>
 <p class="note" id="st"></p>
+<p class="note hint">Tap a dot for details, tap it again to open the level.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -86,7 +89,8 @@ out=out.filter(function(a){return a.y>=lo&&a.y<=hi});hid=n-out.length}
 return {p:out,miss:miss,hid:hid}}
 function hm(a,h){return ('#'+a.l.position+' '+a.l.name).toLowerCase().indexOf(h)>-1}
 function draw(){
-var xm=$('xs').value,ym=$('ys').value,r=pts(),p=r.p,ch=$('chart');P=p;$('tip').hidden=true;
+var xm=$('xs').value,ym=$('ys').value,r=pts(),p=r.p,ch=$('chart');P=p;$('tip').hidden=true;tapped=null;
+var cw=ch.clientWidth||900;W=Math.max(300,Math.min(900,cw));H=W<600?Math.round(W*.95):460;M.l=W<600?44:58;M.r=W<600?14:22;
 if(!p.length){ch.innerHTML='<p class="note">'+(xm==='date'&&r.miss?'Loading verification dates…':'No data to show.')+'</p>';return}
 var xs=p.map(function(a){return a.x}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs);
 if(x0===x1){x0-=1;x1+=1}
@@ -94,25 +98,27 @@ var yv=p.map(function(a){return a.y}),y1=Math.max.apply(0,yv)*1.05,y0=ym==='reli
 var pw=W-M.l-M.r,ph=H-M.t-M.b,X=function(v){return M.l+(v-x0)/(x1-x0)*pw},Y=function(v){return M.t+ph-(v-y0)/(y1-y0)*ph};
 var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scatter plot">';
 ticks(y0,y1,6).forEach(function(v){s+='<line class="ax" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tx" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>'});
-(xm==='rank'?rankTicks(x0,x1,8).map(function(v){return [v,'#'+v]}):dateTicks(x0,x1)).forEach(function(t){s+='<line class="ax" x1="'+X(t[0])+'" x2="'+X(t[0])+'" y1="'+M.t+'" y2="'+(H-M.b)+'"/><text class="tx" x="'+X(t[0])+'" y="'+(H-M.b+18)+'" text-anchor="middle">'+t[1]+'</text>'});
+(xm==='rank'?rankTicks(x0,x1,W<600?4:8).map(function(v){return [v,'#'+v]}):dateTicks(x0,x1)).forEach(function(t){s+='<line class="ax" x1="'+X(t[0])+'" x2="'+X(t[0])+'" y1="'+M.t+'" y2="'+(H-M.b)+'"/><text class="tx" x="'+X(t[0])+'" y="'+(H-M.b+18)+'" text-anchor="middle">'+t[1]+'</text>'});
 s+='<text class="tt" x="'+(M.l+pw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+(xm==='rank'?'RANK':'DATE VERIFIED')+'</text><text class="tt" transform="translate(14 '+(M.t+ph/2)+') rotate(-90)" text-anchor="middle">'+(ym==='precision'?'PRECISION (σ/s)':'RELIABILITY')+'</text>';
 if($('cn').checked&&p.length>1){var sp=p.slice().sort(function(a,b){return a.x-b.x});s+='<polyline class="ln" points="'+sp.map(function(a){return X(a.x).toFixed(1)+','+Y(a.y).toFixed(1)}).join(' ')+'"/>'}
 var hl=$('hl').value.trim().toLowerCase(),any=hl&&p.some(function(a){return hm(a,hl)});
 p.forEach(function(a,i){var mt=hl&&hm(a,hl);s+='<a href="/list/#'+a.l.position+'" aria-label="'+E('#'+a.l.position+' '+a.l.name)+'"><circle data-i="'+i+'" cx="'+X(a.x).toFixed(1)+'" cy="'+Y(a.y).toFixed(1)+'" r="'+(mt?11:6)+'" opacity="'+(any&&!mt?.2:1)+'" fill="'+a.c+'" stroke="'+(dark(a.c)?'#ececec':'#000')+'"/></a>'});
 ch.innerHTML=s+'</svg>';
 $('st').textContent=p.length+' levels plotted'+(r.hid?' · '+r.hid+' outlier'+(r.hid>1?'s':'')+' hidden':'')+(r.miss?' · '+r.miss+' waiting on or missing a verification date':'')}
-var tip=$('tip');
-$('chart').addEventListener('mousemove',function(e){
-var c=e.target.closest&&e.target.closest('circle');if(!c){tip.hidden=true;return}
+var tip=$('tip'),tapped=null;
+function showTip(c,cx,cy){
 var a=P[+c.dataset.i],d=a.d,ds=a.t?new Date(a.t).toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'}):null;
 tip.innerHTML='<div class="h"><i style="background:'+a.c+'"></i>'+E(C.rankText(a.l.position))+'</div><div class="n">'+E(a.l.name)+'</div>'+
 '<div class="r"><span>Precision</span><b>'+parseFloat(d.precision).toFixed(2)+' σ/s</b></div><div class="r"><span>Reliability</span><b>'+d.reliability+'</b></div><div class="r"><span>Counter by</span><b>'+E(d.counter_by)+'</b></div><div class="r"><span>Type</span><b>'+(d.source==='nan'?'NaN':'Other')+'</b></div>'+(ds?'<div class="r"><span>Verified</span><b>'+ds+'</b></div>':'');
 tip.hidden=false;
-var b=$('box').getBoundingClientRect(),x=e.clientX-b.left+16,y=e.clientY-b.top+16;
-if(x+tip.offsetWidth>b.width-6)x=e.clientX-b.left-tip.offsetWidth-16;
-if(y+tip.offsetHeight>b.height-6)y=e.clientY-b.top-tip.offsetHeight-16;
-tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px'});
+var b=$('box').getBoundingClientRect(),x=cx-b.left+16,y=cy-b.top+16;
+if(x+tip.offsetWidth>b.width-6)x=cx-b.left-tip.offsetWidth-16;
+if(y+tip.offsetHeight>b.height-6)y=cy-b.top-tip.offsetHeight-16;
+tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px'}
+$('chart').addEventListener('mousemove',function(e){var c=e.target.closest&&e.target.closest('circle');if(!c){tip.hidden=true;return}showTip(c,e.clientX,e.clientY)});
 $('chart').addEventListener('mouseleave',function(){tip.hidden=true});
+$('chart').addEventListener('click',function(e){if(!matchMedia('(hover:none)').matches)return;var c=e.target.closest&&e.target.closest('circle');if(!c){tip.hidden=true;tapped=null;return}if(tapped!==c.dataset.i){e.preventDefault();tapped=c.dataset.i;showTip(c,e.clientX,e.clientY)}});
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(draw,150)});
 async function loadDates(){
 if(started)return;started=true;
 var q=LV.filter(function(l){return BY[l.id]&&!DET[l.id]}),t;

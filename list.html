@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>List – FWCDL</title>
 <meta name="description" content="Every extreme demon with its frame window counter, precision score and frame window table.">
 <meta property="og:title" content="The List – FWCDL">
@@ -91,7 +92,8 @@ dialog h2{margin:0 0 4px;font:800 34px var(--fd);text-transform:uppercase}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 @media(max-width:1180px){.stats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:820px){.shell{grid-template-columns:1fr;height:auto}.rail{max-height:420px;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px;overflow:visible}.vid{max-width:none}.stats{grid-template-columns:1fr 1fr}}
+.back{display:none}
+@media(max-width:820px){.shell{grid-template-columns:1fr;height:auto}.rail{max-height:58vh;min-height:260px;border-right:0;border-bottom:1px solid var(--line)}main{padding:16px 14px 40px;overflow:visible;scroll-margin-top:104px}.vid{max-width:none;flex-basis:100%}.score{flex:1 1 100%}.grid{gap:22px}.top{flex-direction:column;gap:14px}.pill{width:100%}.pill button{flex:1;padding:0 8px}.back{display:inline-flex;margin-bottom:12px}.stats{grid-template-columns:1fr 1fr}h1{font-size:42px}.big{font-size:76px}.btn{padding:0 14px}}
 </style>
 </head>
 <body>
@@ -110,9 +112,10 @@ dialog h2{margin:0 0 4px;font:800 34px var(--fd);text-transform:uppercase}
 <div class="legend"><span><i style="background:#22c55e"></i>NaN counter</span><span><i style="background:#f97316"></i>Other counter</span><span><i style="background:#ef4444"></i>None</span><span>↑ ↓ browse · / search</span></div>
 </nav>
 <main>
+<button class="btn back" type="button" id="back">← All levels</button>
 <div class="top">
 <div><p class="kick" id="kick"></p><h1 id="title"></h1></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="cp">Copy link</button><div class="pill" role="group" aria-label="Video choice"><button type="button" id="bN">NaN Video</button><button type="button" id="bA">Alternate Video</button></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="stb">☆ Star</button><button class="btn" type="button" id="cp">Copy link</button><div class="pill" role="group" aria-label="Video choice"><button type="button" id="bN">NaN Video</button><button type="button" id="bA">Alternate Video</button></div></div>
 </div>
 <div class="grid">
 <div class="vid">
@@ -136,6 +139,7 @@ dialog h2{margin:0 0 4px;font:800 34px var(--fd);text-transform:uppercase}
 <form id="form">
 <h2 id="dt">Submit a video</h2>
 <p class="note" id="dsub" style="margin-top:0"></p>
+<p class="note">Sign in with Discord (top right) first if you want a notification when this is reviewed.</p>
 <div class="f"><label for="url">Video link (https://)</label><input id="url" type="url" required placeholder="https://youtube.com/…"></div>
 <div class="two f"><div><label for="who">Counter by</label><input id="who" type="text" required maxlength="80"></div><div><label for="sp">Precision (σ/s)</label><input id="sp" type="number" step="0.01" min="0" max="999.99" placeholder="e.g. 412.57"></div></div>
 <div class="f"><label for="why">Notes</label><textarea id="why" maxlength="1000" placeholder="Anything that helps check the counter"></textarea></div>
@@ -150,7 +154,10 @@ dialog h2{margin:0 0 4px;font:800 34px var(--fd);text-transform:uppercase}
 var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)};
 C.mountHeader('list');
 var sb=null,LV=[],BY={},DET={},cur=null,src='nan',q='',stat='all',sort='rank',raf,sent={};
-var CH=[['all','All'],['nan','NaN'],['alt','Non-NaN'],['none','None']];
+var CH=[['all','All'],['nan','NaN'],['alt','Non-NaN'],['none','None'],['star','★ Starred']];
+function stars(){try{return JSON.parse(localStorage.getItem('fwcdl_stars')||'[]')}catch(e){return[]}}
+function isStar(l){return stars().indexOf(l.id)>-1}
+function toggleStar(l){var s=stars(),i=s.indexOf(l.id);if(i>-1)s.splice(i,1);else s.push(l.id);try{localStorage.setItem('fwcdl_stars',JSON.stringify(s))}catch(e){}}
 var SO=[['rank','AREDL rank'],['hi','Precision: high to low'],['lo','Precision: low to high'],['rel','Reliability'],['new','Recently added']];
 function bk(l){return BY[l.id]||{nan:null,alt:null}}
 function status(l){var b=bk(l);return b.nan?'nan':(b.alt?'alt':'none')}
@@ -158,7 +165,7 @@ function dOf(l,s){var b=bk(l);return s==='nan'?b.nan:b.alt}
 function bestD(l){var b=bk(l);return b.nan||b.alt}
 function key(l){var d=bestD(l);if(!d)return null;if(sort==='rel')return +d.reliability;if(sort==='new')return Date.parse(d.created_at)||0;return parseFloat(d.precision)}
 function filtered(){
-var a=LV.filter(function(l){return (stat==='all'||status(l)===stat)&&(l.name.toLowerCase().indexOf(q)>-1||String(l.position)===q.replace('#',''))});
+var a=LV.filter(function(l){return (stat==='all'||(stat==='star'?isStar(l):status(l)===stat))&&(l.name.toLowerCase().indexOf(q)>-1||String(l.position)===q.replace('#',''))});
 if(sort==='rank')a.sort(function(x,y){return x.position-y.position});
 else a.sort(function(x,y){var p=key(x),r=key(y);if(p===null&&r===null)return x.position-y.position;if(p===null)return 1;if(r===null)return -1;return sort==='lo'?p-r:r-p});
 return a}
@@ -171,9 +178,9 @@ var s=status(l),b=document.createElement('button');b.type='button';
 b.className='item '+(s==='nan'?'g':s==='alt'?'o':'r')+(l===cur?' on':'');
 var d=bestD(l);
 b.setAttribute('aria-label','#'+l.position+' '+l.name+', '+(s==='nan'?'NaN counter':s==='alt'?'non-NaN counter':'no counter'));
-b.innerHTML='<span class="rk">#'+l.position+'</span><span class="nm">'+E(l.name)+'</span><span class="meta"><span class="au">'+(d?E(d.counter_by):'No counter')+'</span><span class="pr">'+(d?parseFloat(d.precision).toFixed(2):'—')+'</span></span>';
-b.onclick=function(){pick(l)};h.appendChild(b)})}
-function pick(l){cur=l;var b=bk(l);src=b.nan?'nan':(b.alt?'alt':'nan');history.replaceState(null,'',(/^\/list\/?$/.test(location.pathname)?'/list/':location.pathname)+'#'+l.position);document.title='#'+l.position+' '+l.name+' – FWCDL';renderList();renderMain();loadDet(l)}
+b.innerHTML='<span class="rk">#'+l.position+'</span><span class="nm">'+(isStar(l)?'★ ':'')+E(l.name)+'</span><span class="meta"><span class="au">'+(d?E(d.counter_by):'No counter')+'</span><span class="pr">'+(d?parseFloat(d.precision).toFixed(2):'—')+'</span></span>';
+b.onclick=function(){pick(l,true)};h.appendChild(b)})}
+function pick(l,sc){cur=l;var b=bk(l);src=b.nan?'nan':(b.alt?'alt':'nan');history.replaceState(null,'',(/^\/list\/?$/.test(location.pathname)?'/list/':location.pathname)+'#'+l.position);document.title='#'+l.position+' '+l.name+' – FWCDL';renderList();renderMain();loadDet(l);if(sc&&matchMedia('(max-width:820px)').matches)document.querySelector('main').scrollIntoView({behavior:'smooth'})}
 function tick(to){cancelAnimationFrame(raf);var s=performance.now(),el=$('pv');
 (function f(now){var t=Math.min(1,(now-s)/700),e=1-Math.pow(1-t,3);el.textContent=(to*e).toFixed(2);if(t<1)raf=requestAnimationFrame(f)})(s)}
 function setRel(v){var m=$('mark'),lab;
@@ -183,7 +190,7 @@ lab=v>=90?'high':v>=75?'medium':'low';$('scale').setAttribute('aria-label','Reli
 function renderMain(){
 if(!cur)return;
 var l=cur,b=bk(l),d=dOf(l,src),none=!b.nan&&!b.alt;
-$('kick').textContent=C.rankLabel(l.position);$('title').textContent=l.name;
+$('kick').textContent=C.rankLabel(l.position);$('title').textContent=l.name;$('stb').textContent=isStar(l)?'★ Starred':'☆ Star';
 $('bN').disabled=!b.nan;$('bA').disabled=!b.alt;
 $('bN').setAttribute('aria-pressed',src==='nan'&&!!b.nan);$('bA').setAttribute('aria-pressed',src==='alt'&&!!b.alt);
 var fr=$('frame');
@@ -215,7 +222,9 @@ catch(e){DET[l.id]={}}
 if(cur===l)fillStats(l)}
 function refresh(){var a=filtered();if(a.length&&a.indexOf(cur)<0)pick(a[0]);else renderList()}
 $('bN').onclick=function(){src='nan';renderMain()};$('bA').onclick=function(){src='alt';renderMain()};
-$('cp').onclick=function(){if(!cur)return;var b=this,u=location.origin+'/list/#'+cur.position;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied!'},function(){prompt('Copy this link',u)}).finally(function(){setTimeout(function(){b.textContent='Copy link'},1500)})};
+$('stb').onclick=function(){if(!cur)return;toggleStar(cur);this.textContent=isStar(cur)?'★ Starred':'☆ Star';refresh()};
+$('back').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
+$('cp').onclick=function(){if(!cur)return;var b=this,u=location.origin+'/list/#'+cur.position;if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:document.title,url:u}).catch(function(){});return}(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied!'},function(){prompt('Copy this link',u)}).finally(function(){setTimeout(function(){b.textContent='Copy link'},1500)})};
 document.addEventListener('keydown',function(e){if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dlg').open)return;var a=filtered(),i=a.indexOf(cur);if(!a.length)return;e.preventDefault();pick(a[Math.max(0,Math.min(a.length-1,i+(e.key==='ArrowDown'?1:-1)))]);var on=document.querySelector('.item.on');if(on)on.scrollIntoView({block:'nearest'})});
 document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!$('dlg').open){e.preventDefault();$('q').focus()}});
 function chips(box,arr,get,set){arr.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]===get());b.onclick=function(){set(c[0]);sync();refresh()};box.appendChild(b)})}
@@ -250,7 +259,7 @@ res[1].data.forEach(function(r){var b=BY[r.aredl_level_id]||(BY[r.aredl_level_id
 if(r.source==='nan')b.nan=r;else if(!b.alt||r.reliability>b.alt.reliability)b.alt=r});
 if(!LV.length)throw new Error('AREDL returned no levels');
 }catch(e){fail('Could not load data: '+(e.message||e)+' (see Troubleshooting)');return}
-var want=parseInt(location.hash.slice(1),10),start=LV.filter(function(l){return l.position===want})[0]||LV[0];
+var hh=location.hash.slice(1),want=parseInt(hh,10),start=LV.filter(function(l){return l.position===want||l.id===hh})[0]||LV[0];
 pick(start)}
 init();
 </script>
