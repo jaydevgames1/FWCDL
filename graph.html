@@ -79,7 +79,7 @@ function dark(c){var n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&25
 function pts(){
 var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0,nop=0;
 LV.forEach(function(l){var b=BY[l.id];if(!b)return;
-/* candidates in priority order: NaN, Alt 1, Alt 2… (filtered by the SHOW menu) */
+/* candidates in priority order: NaN, Alt 1, Alt 2… (filtered by the 'show' menu) */
 var cand=(sh==='nan'?[b.nan]:sh==='alt'?b.alts:C.ordered(b)).filter(Boolean),d=cand[0];if(!d)return;
 if(ym==='precision'){var pd=cand.filter(function(c){return C.hasPrec(c.precision)})[0];if(!pd){nop++;return}d=pd}
 var x=xm==='rank'?l.position:DET[l.id]&&DET[l.id].t;

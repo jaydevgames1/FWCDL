@@ -1,11 +1,12 @@
-// ====== FILL THESE TWO IN ======
+
+// if you're reading this the VS code auto ai randomly adds AI comments to my code and i dont know how to turn it off so dont be skeptical
 window.FWCDL = {
   SUPABASE_URL: 'https://phoreasckcqmxcpcseja.supabase.co',
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3JlYXNja2NxbXhjcGNzZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMxNDMsImV4cCI6MjExMTQzOTE0M30.OsXvplUiOdV6Cma-hPQcoCK9XoewR7iW4QVAgWUURd0',
-  // ====== usually leave these alone ======
+  // ====== usually i think you'd leave these alone unless aredl has a meltdown or discord also has a meltdown lol======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
   DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
-  LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded)
+  LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded) update: it doesn't work, legacy levels are included for some unbeknownst reason
 };
 (function (C) {
   C.configured = function () { return !/YOUR-/.test(C.SUPABASE_URL + C.SUPABASE_ANON_KEY); };
@@ -312,7 +313,7 @@ window.FWCDL = {
   C.rankText = function (p) { return '#' + p + ' on ' + (p <= 150 ? 'Pointercrate' : 'the AREDL'); };
   C.okc = function (c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : null; };
   C.PALETTE = [['Pink', '#ff6b8a'], ['Red', '#ef4444'], ['Orange', '#fb923c'], ['Yellow', '#fde047'], ['Green', '#4ade80'], ['Cyan', '#22d3ee'], ['Blue', '#60a5fa'], ['Purple', '#a78bfa'], ['White', '#ffffff'], ['Black', '#000000']];
-  // colour picker: preset list + custom. cls = extra class so you can find it again
+  // colour picker: preset list + custom. cls = extra class so i can find it again
   C.colHTML = function (cls, autoLabel) {
     return '<span class="col ' + cls + '"><select aria-label="Colour"><option value="">' + C.esc(autoLabel) + '</option>' +
       C.PALETTE.map(function (p) { return '<option value="' + p[1] + '">' + p[0] + '</option>'; }).join('') +

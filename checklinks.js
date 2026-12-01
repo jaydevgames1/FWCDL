@@ -1,4 +1,4 @@
-// Admin-only dead link checker. Put this file at netlify/functions/check-links.js
+//this goes in like the functions folder
 // POST { urls: [...] } with the admin's Bearer token -> { results: [{ url, state, note }] }
 // state: 'ok' | 'dead' | 'warn'
 const SUPABASE_URL = 'https://phoreasckcqmxcpcseja.supabase.co';
