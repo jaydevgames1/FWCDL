@@ -22,6 +22,7 @@ h1{margin:8px 0 0;font:800 clamp(44px,8vw,72px)/1 var(--fd);text-transform:upper
 h2{margin:44px 0 14px;font-size:13px;letter-spacing:.14em;color:var(--mute);font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px}
+a.card:hover{border-color:var(--a)}
 .card.f{border-color:#0a5560}
 .av{width:48px;height:48px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font:700 22px var(--fd);color:var(--a);flex:none;object-fit:cover}
 .nm{font-size:18px;font-weight:600;overflow-wrap:anywhere}
@@ -30,6 +31,8 @@ h2{margin:44px 0 14px;font-size:13px;letter-spacing:.14em;color:var(--mute);font
 .thx b{display:block;font-size:17px}.thx span{color:var(--mute);font-size:14px}
 .thx a{color:var(--a);border-bottom:1px solid var(--a)}
 .empty{color:var(--mute)}
+.more{margin:12px 0 0;font-size:14px}.more a{color:var(--a);border-bottom:1px solid var(--a)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -40,6 +43,7 @@ h2{margin:44px 0 14px;font-size:13px;letter-spacing:.14em;color:var(--mute);font
 <h2>CO-FOUNDERS</h2><div class="grid" id="founders"><p class="empty">Loading…</p></div>
 <h2>ADMINS</h2><div class="grid" id="admins"><p class="empty">Loading…</p></div>
 <h2>COUNTER MAKERS</h2><div class="grid" id="makers"><p class="empty">Loading…</p></div>
+<p class="more"><a href="/creator">Browse all creator pages →</a></p>
 <h2>THANKS</h2><div class="grid" id="thanks"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -53,12 +57,14 @@ var THANKS=[
 var C=window.FWCDL,$=function(i){return document.getElementById(i)};
 C.mountHeader('credits');
 function card(s,f){
-var d=document.createElement('div');d.className='card'+(f?' f':'');
+var maker=s.role==='maker';
+var d=document.createElement(maker?'a':'div');d.className='card'+(f?' f':'');
+if(maker)d.href=C.creatorUrl(s.display_name);
 var av;
 if(s.avatar_url){av=document.createElement('img');av.src=s.avatar_url;av.alt='';av.width=48;av.height=48;av.className='av'}
 else{av=document.createElement('div');av.className='av';av.textContent=(s.display_name||'?').charAt(0).toUpperCase()}
 var t=document.createElement('div'),n=document.createElement('div'),r=document.createElement('div');
-n.className='nm';n.textContent=s.display_name||'Unknown';r.className='rl';r.textContent=s.role==='founder'?'CO-FOUNDER':s.role==='maker'?s.count+(s.count===1?' COUNTER':' COUNTERS'):'ADMIN';
+n.className='nm';n.textContent=s.display_name||'Unknown';r.className='rl';r.textContent=s.role==='founder'?'CO-FOUNDER':maker?s.count+(s.count===1?' COUNTER':' COUNTERS'):'ADMIN';
 t.append(n,r);d.append(av,t);return d}
 function fill(id,list,f){var b=$(id);b.innerHTML='';
 if(!list.length){b.innerHTML='<p class="empty">Nobody listed yet.</p>';return}

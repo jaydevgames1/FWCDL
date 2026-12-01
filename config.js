@@ -4,8 +4,8 @@ window.FWCDL = {
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3JlYXNja2NxbXhjcGNzZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMxNDMsImV4cCI6MjExMTQzOTE0M30.OsXvplUiOdV6Cma-hPQcoCK9XoewR7iW4QVAgWUURd0',
   // ====== usually leave these alone ======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
-    DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',   
-    LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded)        
+  DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
+  LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded)
 };
 (function (C) {
   C.configured = function () { return !/YOUR-/.test(C.SUPABASE_URL + C.SUPABASE_ANON_KEY); };
@@ -45,32 +45,39 @@ window.FWCDL = {
     return null;
   };
   C.name = function (o) { return o ? (o.global_name || o.username || o.name || null) : null; };
-    // ---------- shared: precision (optional) ----------
-  C.hasPrec = function (p) { return p != null && p !== '' && !isNaN(parseFloat(p)); };
-  C.precText = function (p, star) { return C.hasPrec(p) ? parseFloat(p).toFixed(2) + (star ? '*' : '') : '—'; };
 
-  // ---------- shared: reliability tiers ----------
-  C.TIERS = [
-    { k: 'rel',   name: 'Reliable',              min: 90, val: 96, alt: 92, desc: 'The counter can be trusted.' },
-    { k: 'semi',  name: 'Semi-unreliable',       min: 75, val: 82, alt: 82, desc: 'Mostly right, with some doubts.' },
-    { k: 'unrel', name: 'Unreliable',            min: 60, val: 67, alt: 67, desc: 'Serious doubts about the numbers.' },
-    { k: 'bad',   name: 'Completely unreliable', min: 0,  val: 52, alt: 52, desc: 'Not trustworthy. Shown as red.' }
-  ];
-  C.tierOf = function (v) {
-    v = +v;
-    for (var i = 0; i < C.TIERS.length; i++) if (v >= C.TIERS[i].min) return C.TIERS[i];
-    return C.TIERS[C.TIERS.length - 1];
-  };
-  C.tierVal = function (t, src) { return src === 'nan' ? t.val : t.alt; };
-  C.rowColor = function (src, rel) {
-    if (rel == null) return '#ef4444';
-    var k = C.tierOf(rel).k;
-    return k === 'rel' ? (src === 'nan' ? '#22c55e' : '#86efac') : k === 'semi' ? '#facc15' : k === 'unrel' ? '#f97316' : '#ef4444';
-  };
-  C.rgba = function (h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
   // ---------- shared: precision (optional) ----------
   C.hasPrec = function (p) { return p != null && p !== '' && !isNaN(parseFloat(p)); };
   C.precText = function (p, star) { return C.hasPrec(p) ? parseFloat(p).toFixed(2) + (star ? '*' : '') : '—'; };
+  C.hasFW = function (d) { return !!(d && Array.isArray(d.windows) && d.windows.length); };
+
+  // ---------- shared: grouping counters per level ----------
+  // Alternates are ordered by admin priority first (counters.priority, 1 = shown first),
+  // then reliability, then age. Rows without a priority go after the ones that have one.
+  C.sortAlts = function (a) {
+    return a.slice().sort(function (x, y) {
+      var px = x.priority == null ? 1e6 : x.priority, py = y.priority == null ? 1e6 : y.priority;
+      return px - py || y.reliability - x.reliability || Date.parse(x.created_at) - Date.parse(y.created_at);
+    });
+  };
+  // rows -> { levelId: { nan: row|null, alts: [rows in priority order] } }
+  C.group = function (rows) {
+    var m = {};
+    (rows || []).forEach(function (r) {
+      var b = m[r.aredl_level_id] || (m[r.aredl_level_id] = { nan: null, alts: [] });
+      if (r.source === 'nan') b.nan = r; else b.alts.push(r);
+    });
+    Object.keys(m).forEach(function (k) { m[k].alts = C.sortAlts(m[k].alts); });
+    return m;
+  };
+  // NaN first, then alternates in priority order
+  C.ordered = function (b) { return b ? (b.nan ? [b.nan] : []).concat(b.alts) : []; };
+  // the first counter (NaN, Alt 1, Alt 2, ...) that actually has a precision score
+  C.precD = function (b) {
+    var o = C.ordered(b);
+    for (var i = 0; i < o.length; i++) if (C.hasPrec(o[i].precision)) return o[i];
+    return null;
+  };
 
   // ---------- shared: reliability tiers ----------
   // val = number stored in the DB. Alternates use a slightly lower "Reliable" value so they stay below the NaN counter.
@@ -86,13 +93,17 @@ window.FWCDL = {
     return C.TIERS[C.TIERS.length - 1];
   };
   C.tierVal = function (t, src) { return src === 'nan' ? t.val : t.alt; };
-  // list / graph colour: NaN green, reliable non-NaN light green, semi/unreliable orange, unusable or none red
+  // list / graph colour: NaN green, reliable non-NaN light green, semi yellow, unreliable orange, unusable or none red
   C.rowColor = function (src, rel) {
     if (rel == null) return '#ef4444';
     var k = C.tierOf(rel).k;
     return k === 'rel' ? (src === 'nan' ? '#22c55e' : '#86efac') : k === 'semi' ? '#facc15' : k === 'unrel' ? '#f97316' : '#ef4444';
   };
-    // ---------- shared: creators (taken from counters.counter_by) + picker ----------
+  C.rgba = function (h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+
+  // ---------- shared: creators (taken from counters.counter_by) + picker ----------
+  C.creatorKey = function (n) { return String(n || '').trim().toLowerCase(); };
+  C.creatorUrl = function (n) { return '/creator/#' + encodeURIComponent(String(n || '').trim()); };
   C.creators = function (rows) {
     var m = {};
     (rows || []).forEach(function (r) {
@@ -151,7 +162,7 @@ window.FWCDL = {
     l.href = 'data:image/svg+xml,' + encodeURIComponent(C.LOGO.replace('width="36" height="36" ', 'xmlns="http://www.w3.org/2000/svg" width="64" height="64" '));
     document.head.appendChild(l);
   };
-  C.NAV = [['home', 'Home', '/home'], ['list', 'List', '/list'], ['graph', 'Graph', '/graph'], ['credits', 'Credits', '/credits']];
+  C.NAV = [['home', 'Home', '/home'], ['list', 'List', '/list'], ['graph', 'Graph', '/graph'], ['queue', 'Queue', '/queue'], ['creators', 'Creators', '/creator'], ['credits', 'Credits', '/credits']];
   // one shared Supabase client for the whole page
   C.sb = function () {
     if (!C._sb) C._sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce' } });
@@ -168,7 +179,7 @@ window.FWCDL = {
       ".nav a{display:flex;align-items:center;padding:0 14px;height:100%;color:#fff;font:600 16px 'Barlow',sans-serif;border-bottom:3px solid transparent;text-decoration:none}" +
       ".nav a:hover{background:#0b0b0b}.nav a[aria-current='page']{border-bottom-color:#00e5ff}" +
       ".acct{display:flex;align-items:center;gap:12px}" +
-            ".dsc{min-height:36px;padding:0 14px;border-radius:999px;background:#5865F2;color:#fff;display:inline-flex;align-items:center;font:600 13px 'Barlow',sans-serif;text-decoration:none;white-space:nowrap}.dsc:hover{filter:brightness(1.12)}.dsc .sm{display:none}" +
+      ".dsc{min-height:36px;padding:0 14px;border-radius:999px;background:#5865F2;color:#fff;display:inline-flex;align-items:center;font:600 13px 'Barlow',sans-serif;text-decoration:none;white-space:nowrap}.dsc:hover{filter:brightness(1.12)}.dsc .sm{display:none}" +
       ".cp{position:relative}.cpl{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:8px;z-index:60;max-height:260px;overflow-y:auto;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.cpl[hidden]{display:none}" +
       ".cpi{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;background:none;border:0;border-radius:4px;color:#ececec;font:500 14px 'Barlow',sans-serif;text-align:left;cursor:pointer}.cpi b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpi small{color:#8d8d8d;font-size:12px;flex:none}.cpi:hover,.cpi.on{background:#151515}.cpi.nw b{color:#00e5ff}" +
       ".cps{margin-top:6px;font:13px 'Barlow',sans-serif;color:#8d8d8d}.cps:empty{display:none}.cps .ok{color:#4ade80}.cps .nw{color:#00e5ff}" +
@@ -188,15 +199,16 @@ window.FWCDL = {
       ".ni{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #1c1c1c;color:#ececec;text-decoration:none;font:400 14px/1.35 'Barlow',sans-serif}.ni:hover{background:#111}.ni.u{background:#07161a}" +
       ".ni i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px}.ni b{display:block;font-weight:600}.ni span{display:block;color:#8d8d8d;font-size:13px;overflow-wrap:anywhere}" +
       ".ne{padding:16px 14px;color:#8d8d8d;font:14px 'Barlow',sans-serif}" +
+      "@media(max-width:1000px){.bar{gap:16px}.nav a{padding:0 10px}}" +
       "@media(max-width:700px){.bar{flex-wrap:wrap;height:auto;gap:0;padding:0 12px}.brand{height:56px}.acct{margin-left:auto;height:56px;gap:10px}" +
-      ".nav{order:3;width:100%;height:46px;margin:0;border-top:1px solid #1c1c1c}.nav a{flex:1;justify-content:center;padding:0 6px;font-size:15px}" +
-            ".hc .lg,.dsc .lg{display:none}.hc .sm,.dsc .sm{display:inline}.np{position:fixed;left:8px;right:8px;top:60px;width:auto}.pfm{min-width:180px}}";
+      ".nav{order:3;width:100%;height:46px;margin:0;border-top:1px solid #1c1c1c}.nav a{flex:1;justify-content:center;padding:0 2px;font-size:13.5px}" +
+      ".hc .lg,.dsc .lg{display:none}.hc .sm,.dsc .sm{display:inline}.np{position:fixed;left:8px;right:8px;top:60px;width:auto}.pfm{min-width:180px}}";
     document.head.appendChild(s);
     var el = document.getElementById('hdr');
     el.className = 'bar';
     el.innerHTML = '<a class="brand" href="/home" aria-label="FWCDL home">' + C.LOGO + '<b>FWC<i>DL</i></b></a><nav class="nav" aria-label="Pages">' +
       C.NAV.map(function (n) { return '<a href="' + n[2] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') +
-            '</nav><div class="acct" id="acct"><a class="dsc" id="dsc" href="' + C.esc(C.DISCORD_URL || '#') + '" target="_blank" rel="noopener noreferrer"><span class="lg">Official Discord Server</span><span class="sm">Discord</span></a><div class="bellw" id="bellw"></div><div id="acctp"></div></div>';
+      '</nav><div class="acct" id="acct"><a class="dsc" id="dsc" href="' + C.esc(C.DISCORD_URL || '#') + '" target="_blank" rel="noopener noreferrer"><span class="lg">Official Discord Server</span><span class="sm">Discord</span></a><div class="bellw" id="bellw"></div><div id="acctp"></div></div>';
     if (!C.configured() || typeof supabase === 'undefined') return;
     var sb = C.sb(), acct = document.getElementById('acctp');
 

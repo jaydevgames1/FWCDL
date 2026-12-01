@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Creators – FWCDL</title>
+<meta name="description" content="Every frame window counter maker and the levels they have counted.">
+<meta property="og:title" content="Creators – FWCDL">
+<meta property="og:description" content="Every frame window counter maker and the levels they have counted.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#0b0b0b;--line:#1c1c1c;--mute:#8d8d8d;--a:#00e5ff;--fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:#000;color:#ececec;font-family:var(--fb)}
+a{color:inherit;text-decoration:none}
+input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+main{max-width:1000px;margin:0 auto;padding:28px 24px 60px}
+.kick{margin:0 0 4px;font-size:13px;letter-spacing:.1em;color:var(--a)}
+h1{margin:0;font:800 clamp(38px,7vw,64px)/1 var(--fd);text-transform:uppercase;overflow-wrap:anywhere}
+.lead{max-width:640px;color:#b5b5b5;margin:12px 0 0}
+.back{display:inline-block;margin-bottom:14px;color:var(--a);font-size:14px;border-bottom:1px solid var(--a)}
+input[type=search]{background:var(--panel);border:1px solid #2c2c2c;border-radius:4px;min-height:40px;padding:0 12px;min-width:240px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:18px}
+.card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px}
+a.card:hover{border-color:var(--a)}
+.av{width:48px;height:48px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font:700 22px var(--fd);color:var(--a);flex:none}
+.cn{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.cs{font-size:12px;letter-spacing:.08em;color:var(--mute);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px}
+.stat b{display:block;font:800 34px/1 var(--fd);color:var(--a);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+h2{margin:30px 0 8px;font:700 26px var(--fd);text-transform:uppercase}
+.rw{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 6px 8px 0;border-bottom:1px solid var(--line);border-left:3px solid var(--c,#555);padding-left:12px;background:linear-gradient(270deg,var(--g,transparent),transparent 55%)}
+.rw:hover{background-color:var(--panel)}.rw:hover .nm{color:var(--a)}
+.rk{font:700 21px var(--fd);width:54px;color:var(--mute);flex:none}
+.nm{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{flex:none;font:700 11px var(--fb);letter-spacing:.08em;padding:3px 8px;border-radius:3px;border:1px solid #3a3a3a}.tag.n{background:var(--a);border-color:var(--a);color:#000}
+.pr{flex:none;font:700 18px var(--fd);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:16px 0}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media(max-width:640px){main{padding:20px 14px 50px}input[type=search]{min-width:0;width:100%}.tag{display:none}}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="main"><p class="empty">Loading…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)};
+C.mountHeader('creators');
+var CR={},POS={},ready=false,qs='';
+function build(rows){rows.forEach(function(r){var k=C.creatorKey(r.counter_by);if(!k)return;(CR[k]=CR[k]||{name:String(r.counter_by).trim(),rows:[]}).rows.push(r)})}
+function bestPrec(rs){var m=null;rs.forEach(function(r){if(C.hasPrec(r.precision)){var p=parseFloat(r.precision);if(m===null||p>m)m=p}});return m}
+function index(){
+document.title='Creators – FWCDL';
+var list=Object.keys(CR).map(function(k){return CR[k]}).sort(function(a,b){return b.rows.length-a.rows.length||a.name.localeCompare(b.name)});
+$('main').innerHTML='<p class="kick">THE PEOPLE</p><h1>Creators</h1><p class="lead">Everyone who has made a frame window counter on the list. Pick a name to see their levels.</p><input id="cq" type="search" placeholder="Search creators" aria-label="Search creators" value="'+E(qs)+'"><div class="grid" id="cg"></div>';
+function paint(){
+var l=list.filter(function(c){return c.name.toLowerCase().indexOf(qs)>-1});
+$('cg').innerHTML=l.length?l.map(function(c){var n=c.rows.filter(function(r){return r.source==='nan'}).length;
+return '<a class="card" href="'+C.creatorUrl(c.name)+'"><div class="av">'+E(c.name.charAt(0).toUpperCase())+'</div><div><div class="cn">'+E(c.name)+'</div><div class="cs">'+c.rows.length+' COUNTER'+(c.rows.length===1?'':'S')+(n?' · '+n+' NAN':'')+'</div></div></a>'}).join(''):'<p class="empty">No creators match.</p>'}
+$('cq').oninput=function(){qs=this.value.trim().toLowerCase();paint()};
+paint()}
+function profile(key){
+var c=CR[key];
+if(!c){document.title='Creator not found – FWCDL';$('main').innerHTML='<a class="back" href="/creator">← All creators</a><h1>Not found</h1><p class="lead">Nobody by that name has a counter on the list yet.</p>';return}
+document.title=c.name+' – FWCDL';
+var rs=c.rows.slice().sort(function(a,b){var pa=POS[a.aredl_level_id],pb=POS[b.aredl_level_id];return (pa==null?1e9:pa)-(pb==null?1e9:pb)});
+var nan=rs.filter(function(r){return r.source==='nan'}).length,bp=bestPrec(rs),top=rs.filter(function(r){return POS[r.aredl_level_id]!=null})[0];
+var avg=Math.round(rs.reduce(function(s,r){return s+(+r.reliability||0)},0)/rs.length);
+var st=[[rs.length,'Counters'],[nan,'NaN counters'],[rs.length-nan,'Alternates'],[bp===null?'—':bp.toFixed(2),'Highest precision (σ/s)'],[top?'#'+POS[top.aredl_level_id]:'—','Hardest level counted'],[avg,'Avg. reliability']];
+$('main').innerHTML='<a class="back" href="/creator">← All creators</a><p class="kick">CREATOR</p><h1>'+E(c.name)+'</h1><div class="stats">'+st.map(function(x){return '<div class="stat"><b>'+E(x[0])+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div><h2>Counters</h2><div>'+rs.map(function(r){
+var p=POS[r.aredl_level_id],col=C.rowColor(r.source,r.reliability),n=r.source==='nan';
+return '<a class="rw" style="--c:'+col+';--g:'+C.rgba(col,.35)+'" href="'+(p!=null?'/list/#'+p:'/list')+'"><span class="rk">'+(p!=null?'#'+p:'—')+'</span><span class="nm">'+E(r.level_name)+'</span><span class="tag'+(n?' n':'')+'">'+(n?'NaN':'ALT')+'</span><span class="pr">'+(C.hasPrec(r.precision)?C.precText(r.precision,r.precision_star):'—')+'</span></a>'}).join('')+'</div>'}
+function route(){
+if(!ready)return;
+var h=location.hash.slice(1),n='';
+try{n=decodeURIComponent(h)}catch(e){n=h}
+n=C.creatorKey(n);
+if(n)profile(n);else index();
+window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+(async function(){
+if(!C.configured()){$('main').innerHTML='<p class="empty">Fill in config.js first.</p>';return}
+try{
+var sb=C.sb(),r=await Promise.all([C.levels().catch(function(){return[]}),sb.from('counters').select('*')]);
+if(r[1].error)throw r[1].error;
+r[0].forEach(function(l){POS[l.id]=l.position});
+build(r[1].data);ready=true;route()}
+catch(e){$('main').innerHTML='<p class="empty">Could not load: '+E(e.message||e)+'</p>'}})();
+</script>
+</body>
+</html>

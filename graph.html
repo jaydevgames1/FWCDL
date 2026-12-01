@@ -78,8 +78,10 @@ function vdate(d){var v=d&&d.verifications&&d.verifications[0],s=(v&&(v.submitte
 function dark(c){var n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<45}
 function pts(){
 var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0,nop=0;
-LV.forEach(function(l){var b=BY[l.id],d=b&&(sh==='nan'?b.nan:sh==='alt'?b.alts[0]:(b.nan||b.alts[0]));if(!d)return;
-if(ym==='precision'&&!C.hasPrec(d.precision)){nop++;return}
+LV.forEach(function(l){var b=BY[l.id];if(!b)return;
+/* candidates in priority order: NaN, Alt 1, Alt 2… (filtered by the SHOW menu) */
+var cand=(sh==='nan'?[b.nan]:sh==='alt'?b.alts:C.ordered(b)).filter(Boolean),d=cand[0];if(!d)return;
+if(ym==='precision'){var pd=cand.filter(function(c){return C.hasPrec(c.precision)})[0];if(!pd){nop++;return}d=pd}
 var x=xm==='rank'?l.position:DET[l.id]&&DET[l.id].t;
 if(x==null){miss++;return}
 var col=C.okc(d.colour)||C.okc(b.nan&&b.nan.colour)||C.rowColor(d.source,d.reliability);
@@ -133,8 +135,7 @@ if(!C.configured()){$('chart').innerHTML='<p class="note">Fill in config.js firs
 try{var sb=C.sb();
 var r=await Promise.all([C.levels(),sb.from('counters').select('*')]);if(r[1].error)throw r[1].error;
 LV=r[0].slice(0,C.LIST_SIZE);
-r[1].data.forEach(function(c){var b=BY[c.aredl_level_id]||(BY[c.aredl_level_id]={nan:null,alts:[]});if(c.source==='nan')b.nan=c;else b.alts.push(c)});
-Object.keys(BY).forEach(function(k){BY[k].alts.sort(function(x,y){return y.reliability-x.reliability})});
+BY=C.group(r[1].data);
 $('hll').innerHTML=LV.filter(function(l){return BY[l.id]}).map(function(l){return '<option value="#'+l.position+' '+E(l.name)+'">'}).join('');
 draw()}catch(e){$('chart').innerHTML='<p class="note">Could not load: '+E(e.message||e)+'</p>'}})();
 </script>
