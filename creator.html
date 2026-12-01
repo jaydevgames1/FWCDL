@@ -27,7 +27,10 @@ input[type=search]{background:var(--panel);border:1px solid #2c2c2c;border-radiu
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:18px}
 .card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px}
 a.card:hover{border-color:var(--a)}
-.av{width:48px;height:48px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font:700 22px var(--fd);color:var(--a);flex:none}
+.av{position:relative;overflow:hidden;width:48px;height:48px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font:700 22px var(--fd);color:var(--a);flex:none}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1a1a1a}
+.av.lg{width:84px;height:84px;font-size:40px}
+.ph{display:flex;align-items:center;gap:18px}
 .cn{font-size:18px;font-weight:600;overflow-wrap:anywhere}
 .cs{font-size:12px;letter-spacing:.08em;color:var(--mute);margin-top:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
@@ -64,7 +67,7 @@ $('main').innerHTML='<p class="kick">THE PEOPLE</p><h1>Creators</h1><p class="le
 function paint(){
 var l=list.filter(function(c){return c.name.toLowerCase().indexOf(qs)>-1});
 $('cg').innerHTML=l.length?l.map(function(c){var n=c.rows.filter(function(r){return r.source==='nan'}).length;
-return '<a class="card" href="'+C.creatorUrl(c.name)+'"><div class="av">'+E(c.name.charAt(0).toUpperCase())+'</div><div><div class="cn">'+E(c.name)+'</div><div class="cs">'+c.rows.length+' COUNTER'+(c.rows.length===1?'':'S')+(n?' · '+n+' NAN':'')+'</div></div></a>'}).join(''):'<p class="empty">No creators match.</p>'}
+return '<a class="card" href="'+C.creatorUrl(c.name)+'">'+C.avatarHTML(c.name,C.vidOf(c.rows))+'<div><div class="cn">'+E(c.name)+'</div><div class="cs">'+c.rows.length+' COUNTER'+(c.rows.length===1?'':'S')+(n?' · '+n+' NAN':'')+'</div></div></a>'}).join(''):'<p class="empty">No creators match.</p>'}
 $('cq').oninput=function(){qs=this.value.trim().toLowerCase();paint()};
 paint()}
 function profile(key){
@@ -75,9 +78,9 @@ var rs=c.rows.slice().sort(function(a,b){var pa=POS[a.aredl_level_id],pb=POS[b.a
 var nan=rs.filter(function(r){return r.source==='nan'}).length,bp=bestPrec(rs),top=rs.filter(function(r){return POS[r.aredl_level_id]!=null})[0];
 var avg=Math.round(rs.reduce(function(s,r){return s+(+r.reliability||0)},0)/rs.length);
 var st=[[rs.length,'Counters'],[nan,'NaN counters'],[rs.length-nan,'Alternates'],[bp===null?'—':bp.toFixed(2),'Highest precision (σ/s)'],[top?'#'+POS[top.aredl_level_id]:'—','Hardest level counted'],[avg,'Avg. reliability']];
-$('main').innerHTML='<a class="back" href="/creator">← All creators</a><p class="kick">CREATOR</p><h1>'+E(c.name)+'</h1><div class="stats">'+st.map(function(x){return '<div class="stat"><b>'+E(x[0])+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div><h2>Counters</h2><div>'+rs.map(function(r){
+$('main').innerHTML='<a class="back" href="/creator">← All creators</a><p class="kick">CREATOR</p><div class="ph">'+C.avatarHTML(c.name,C.vidOf(rs),'lg')+'<h1>'+E(c.name)+'</h1></div><div class="stats">'+st.map(function(x){return '<div class="stat"><b>'+E(x[0])+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div><h2>Counters</h2><div>'+rs.map(function(r){
 var p=POS[r.aredl_level_id],col=C.rowColor(r.source,r.reliability),n=r.source==='nan';
-return '<a class="rw" style="--c:'+col+';--g:'+C.rgba(col,.35)+'" href="'+(p!=null?'/list/#'+p:'/list')+'"><span class="rk">'+(p!=null?'#'+p:'—')+'</span><span class="nm">'+E(r.level_name)+'</span><span class="tag'+(n?' n':'')+'">'+(n?'NaN':'ALT')+'</span><span class="pr">'+(C.hasPrec(r.precision)?C.precText(r.precision,r.precision_star):'—')+'</span></a>'}).join('')+'</div>'}
+return '<a class="rw" style="--c:'+col+';--g:'+C.rgba(col,.35)+'" href="'+(p!=null?'/list#'+p:'/list')+'"><span class="rk">'+(p!=null?'#'+p:'—')+'</span><span class="nm">'+E(r.level_name)+'</span><span class="tag'+(n?' n':'')+'">'+(n?'NaN':'ALT')+'</span><span class="pr">'+(C.hasPrec(r.precision)?C.precText(r.precision,r.precision_star):'—')+'</span></a>'}).join('')+'</div>'}
 function route(){
 if(!ready)return;
 var h=location.hash.slice(1),n='';

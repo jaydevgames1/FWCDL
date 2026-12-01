@@ -151,7 +151,7 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <script>
 var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)};
 C.mountHeader('home');
-function row(r,pos,val){var h=pos?'/list/#'+pos:'/list';return '<a class="rw" href="'+h+'"><span class="rk">'+(pos?'#'+pos:'—')+'</span><span class="nm">'+E(r.level_name)+'</span><span class="pr">'+val+'</span></a>'}
+function row(r,pos,val){var h=pos?'/list#'+pos:'/list';return '<a class="rw" href="'+h+'"><span class="rk">'+(pos?'#'+pos:'—')+'</span><span class="nm">'+E(r.level_name)+'</span><span class="pr">'+val+'</span></a>'}
 (async function(){
 if(!C.configured()){$('stats').innerHTML='<div class="card empty">Fill in config.js to show live stats.</div>';return}
 try{

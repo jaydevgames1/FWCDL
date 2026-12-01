@@ -48,23 +48,26 @@ async function check(url) {
   }
 }
 
-exports.handler = async (event) => {
-  if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'POST only' };
-  const auth = event.headers.authorization || event.headers.Authorization || '';
-  if (!/^Bearer .+/.test(auth)) return { statusCode: 401, body: 'Sign in first' };
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).send('POST only');
+  const auth = req.headers.authorization || '';
+  if (!/^Bearer .+/.test(auth)) return res.status(401).send('Sign in first');
 
   const chk = await fetch(SUPABASE_URL + '/rest/v1/rpc/is_admin', {
     method: 'POST',
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: auth, 'Content-Type': 'application/json' },
     body: '{}'
   });
-  if (!chk.ok || (await chk.json()) !== true) return { statusCode: 403, body: 'Not an admin' };
+  if (!chk.ok || (await chk.json()) !== true) return res.status(403).send('Not an admin');
 
-  let body;
-  try { body = JSON.parse(event.body || '{}'); } catch (e) { return { statusCode: 400, body: 'Bad JSON' }; }
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body || '{}'); } catch (e) { return res.status(400).send('Bad JSON'); }
+  }
+  body = body || {};
   const urls = Array.isArray(body.urls) ? body.urls.map(String).slice(0, MAX_URLS) : [];
-  if (!urls.length) return { statusCode: 400, body: 'No urls' };
+  if (!urls.length) return res.status(400).send('No urls');
 
   const results = await Promise.all(urls.map(check));
-  return { statusCode: 200, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ results }) };
+  return res.status(200).json({ results });
 };

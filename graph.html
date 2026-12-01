@@ -104,7 +104,7 @@ ticks(y0,y1,6).forEach(function(v){s+='<line class="ax" x1="'+M.l+'" x2="'+(W-M.
 s+='<text class="tt" x="'+(M.l+pw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+(xm==='rank'?'RANK':'DATE VERIFIED')+'</text><text class="tt" transform="translate(14 '+(M.t+ph/2)+') rotate(-90)" text-anchor="middle">'+(ym==='precision'?'PRECISION (σ/s)':'RELIABILITY')+'</text>';
 if($('cn').checked&&p.length>1){var sp=p.slice().sort(function(a,b){return a.x-b.x});s+='<polyline class="ln" points="'+sp.map(function(a){return X(a.x).toFixed(1)+','+Y(a.y).toFixed(1)}).join(' ')+'"/>'}
 var hl=$('hl').value.trim().toLowerCase(),any=hl&&p.some(function(a){return hm(a,hl)});
-p.forEach(function(a,i){var mt=hl&&hm(a,hl);s+='<a href="/list/#'+a.l.position+'" aria-label="'+E('#'+a.l.position+' '+a.l.name)+'"><circle data-i="'+i+'" cx="'+X(a.x).toFixed(1)+'" cy="'+Y(a.y).toFixed(1)+'" r="'+(mt?11:6)+'" opacity="'+(any&&!mt?.2:1)+'" fill="'+a.c+'" stroke="'+(dark(a.c)?'#ececec':'#000')+'"/></a>'});
+p.forEach(function(a,i){var mt=hl&&hm(a,hl);s+='<a href="/list#'+a.l.position+'" aria-label="'+E('#'+a.l.position+' '+a.l.name)+'"><circle data-i="'+i+'" cx="'+X(a.x).toFixed(1)+'" cy="'+Y(a.y).toFixed(1)+'" r="'+(mt?11:6)+'" opacity="'+(any&&!mt?.2:1)+'" fill="'+a.c+'" stroke="'+(dark(a.c)?'#ececec':'#000')+'"/></a>'});
 ch.innerHTML=s+'</svg>';
 $('st').textContent=p.length+' levels plotted'+(r.hid?' · '+r.hid+' outlier'+(r.hid>1?'s':'')+' hidden':'')+(r.miss?' · '+r.miss+' waiting on or missing a verification date':'')+(r.nop?' · '+r.nop+' without a precision score':'')}
 var tip=$('tip'),tapped=null;

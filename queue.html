@@ -75,7 +75,7 @@ return null}
 function filt(){return R.filter(function(r){return (f==='all'||r.t===f)&&(!top||r.l.position<=150)&&(r.l.name.toLowerCase().indexOf(q)>-1||String(r.l.position)===q.replace('#',''))})}
 function draw(){
 var a=filt(),s=a.slice(0,lim);
-$('rows').innerHTML=s.length?s.map(function(r){return '<a class="rw" href="/list/#'+r.l.position+'"><span class="rk">#'+r.l.position+'</span><span class="nm">'+E(r.l.name)+'</span><span class="tg" style="color:'+T[r.t][1]+'">'+T[r.t][0]+'</span></a>'}).join(''):'<p class="empty">Nothing here. Nice work.</p>';
+$('rows').innerHTML=s.length?s.map(function(r){return '<a class="rw" href="/list#'+r.l.position+'"><span class="rk">#'+r.l.position+'</span><span class="nm">'+E(r.l.name)+'</span><span class="tg" style="color:'+T[r.t][1]+'">'+T[r.t][0]+'</span></a>'}).join(''):'<p class="empty">Nothing here. Nice work.</p>';
 $('more').innerHTML=a.length>lim?'<button class="btn" type="button" id="sm">Show '+Math.min(300,a.length-lim)+' more ('+(a.length-lim)+' left)</button>':'';
 if($('sm'))$('sm').onclick=function(){lim+=300;draw()};
 $('foot').textContent=a.length+' level'+(a.length===1?'':'s')+' shown';

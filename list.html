@@ -200,7 +200,7 @@ b.className='item'+(l===cur?' on':'');b.style.setProperty('--g',C.rgba(col,.5));
 b.setAttribute('aria-label','#'+l.position+' '+l.name+', '+(d?(s==='nan'?'NaN counter':'non-NaN counter')+', '+C.tierOf(d.reliability).name:'no counter'));
 b.innerHTML='<span class="rk">#'+l.position+'</span><span class="nm">'+(isStar(l)?'★ ':'')+E(l.name)+'</span><span class="meta"><span class="au">'+(d?E(d.counter_by):'No counter')+'</span><span class="pr"'+(pd&&pd!==d?' title="Precision from '+E(pd.counter_by)+'"':'')+'>'+(pd?C.precText(pd.precision,pd.precision_star):'—')+'</span></span>';
 b.onclick=function(){pick(l,true)};h.appendChild(b)})}
-function pick(l,sc){cur=l;var b=bk(l);src=b.nan?'nan':(b.alts.length?0:'nan');history.replaceState(null,'',(/^\/list\/?$/.test(location.pathname)?'/list/':location.pathname)+'#'+l.position);document.title='#'+l.position+' '+l.name+' – FWCDL';renderList();renderMain();loadDet(l);if(sc&&matchMedia('(max-width:820px)').matches)document.querySelector('main').scrollIntoView({behavior:'smooth'})}
+function pick(l,sc){cur=l;var b=bk(l);src=b.nan?'nan':(b.alts.length?0:'nan');history.replaceState(null,'',(/^\/list\/?$/.test(location.pathname)?'/list':location.pathname)+'#'+l.position);document.title='#'+l.position+' '+l.name+' – FWCDL';renderList();renderMain();loadDet(l);if(sc&&matchMedia('(max-width:820px)').matches)document.querySelector('main').scrollIntoView({behavior:'smooth'})}
 function tick(to,star){cancelAnimationFrame(raf);var s=performance.now(),el=$('pv'),x=star?'*':'';
 (function f(now){var t=Math.min(1,(now-s)/700),e=1-Math.pow(1-t,3);el.textContent=(to*e).toFixed(2)+x;if(t<1)raf=requestAnimationFrame(f)})(s)}
 function setRel(d){var m=$('mark'),n=$('relname');
@@ -248,7 +248,7 @@ if(cur===l)fillStats(l)}
 function refresh(){var a=filtered();if(a.length&&a.indexOf(cur)<0)pick(a[0]);else renderList()}
 $('stb').onclick=function(){if(!cur)return;toggleStar(cur);this.textContent=isStar(cur)?'★ Starred':'☆ Star';refresh()};
 $('back').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
-$('cp').onclick=function(){if(!cur)return;var b=this,u=location.origin+'/list/#'+cur.position;if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:document.title,url:u}).catch(function(){});return}(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied!'},function(){prompt('Copy this link',u)}).finally(function(){setTimeout(function(){b.textContent='Copy link'},1500)})};
+$('cp').onclick=function(){if(!cur)return;var b=this,u=location.origin+'/list#'+cur.position;if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:document.title,url:u}).catch(function(){});return}(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied!'},function(){prompt('Copy this link',u)}).finally(function(){setTimeout(function(){b.textContent='Copy link'},1500)})};
 document.addEventListener('keydown',function(e){if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dlg').open)return;var a=filtered(),i=a.indexOf(cur);if(!a.length)return;e.preventDefault();pick(a[Math.max(0,Math.min(a.length-1,i+(e.key==='ArrowDown'?1:-1)))]);var on=document.querySelector('.item.on');if(on)on.scrollIntoView({block:'nearest'})});
 document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!$('dlg').open){e.preventDefault();$('q').focus()}});
 function chips(box,arr,get,set){arr.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]===get());b.onclick=function(){set(c[0]);sync();refresh()};box.appendChild(b)})}
@@ -279,7 +279,7 @@ $('who').dispatchEvent(new Event('input'));
 $('acc').innerHTML='';
 sb.auth.getSession().then(function(r){var u=r.data.session&&r.data.session.user;
 $('acc').innerHTML=(u&&!u.is_anonymous)?'<p class="note">✓ Signed in. You\'ll get a notification when this is reviewed.</p>':'<p class="note">Want to hear back? <button type="button" class="lk" id="dsi">Sign in with Discord</button> first. It takes a few seconds.</p>';
-if($('dsi'))$('dsi').onclick=function(){sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+'/list/#'+cur.position}})}});
+if($('dsi'))$('dsi').onclick=function(){sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+'/list#'+cur.position}})}});
 $('dlg').showModal();$('url').focus()}
 $('sug').onclick=openDlg;$('cx').onclick=function(){$('dlg').close()};$('ok').onclick=function(){$('dlg').close()};$('again').onclick=openDlg;
 $('url').oninput=updUrl;$('who').oninput=updUrl;

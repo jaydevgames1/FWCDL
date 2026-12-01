@@ -3,13 +3,13 @@ const ROLE_ID = '1576554540814180562';
 const SUPABASE_URL = 'https://phoreasckcqmxcpcseja.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3JlYXNja2NxbXhjcGNzZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMxNDMsImV4cCI6MjExMTQzOTE0M30.OsXvplUiOdV6Cma-hPQcoCK9XoewR7iW4QVAgWUURd0';
 
-exports.handler = async (event) => {
-  if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'POST only' };
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).send('POST only');
   const hook = process.env.DISCORD_WEBHOOK_URL;
-  if (!hook) return { statusCode: 500, body: 'DISCORD_WEBHOOK_URL is not set on Netlify' };
+  if (!hook) return res.status(500).send('DISCORD_WEBHOOK_URL is not set on Vercel');
 
-  const auth = event.headers.authorization || event.headers.Authorization || '';
-  if (!/^Bearer .+/.test(auth)) return { statusCode: 401, body: 'Sign in first' };
+  const auth = req.headers.authorization || '';
+  if (!/^Bearer .+/.test(auth)) return res.status(401).send('Sign in first');
 
   // Only real admins may post (same is_admin check the admin page uses)
   const chk = await fetch(SUPABASE_URL + '/rest/v1/rpc/is_admin', {
@@ -17,14 +17,17 @@ exports.handler = async (event) => {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: auth, 'Content-Type': 'application/json' },
     body: '{}'
   });
-  if (!chk.ok || (await chk.json()) !== true) return { statusCode: 403, body: 'Not an admin' };
+  if (!chk.ok || (await chk.json()) !== true) return res.status(403).send('Not an admin');
 
-  let body;
-  try { body = JSON.parse(event.body || '{}'); } catch (e) { return { statusCode: 400, body: 'Bad JSON' }; }
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body || '{}'); } catch (e) { return res.status(400).send('Bad JSON'); }
+  }
+  body = body || {};
   const text = String(body.content || '').trim().slice(0, 1800);
-  if (!text) return { statusCode: 400, body: 'Empty message' };
+  if (!text) return res.status(400).send('Empty message');
 
-  const res = await fetch(hook, {
+  const out = await fetch(hook, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -34,5 +37,5 @@ exports.handler = async (event) => {
       allowed_mentions: { parse: [], roles: [ROLE_ID] }
     })
   });
-  return res.ok ? { statusCode: 200, body: 'ok' } : { statusCode: 502, body: 'Discord returned ' + res.status };
+  return out.ok ? res.status(200).send('ok') : res.status(502).send('Discord returned ' + out.status);
 };

@@ -1,4 +1,3 @@
-
 // if you're reading this the VS code auto ai randomly adds AI comments to my code and i dont know how to turn it off so dont be skeptical
 window.FWCDL = {
   SUPABASE_URL: 'https://phoreasckcqmxcpcseja.supabase.co',
@@ -104,7 +103,19 @@ window.FWCDL = {
 
   // ---------- shared: creators (taken from counters.counter_by) + picker ----------
   C.creatorKey = function (n) { return String(n || '').trim().toLowerCase(); };
-  C.creatorUrl = function (n) { return '/creator/#' + encodeURIComponent(String(n || '').trim()); };
+  C.creatorUrl = function (n) { return '/creator#' + encodeURIComponent(String(n || '').trim()); };
+  C.vidOf = function (rows) {
+    var best = null;
+    (rows || []).forEach(function (r) {
+      var id = C.ytId(r.video_url);
+      if (id && /^[\w-]{11}$/.test(id) && (best === null || id < best)) best = id;
+    });
+    return best;
+  };
+  C.avatarHTML = function (name, vid, cls) {
+    var ch = C.esc(String(name || '?').trim().charAt(0).toUpperCase() || '?');
+    return '<div class="av' + (cls ? ' ' + cls : '') + '"><span>' + ch + '</span>' + (vid ? '<img src="/api/avatar?v=' + encodeURIComponent(vid) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>';
+  };
   C.creators = function (rows) {
     var m = {};
     (rows || []).forEach(function (r) {
@@ -240,14 +251,14 @@ window.FWCDL = {
         var c = await sb.from('counters').select('aredl_level_id,level_name,source,counter_by,precision,created_at').order('created_at', { ascending: false }).limit(8);
         (c.data || []).forEach(function (r) {
           var st = stars.indexOf(r.aredl_level_id) > -1;
-          items.push({ t: Date.parse(r.created_at), k: st ? 'star' : 'new', href: '/list/#' + r.aredl_level_id,
+          items.push({ t: Date.parse(r.created_at), k: st ? 'star' : 'new', href: '/list#' + r.aredl_level_id,
             h: (st ? '★ ' : '') + (r.source === 'nan' ? 'New NaN counter: ' : 'New alternate video: ') + r.level_name,
             s: 'by ' + r.counter_by + (C.hasPrec(r.precision) ? ' · ' + Number(r.precision).toFixed(2) + ' σ/s' : '') + (st ? ' · a level you starred' : '') });
         });
         if (SIGNED) {
           var m = await sb.from('suggestions').select('level_name,aredl_level_id,status,review_note,reviewed_at,created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(10);
           (m.data || []).forEach(function (r) {
-            var href = '/list/#' + r.aredl_level_id;
+            var href = '/list#' + r.aredl_level_id;
             if (r.status === 'pending') items.push({ t: Date.parse(r.created_at), k: 'wait', pend: true, href: href, h: 'Waiting for review: ' + r.level_name, s: 'Your suggestion is in the queue.' });
             else { var ok = r.status !== 'rejected';
               items.push({ t: Date.parse(r.reviewed_at || r.created_at), k: ok ? 'ok' : 'no', href: href, h: (ok ? 'Accepted: ' : 'Rejected: ') + r.level_name,
