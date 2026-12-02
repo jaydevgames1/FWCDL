@@ -20,8 +20,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .shell{display:grid;grid-template-columns:330px 1fr;height:calc(100% - 64px)}
 .rail{border-right:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
-.seg{display:flex;gap:4px;padding:14px 14px 6px}
-.seg button{flex:1;min-height:44px;border:1px solid #2c2c2c;background:none;border-radius:999px;font-weight:600;font-size:12px;padding:0 4px;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:14px 14px 6px}
+.seg button{flex:1 1 28%;min-height:44px;border:1px solid #2c2c2c;background:none;border-radius:999px;font-weight:600;font-size:12px;padding:0 4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:#000}
 #badge:not(:empty){margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px}
 .fl{padding:8px 18px 10px;display:grid;gap:8px}
@@ -110,7 +110,7 @@ output{color:var(--text);margin-left:8px;letter-spacing:0}
 </div>
 <div class="shell" id="app" hidden>
 <nav class="rail" aria-label="Admin">
-<div class="seg"><button type="button" id="tL" aria-pressed="true">Levels</button><button type="button" id="tS" aria-pressed="false">Suggestions<span id="badge"></span></button><button type="button" id="tA" aria-pressed="false">Log</button><button type="button" id="tK" aria-pressed="false">Links</button></div>
+<div class="seg"><button type="button" id="tL" aria-pressed="true">Levels</button><button type="button" id="tS" aria-pressed="false">Suggestions<span id="badge"></span></button><button type="button" id="tA" aria-pressed="false">Log</button><button type="button" id="tK" aria-pressed="false">Links</button><button type="button" id="tU" aria-pressed="false">Upcoming</button></div>
 <div class="fl" id="fl">
 <input id="q" type="search" placeholder="Search name or rank" aria-label="Search levels">
 <div class="chips" id="chips" role="group" aria-label="Filter"></div>
@@ -133,6 +133,7 @@ C.mountHeader('admin');
 var sb,uid=null,ALL=[],LV=[],CT={},SG=[],mode='L',cur=null,curS=null,editing=null,ty='nan',rv=96,q='',stat='all',tt;
 var AU=[],auAct='all',auQ='',auMore=false,auLoaded=false,auT;
 var UN=[];                                   // undo stack (this session only)
+var FOUNDER=false,UP=[],upEd=null;                 // founder flag + manual upcoming levels
 var LK={},lkBusy=false,lkProg=[0,0],lkAt=null; // link checker results by counter id
 var CH=[['all','All'],['nan','NaN'],['alt','Non-NaN'],['none','None']];
 var AL={counter_added:['Counter added','#22c55e'],counter_edited:['Counter edited','#facc15'],counter_removed:['Counter removed','#ef4444'],suggestion_approved:['Suggestion approved','#00e5ff'],suggestion_rejected:['Suggestion rejected','#fb923c']};
@@ -151,11 +152,11 @@ var HD={added:'🆕 **Counter added**',edited:'✏️ **Counter updated**',remov
 async function announce(head,lines,custom){
 try{var s=(await sb.auth.getSession()).data.session;if(!s)throw new Error('Signed out');
 var msg=head+'\n'+lines.filter(Boolean).join('\n')+(custom?'\n\n'+custom:'');
-var r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token},body:JSON.stringify({content:msg})});
+var r=await fetch('/.netlify/functions/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token},body:JSON.stringify({content:msg})});
 if(!r.ok)throw new Error((await r.text())||r.status);
 return true}catch(e){toast('Saved, but the Discord post failed: '+(e.message||e),true);return false}}
 function post(kind,row,l,custom){var nm=l?l.name:(row.level_name||'Unknown level');
-return announce(HD[kind],['**'+nm+'**'+(l?' ('+C.rankText(l.position)+')':''),(C.hasPrec(row.precision)?'Precision '+Number(row.precision).toFixed(2)+(row.precision_star?'*':'')+' σ/s':'Precision not measured')+' · '+C.tierOf(row.reliability).name+' · '+(row.source==='nan'?'NaN':'Alternate')+' counter by '+row.counter_by,l&&kind!=='removed'?'<'+location.origin+'/list#'+l.position+'>':''],custom)}
+return announce(HD[kind],['**'+nm+'**'+(l?' ('+C.rankText(l.position)+')':''),(C.hasPrec(row.precision)?'Precision '+Number(row.precision).toFixed(2)+(row.precision_star?'*':'')+' σ/s':'Precision not measured')+' · '+C.tierOf(row.reliability).name+' · '+(row.source==='nan'?'NaN':'Alternate')+' counter by '+row.counter_by,l&&kind!=='removed'?'<'+location.origin+'/list/#'+l.position+'>':''],custom)}
 function annOn(){return !!($('anc')&&$('anc').checked)}
 function annNote(){return $('anm')?$('anm').value.trim():''}
 function annHTML(on){return '<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="anc" style="width:18px;min-height:18px"'+(on?' checked':'')+'>POST TO #FWCDL-CHANGELOGS</label><input id="anm" maxlength="500" placeholder="Custom message (optional)" style="margin-top:8px"><p class="note">Pings the changelog role. Leave the message empty to post just the update.</p></div>'}
@@ -179,12 +180,12 @@ if(!s||s.user.is_anonymous){uid=null;show('gate');return}
 if(uid===s.user.id&&!$('app').hidden)return;
 var a=await sb.rpc('is_admin');
 if(a.error||!a.data){uid=null;$('gmsg').textContent='This account is not an admin. Ask a founder to add you.';$('gmsg').hidden=false;show('gate');return}
-uid=s.user.id;show('app');await load()}
+uid=s.user.id;var fo=await sb.rpc('is_founder');FOUNDER=!fo.error&&fo.data===true;show('app');await load()}
 async function load(){
 try{
-var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('created_at')]);
+var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('created_at'),sb.from('upcoming').select('*').order('sort_order').order('created_at')]);
 if(r[1].error)throw r[1].error;if(r[2].error)throw r[2].error;
-ALL=r[0];LV=ALL.slice(0,C.LIST_SIZE);CT={};
+ALL=r[0];LV=ALL.slice(0,C.LIST_SIZE);CT={};UP=r[3].error?[]:r[3].data;
 r[1].data.forEach(function(x){(CT[x.aredl_level_id]=CT[x.aredl_level_id]||[]).push(x)});
 SG=r[2].data
 }catch(e){toast('Could not load: '+(e.message||e),true);return}
@@ -195,10 +196,10 @@ $('badge').textContent=SG.length||'';
 if(!editing)resetTy();
 renderRail();renderMain()}
 function renderRail(){
-$('tL').setAttribute('aria-pressed',mode==='L');$('tS').setAttribute('aria-pressed',mode==='S');$('tA').setAttribute('aria-pressed',mode==='A');$('tK').setAttribute('aria-pressed',mode==='K');
+$('tL').setAttribute('aria-pressed',mode==='L');$('tS').setAttribute('aria-pressed',mode==='S');$('tA').setAttribute('aria-pressed',mode==='A');$('tK').setAttribute('aria-pressed',mode==='K');$('tU').setAttribute('aria-pressed',mode==='U');
 $('fl').hidden=mode!=='L';$('afl').hidden=mode!=='A';
 var h=$('list');h.innerHTML='';
-if(mode==='A'||mode==='K')return;
+if(mode==='A'||mode==='K'||mode==='U')return;
 if(mode==='L'){
 var a=LV.filter(function(l){return (stat==='all'||status(l)===stat)&&(l.name.toLowerCase().indexOf(q)>-1||String(l.position)===q.replace('#',''))});
 if(!a.length){h.innerHTML='<div class="empty">No levels match.</div>';return}
@@ -298,17 +299,18 @@ return '<div class="cc'+(dr?' dr':'')+'" data-id="'+r.id+'"'+(dr?' draggable="tr
 +'<div class="ci"><div><span class="tag'+(isNan(r)?' n':'')+'">'+(isNan(r)?'NaN':'ALT '+n)+'</span> <b>'+E(r.counter_by)+'</b>'+(k&&k.state!=='ok'?' <span class="tag '+(k.state==='dead'?'d':'w')+'">'+(k.state==='dead'?'DEAD LINK':'CHECK LINK')+'</span>':'')+'</div>'
 +'<div class="note">'+(C.hasPrec(r.precision)?'Precision '+C.precText(r.precision,r.precision_star)+' σ/s':'Precision not set')+' · <span style="color:'+C.rowColor(r.source,r.reliability)+'">'+C.tierOf(r.reliability).name+'</span> ('+r.reliability+') · '+(nw?nw+' frame window rows':'no frame windows')+'</div></div>'
 +'<div class="ca">'+(many?'<button class="chip" type="button" data-mv="-1" data-id="'+r.id+'" aria-label="Move up (higher priority)">▲</button><button class="chip" type="button" data-mv="1" data-id="'+r.id+'" aria-label="Move down (lower priority)">▼</button>':'')
-+'<button class="chip" type="button" data-e="'+r.id+'">Edit</button><button class="chip dng" type="button" data-d="'+r.id+'">Delete</button></div></div>'}
++'<button class="chip" type="button" data-e="'+r.id+'">Edit</button>'+(FOUNDER?'<button class="chip dng" type="button" data-d="'+r.id+'">Delete</button>':'')+'</div></div>'}
 function levelPanel(){
 var l=cur,rs=rows(l),nr=rs.filter(isNan)[0],alts=C.sortAlts(rs.filter(function(r){return !isNan(r)})),many=alts.length>1;
 var h='<p class="kick">'+C.rankLabel(l.position)+'</p><h1>'+E(l.name)+'</h1><h2>Counters on this level</h2>';
 if(!rs.length)h+='<p class="note">None yet. Add the first one below.</p>';
+if(!FOUNDER&&rs.length)h+='<p class="note">You can edit counters. Only founders can delete them.</p>';
 if(nr)h+=cardH(nr,null,false,false);
 if(many)h+='<p class="note" style="margin-top:14px">Alternates are shown in this order on the site (Alt 1 first, and Alt 1\'s precision is used on the list bar). Drag the ⠿ handle, or use ▲ ▼, to change the priority.</p>';
 h+='<div id="altl">'+alts.map(function(r,i){return cardH(r,i+1,true,many)}).join('')+'</div>';
 h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,star:editing.precision_star,rel:editing.reliability}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
 return h}
-/* save a new alternate order (ids = counter ids, highest priority first) */
+/* save a new alternate order (ids = counter ids and it is highest priority first, i think) */
 async function saveOrder(ids){
 var rs=rows(cur),alts=C.sortAlts(rs.filter(function(r){return !isNan(r)}));
 if(alts.map(function(r){return r.id}).join('|')===ids.join('|'))return;
@@ -345,12 +347,12 @@ if(was){
 var old={source:prev.source,video_url:prev.video_url,counter_by:prev.counter_by,precision:prev.precision,precision_star:prev.precision_star,reliability:prev.reliability,windows:prev.windows,colour:prev.colour};
 delete LK[prev.id];
 pushUndo('Edit on '+nm,async function(){chk(await sb.from('counters').update(old).eq('id',prev.id))})}
-else if(x.data&&x.data.id){var nid=x.data.id;pushUndo('Add counter on '+nm,async function(){chk(await sb.from('counters').delete().eq('id',nid))})}
+else if(FOUNDER&&x.data&&x.data.id){var nid=x.data.id;pushUndo('Add counter on '+nm,async function(){chk(await sb.from('counters').delete().eq('id',nid))})}
 var posted=go?await post(was?'edited':'added',row,cur,note):null;
 if(posted!==false)toast((was?'Saved changes':'Counter added')+(posted?' · posted to Discord':''));editing=null;await load()};
 if($('cancel'))$('cancel').onclick=function(){editing=null;resetTy();renderMain()};
 [].forEach.call(document.querySelectorAll('[data-e]'),function(b){b.onclick=function(){editing=rows(cur).filter(function(x){return x.id===b.dataset.e})[0];ty=editing.source;renderMain();$('vurl').scrollIntoView({behavior:'smooth',block:'center'})}});
-[].forEach.call(document.querySelectorAll('[data-d]'),function(b){b.onclick=async function(){var go=annOn(),note=annNote(),r0=rows(cur).filter(function(x){return x.id===b.dataset.d})[0];
+[].forEach.call(document.querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!FOUNDER)return toast('Only founders can delete counters.',true);var go=annOn(),note=annNote(),r0=rows(cur).filter(function(x){return x.id===b.dataset.d})[0];
 if(!confirm('Delete this counter?'+(go?' It will also be announced in Discord.':'')+' You can undo it afterwards.'))return;
 var x=await sb.from('counters').delete().eq('id',b.dataset.d);if(x.error)return toast(x.error.message,true);
 if(r0){var snap=Object.assign({},r0),nm=cur.name;pushUndo('Delete on '+nm,async function(){chk(await sb.from('counters').insert(snap))})}
@@ -374,7 +376,7 @@ if(nt)await sb.from('suggestions').update({review_note:nt}).eq('id',sg.id);
 var posted=go?await post('approved',{level_name:sg.level_name,precision:a.p_precision!=null?a.p_precision:sg.precision,reliability:a.p_reliability,source:a.p_source,counter_by:sg.counter_by},lvlOf(lid),note):null;
 if(posted!==false)toast('Approved'+(posted?' and posted to Discord':'')+'. Add frame windows and a colour below.');mode='L';cur=lvlOf(lid)||cur;editing=null;await load();
 var rs=CT[lid]||[],made=rs.filter(function(r){return before.indexOf(r.id)<0})[0];
-if(made){var mid=made.id;pushUndo('Approval of '+(sg.level_name||'suggestion'),async function(){chk(await sb.from('counters').delete().eq('id',mid));chk(await sb.from('suggestions').update({status:'pending',review_note:null,reviewed_at:null}).eq('id',sg.id))})}
+if(FOUNDER&&made){var mid=made.id;pushUndo('Approval of '+(sg.level_name||'suggestion'),async function(){chk(await sb.from('counters').delete().eq('id',mid));chk(await sb.from('suggestions').update({status:'pending',review_note:null,reviewed_at:null}).eq('id',sg.id))})}
 if(rs.length){editing=made||rs[rs.length-1];ty=editing.source;renderRail();renderMain();if($('fwadd'))$('fwadd').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('no').onclick=async function(){
 var sg=curS,x=await sb.from('suggestions').update({status:'rejected',review_note:$('why').value.trim()||null,reviewed_at:new Date().toISOString()}).eq('id',sg.id);
@@ -392,7 +394,7 @@ var s=(await sb.auth.getSession()).data.session;if(!s)return toast('Signed out',
 lkBusy=true;lkProg=[0,total];renderMain();
 var batches=[];for(var i=0;i<urls.length;i+=10)batches.push(urls.slice(i,i+10));
 async function w(){while(batches.length){var b=batches.shift();
-try{var r=await fetch('/api/check-links',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token},body:JSON.stringify({urls:b})});
+try{var r=await fetch('/.netlify/functions/check-links',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token},body:JSON.stringify({urls:b})});
 if(!r.ok)throw new Error((await r.text())||r.status);
 var j=await r.json();(j.results||[]).forEach(function(x){res[x.url]=x})}
 catch(e){b.forEach(function(u){res[u]={url:u,state:'warn',note:'Check failed: '+(e.message||e)}})}
@@ -418,6 +420,49 @@ if($('lkbad'))$('lkbad').onclick=function(){runCheck(true)};
 var r=allRows().filter(function(x){return x.id===b.dataset.go})[0];if(!r)return;
 var l=lvlOf(r.aredl_level_id);if(!l)return toast('That level is not on the list any more.',true);
 mode='L';cur=l;editing=r;ty=r.source;renderRail();renderMain();if($('vurl'))$('vurl').scrollIntoView({behavior:'smooth',block:'center'})}})}
+/* ---------- upcoming levels (manual, shown above #1 on the list) ---------- */
+function upMain(){
+var h='<p class="kick">ADMIN</p><h1>Upcoming levels</h1><p class="note">Shown in a collapsed section above #1 on the list. Everything here is typed in by hand, nothing comes from the AREDL.</p>';
+h+=UP.length?UP.map(function(u,i){
+var bits=[u.creator&&'by '+u.creator,u.verifier&&'verifier '+u.verifier,u.note].filter(Boolean).join(' · ');
+return '<div class="cc"><div class="ci"><div><span class="tag">'+(i+1)+'</span> <b>'+E(u.name)+'</b></div><div class="note">'+E(bits||'No details yet')+'</div></div><div class="ca"><button class="chip" type="button" data-um="-1" data-id="'+u.id+'" aria-label="Move up">▲</button><button class="chip" type="button" data-um="1" data-id="'+u.id+'" aria-label="Move down">▼</button><button class="chip" type="button" data-ue="'+u.id+'">Edit</button><button class="chip dng" type="button" data-ud="'+u.id+'">Delete</button></div></div>'}).join(''):'<p class="note" style="margin-top:20px">Nothing yet. Add one below and the section appears on the list.</p>';
+var e=upEd||{};
+h+='<section class="card"><h2>'+(upEd?'Edit upcoming level':'Add an upcoming level')+'</h2>'
++'<div class="f"><label for="un">Name</label><input id="un" maxlength="80" placeholder="e.g. Heliopolis" value="'+E(e.name||'')+'"></div>'
++'<div class="f"><div class="rowf"><div style="flex:1"><label for="uc">Creator(s) <span class="opt">optional</span></label><input id="uc" maxlength="120" value="'+E(e.creator||'')+'"></div><div style="flex:1"><label for="uv">Verifier <span class="opt">optional</span></label><input id="uv" maxlength="80" value="'+E(e.verifier||'')+'"></div></div></div>'
++'<div class="f"><label for="uo">Status note <span class="opt">optional</span></label><input id="uo" maxlength="200" placeholder="e.g. Verification in progress" value="'+E(e.note||'')+'"></div>'
++'<div class="f"><label for="uu">Video link <span class="opt">optional, https:// only</span></label><input id="uu" type="url" placeholder="https://youtube.com/watch?v=…" value="'+E(e.video_url||'')+'"></div>'
++'<div class="row"><button class="btn pri" type="button" id="usave">'+(upEd?'Save changes':'Add level')+'</button>'+(upEd?'<button class="btn" type="button" id="ucancel">Cancel</button>':'')+'</div></section>';
+return h}
+async function upSave(){
+var row={name:$('un').value.trim(),creator:$('uc').value.trim()||null,verifier:$('uv').value.trim()||null,note:$('uo').value.trim()||null,video_url:$('uu').value.trim()||null};
+if(!row.name)return toast('Give it a name.',true);
+if(row.video_url&&!safeUrl(row.video_url))return toast('The video link must start with https://',true);
+var was=upEd,x;
+if(was)x=await sb.from('upcoming').update(row).eq('id',was.id);
+else{row.sort_order=UP.reduce(function(m,u){return Math.max(m,u.sort_order||0)},0)+1;x=await sb.from('upcoming').insert(row).select().single()}
+if(x.error)return toast(x.error.message,true);
+if(was){var old={name:was.name,creator:was.creator,verifier:was.verifier,note:was.note,video_url:was.video_url};pushUndo('Edit of '+was.name,async function(){chk(await sb.from('upcoming').update(old).eq('id',was.id))})}
+else if(x.data){var nid=x.data.id;pushUndo('Add '+row.name,async function(){chk(await sb.from('upcoming').delete().eq('id',nid))})}
+toast(was?'Saved changes':'Added');upEd=null;await load()}
+async function upMove(id,d){
+var ids=UP.map(function(u){return u.id}),i=ids.indexOf(id),j=i+d;
+if(i<0||j<0||j>=ids.length)return;
+var t=ids[i];ids[i]=ids[j];ids[j]=t;
+var prev=UP.map(function(u){return {id:u.id,s:u.sort_order}});
+try{await Promise.all(ids.map(function(x,k){return sb.from('upcoming').update({sort_order:k+1}).eq('id',x).then(chk)}))}catch(e){toast('Could not reorder: '+(e.message||e),true);await load();return}
+pushUndo('Reorder upcoming levels',async function(){await Promise.all(prev.map(function(p){return sb.from('upcoming').update({sort_order:p.s}).eq('id',p.id).then(chk)}))});
+await load()}
+function bindUp(){
+$('usave').onclick=upSave;
+if($('ucancel'))$('ucancel').onclick=function(){upEd=null;renderMain()};
+[].forEach.call(document.querySelectorAll('[data-um]'),function(b){b.onclick=function(){upMove(b.dataset.id,+b.dataset.um)}});
+[].forEach.call(document.querySelectorAll('[data-ue]'),function(b){b.onclick=function(){upEd=UP.filter(function(u){return u.id===b.dataset.ue})[0]||null;renderMain();$('un').scrollIntoView({behavior:'smooth',block:'center'})}});
+[].forEach.call(document.querySelectorAll('[data-ud]'),function(b){b.onclick=async function(){
+var u=UP.filter(function(x){return x.id===b.dataset.ud})[0];if(!u||!confirm('Delete "'+u.name+'" from upcoming levels? You can undo it afterwards.'))return;
+var x=await sb.from('upcoming').delete().eq('id',u.id);if(x.error)return toast(x.error.message,true);
+var snap=Object.assign({},u);pushUndo('Delete '+u.name,async function(){chk(await sb.from('upcoming').insert(snap))});
+toast('Deleted');await load()}})}
 /* ---------- audit log ---------- */
 function fv(k,v){
 if(v==null||v==='')return 'none';
@@ -458,6 +503,7 @@ function renderMain(){
 var m=$('main');
 if(mode==='A'){m.innerHTML=auMain();if($('aumore'))$('aumore').onclick=function(){loadAudit(true)};return}
 if(mode==='K'){m.innerHTML=lkMain();bindLk();return}
+if(mode==='U'){m.innerHTML=upMain();bindUp();return}
 if(mode==='L'&&cur){m.innerHTML=levelPanel();bindLevel()}
 else if(mode==='S'&&curS){m.innerHTML=suggPanel();bindSugg()}
 else m.innerHTML='<div class="empty big">'+(mode==='L'?'Pick a level on the left.':(SG.length?'Pick a suggestion on the left.':'Nothing waiting for review.'))+'</div>'}
@@ -465,6 +511,7 @@ $('tL').onclick=function(){mode='L';editing=null;resetTy();renderRail();renderMa
 $('tS').onclick=function(){mode='S';editing=null;curS=curS||SG[0]||null;resetTy();renderRail();renderMain()};
 $('tA').onclick=function(){mode='A';editing=null;auLoaded=false;AU=[];renderRail();renderMain();loadAudit(false)};
 $('tK').onclick=function(){mode='K';editing=null;renderRail();renderMain()};
+$('tU').onclick=function(){mode='U';editing=null;upEd=null;renderRail();renderMain()};
 CH.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]==='all');b.onclick=function(){stat=c[0];[].forEach.call($('chips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===stat)});renderRail()};$('chips').appendChild(b)});
 [['all','All']].concat(Object.keys(AL).map(function(k){return [k,AL[k][0]]})).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]==='all');b.onclick=function(){auAct=c[0];[].forEach.call($('achips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===auAct)});loadAudit(false)};$('achips').appendChild(b)});
 $('q').oninput=function(){q=this.value.trim().toLowerCase();renderRail()};

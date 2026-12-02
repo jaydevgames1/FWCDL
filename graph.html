@@ -26,6 +26,8 @@ input[type=search]{background:var(--panel);border:1px solid #2c2c2c;border-radiu
 select{background:var(--panel);border:1px solid #2c2c2c;border-radius:4px;min-height:40px;padding:0 12px;min-width:190px}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:#00e5ff}
+.pair{display:flex;gap:6px;width:236px}.pair input{flex:1;min-width:0;width:100%;background:var(--panel);border:1px solid #2c2c2c;border-radius:4px;min-height:40px;padding:0 10px;color-scheme:dark}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #2c2c2c;background:none;font-size:13px;font-weight:600;cursor:pointer}.chip:hover{border-color:var(--a);color:var(--a)}
 .box{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px}
 svg{display:block;width:100%;height:auto}
 .ax{stroke:#2a2a2a}.tx{fill:#8d8d8d;font:12px 'Barlow',sans-serif}.tt{fill:#8d8d8d;font:600 12px 'Barlow',sans-serif;letter-spacing:.1em}
@@ -41,7 +43,7 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .hint{display:none}@media(hover:none){.hint{display:block}}
-@media(max-width:640px){main{padding:20px 12px}.ctl{gap:10px}.ctl>div{flex:1 1 140px}select,input[type=search]{min-width:0;width:100%}}
+@media(max-width:640px){.pair{width:100%}main{padding:20px 12px}.ctl{gap:10px}.ctl>div{flex:1 1 140px}select,input[type=search]{min-width:0;width:100%}}
 </style>
 </head>
 <body>
@@ -55,6 +57,12 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 <div><label class="l" for="hl">HIGHLIGHT LEVEL</label><input id="hl" type="search" list="hll" placeholder="Type a level name or rank" autocomplete="off"><datalist id="hll"></datalist></div>
 <label class="chk"><input type="checkbox" id="cn" checked>Connect dots</label>
 <label class="chk"><input type="checkbox" id="ol">Ignore outliers</label>
+</div>
+<div class="ctl" style="margin-top:0">
+<div id="rkx"><label class="l" for="x0">RANK RANGE</label><span class="pair"><input id="x0" type="number" min="1" step="1" placeholder="from" aria-label="Rank from"><input id="x1" type="number" min="1" step="1" placeholder="to" aria-label="Rank to"></span></div>
+<div id="rdx" hidden><label class="l" for="d0">DATE RANGE</label><span class="pair"><input id="d0" type="date" aria-label="Date from"><input id="d1" type="date" aria-label="Date to"></span></div>
+<div><label class="l" for="y0">Y RANGE <span id="ryl"></span></label><span class="pair"><input id="y0" type="number" step="any" placeholder="min" aria-label="Y minimum"><input id="y1" type="number" step="any" placeholder="max" aria-label="Y maximum"></span></div>
+<button class="chip" type="button" id="rrs">Reset range</button>
 </div>
 <div class="box" id="box"><div id="chart"><p class="note">Loading…</p></div><div class="tip" id="tip" hidden></div></div>
 <div class="legend"><span><i style="background:#22c55e"></i>NaN counter (reliable)</span><span><i style="background:#86efac"></i>Other counter (reliable)</span><span><i style="background:#facc15"></i>Semi-unreliable</span><span><i style="background:#f97316"></i>Unreliable</span><span><i style="background:#ef4444"></i>Completely unreliable</span><span>Admins can set a custom colour per level.</span></div>
@@ -79,24 +87,34 @@ function dark(c){var n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&25
 function pts(){
 var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0,nop=0;
 LV.forEach(function(l){var b=BY[l.id];if(!b)return;
-/* candidates in priority order: NaN, Alt 1, Alt 2… (filtered by the 'show' menu) */
+/* candidates in priority order: NaN, Alt 1, Alt 2… (filtered by the SHOW menu) */
 var cand=(sh==='nan'?[b.nan]:sh==='alt'?b.alts:C.ordered(b)).filter(Boolean),d=cand[0];if(!d)return;
 if(ym==='precision'){var pd=cand.filter(function(c){return C.hasPrec(c.precision)})[0];if(!pd){nop++;return}d=pd}
 var x=xm==='rank'?l.position:DET[l.id]&&DET[l.id].t;
 if(x==null){miss++;return}
 var col=C.okc(d.colour)||C.okc(b.nan&&b.nan.colour)||C.rowColor(d.source,d.reliability);
 out.push({l:l,d:d,x:x,y:ym==='precision'?parseFloat(d.precision):+d.reliability,c:col,t:DET[l.id]&&DET[l.id].t})});
+var rn=function(id){var v=$(id).value;return v===''?null:+v},xlo,xhi,dl=$('d0').value,dh=$('d1').value;
+if(xm==='rank'){xlo=rn('x0');xhi=rn('x1')}else{xlo=dl?Date.parse(dl):null;xhi=dh?Date.parse(dh)+864e5-1:null}
+var ylo=rn('y0'),yhi=rn('y1'),n0=out.length;
+out=out.filter(function(a){return (xlo===null||a.x>=xlo)&&(xhi===null||a.x<=xhi)&&(ylo===null||a.y>=ylo)&&(yhi===null||a.y<=yhi)});
+var cut=n0-out.length;
 if($('ol').checked&&out.length>4){var ys=out.map(function(a){return a.y}).sort(function(a,b){return a-b}),q1=qt(ys,.25),q3=qt(ys,.75),i=q3-q1,lo=q1-1.5*i,hi=q3+1.5*i,n=out.length;
 out=out.filter(function(a){return a.y>=lo&&a.y<=hi});hid=n-out.length}
-return {p:out,miss:miss,hid:hid,nop:nop}}
+return {p:out,miss:miss,hid:hid,nop:nop,cut:cut}}
 function hm(a,h){return ('#'+a.l.position+' '+a.l.name).toLowerCase().indexOf(h)>-1}
 function draw(){
 var xm=$('xs').value,ym=$('ys').value,r=pts(),p=r.p,ch=$('chart');P=p;$('tip').hidden=true;tapped=null;
+$('ryl').textContent=ym==='precision'?'(σ/s)':'(reliability)';
 var cw=ch.clientWidth||900;W=Math.max(300,Math.min(900,cw));H=W<600?Math.round(W*.95):460;M.l=W<600?44:58;M.r=W<600?14:22;
-if(!p.length){ch.innerHTML='<p class="note">'+(xm==='date'&&r.miss?'Loading verification dates…':'No data to show.')+'</p>';$('st').textContent=r.nop?r.nop+' without a precision score':'';return}
+if(!p.length){ch.innerHTML='<p class="note">'+(xm==='date'&&r.miss?'Loading verification dates…':'No data to show.')+'</p>';$('st').textContent=(r.cut?r.cut+' outside the range':'')+(r.nop?(r.cut?' · ':'')+r.nop+' without a precision score':'');return}
 var xs=p.map(function(a){return a.x}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs);
+var gx=function(id){var v=$(id).value;return v===''?null:+v};
+if(xm==='rank'){if(gx('x0')!==null)x0=gx('x0');if(gx('x1')!==null)x1=gx('x1')}else{if($('d0').value)x0=Date.parse($('d0').value);if($('d1').value)x1=Date.parse($('d1').value)+864e5-1}
+if(x1<x0){var sw=x0;x0=x1;x1=sw}
 if(x0===x1){x0-=1;x1+=1}
 var yv=p.map(function(a){return a.y}),y1=Math.max.apply(0,yv)*1.05,y0=ym==='reliability'?Math.min(50,Math.min.apply(0,yv)):0;
+if(gx('y0')!==null)y0=gx('y0');if(gx('y1')!==null)y1=gx('y1');if(y1<=y0)y1=y0+1;
 var pw=W-M.l-M.r,ph=H-M.t-M.b,X=function(v){return M.l+(v-x0)/(x1-x0)*pw},Y=function(v){return M.t+ph-(v-y0)/(y1-y0)*ph};
 var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scatter plot">';
 ticks(y0,y1,6).forEach(function(v){s+='<line class="ax" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tx" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>'});
@@ -104,9 +122,9 @@ ticks(y0,y1,6).forEach(function(v){s+='<line class="ax" x1="'+M.l+'" x2="'+(W-M.
 s+='<text class="tt" x="'+(M.l+pw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+(xm==='rank'?'RANK':'DATE VERIFIED')+'</text><text class="tt" transform="translate(14 '+(M.t+ph/2)+') rotate(-90)" text-anchor="middle">'+(ym==='precision'?'PRECISION (σ/s)':'RELIABILITY')+'</text>';
 if($('cn').checked&&p.length>1){var sp=p.slice().sort(function(a,b){return a.x-b.x});s+='<polyline class="ln" points="'+sp.map(function(a){return X(a.x).toFixed(1)+','+Y(a.y).toFixed(1)}).join(' ')+'"/>'}
 var hl=$('hl').value.trim().toLowerCase(),any=hl&&p.some(function(a){return hm(a,hl)});
-p.forEach(function(a,i){var mt=hl&&hm(a,hl);s+='<a href="/list#'+a.l.position+'" aria-label="'+E('#'+a.l.position+' '+a.l.name)+'"><circle data-i="'+i+'" cx="'+X(a.x).toFixed(1)+'" cy="'+Y(a.y).toFixed(1)+'" r="'+(mt?11:6)+'" opacity="'+(any&&!mt?.2:1)+'" fill="'+a.c+'" stroke="'+(dark(a.c)?'#ececec':'#000')+'"/></a>'});
+p.forEach(function(a,i){var mt=hl&&hm(a,hl);s+='<a href="/list/#'+a.l.position+'" aria-label="'+E('#'+a.l.position+' '+a.l.name)+'"><circle data-i="'+i+'" cx="'+X(a.x).toFixed(1)+'" cy="'+Y(a.y).toFixed(1)+'" r="'+(mt?11:6)+'" opacity="'+(any&&!mt?.2:1)+'" fill="'+a.c+'" stroke="'+(dark(a.c)?'#ececec':'#000')+'"/></a>'});
 ch.innerHTML=s+'</svg>';
-$('st').textContent=p.length+' levels plotted'+(r.hid?' · '+r.hid+' outlier'+(r.hid>1?'s':'')+' hidden':'')+(r.miss?' · '+r.miss+' waiting on or missing a verification date':'')+(r.nop?' · '+r.nop+' without a precision score':'')}
+$('st').textContent=p.length+' levels plotted'+(r.hid?' · '+r.hid+' outlier'+(r.hid>1?'s':'')+' hidden':'')+(r.cut?' · '+r.cut+' outside the range':'')+(r.miss?' · '+r.miss+' waiting on or missing a verification date':'')+(r.nop?' · '+r.nop+' without a precision score':'')}
 var tip=$('tip'),tapped=null;
 function showTip(c,cx,cy){
 var a=P[+c.dataset.i],d=a.d,ds=a.t?new Date(a.t).toLocaleDateString('en',{year:'numeric',month:'short',day:'numeric'}):null;
@@ -129,7 +147,9 @@ try{var d=await C.getJSON(C.AREDL_BASE+'/levels/'+l.id);DET[l.id]={t:vdate(d)}}c
 if($('xs').value==='date'){clearTimeout(t);t=setTimeout(draw,250)}}}
 await Promise.all([w(),w(),w()]);draw()}
 $('hl').oninput=draw;
-['xs','ys','sh','cn','ol'].forEach(function(i){$(i).onchange=function(){if(i==='xs'&&this.value==='date')loadDates();draw()}});
+['xs','ys','sh','cn','ol'].forEach(function(i){$(i).onchange=function(){if(i==='xs'){$('rkx').hidden=this.value!=='rank';$('rdx').hidden=this.value!=='date';if(this.value==='date')loadDates()}draw()}});
+['x0','x1','d0','d1','y0','y1'].forEach(function(i){$(i).oninput=draw});
+$('rrs').onclick=function(){['x0','x1','d0','d1','y0','y1'].forEach(function(i){$(i).value=''});draw()};
 (async function(){
 if(!C.configured()){$('chart').innerHTML='<p class="note">Fill in config.js first.</p>';return}
 try{var sb=C.sb();
