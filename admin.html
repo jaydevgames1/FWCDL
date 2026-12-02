@@ -310,7 +310,7 @@ if(many)h+='<p class="note" style="margin-top:14px">Alternates are shown in this
 h+='<div id="altl">'+alts.map(function(r,i){return cardH(r,i+1,true,many)}).join('')+'</div>';
 h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,star:editing.precision_star,rel:editing.reliability}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
 return h}
-/* save a new alternate order (ids = counter ids and it is highest priority first, i think) */
+/* save a new alternate order (ids = counter ids, highest priority first) */
 async function saveOrder(ids){
 var rs=rows(cur),alts=C.sortAlts(rs.filter(function(r){return !isNan(r)}));
 if(alts.map(function(r){return r.id}).join('|')===ids.join('|'))return;
@@ -424,7 +424,7 @@ mode='L';cur=l;editing=r;ty=r.source;renderRail();renderMain();if($('vurl'))$('v
 function upMain(){
 var h='<p class="kick">ADMIN</p><h1>Upcoming levels</h1><p class="note">Shown in a collapsed section above #1 on the list. Everything here is typed in by hand, nothing comes from the AREDL.</p>';
 h+=UP.length?UP.map(function(u,i){
-var bits=[u.creator&&'by '+u.creator,u.verifier&&'verifier '+u.verifier,u.note].filter(Boolean).join(' · ');
+var bits=[u.creator&&'by '+u.creator,u.verifier&&'verifier '+u.verifier,C.hasPrec(u.precision)&&C.precText(u.precision,u.precision_star)+' σ/s',(u.windows&&u.windows.length)&&u.windows.length+' frame window rows',u.note].filter(Boolean).join(' · ');
 return '<div class="cc"><div class="ci"><div><span class="tag">'+(i+1)+'</span> <b>'+E(u.name)+'</b></div><div class="note">'+E(bits||'No details yet')+'</div></div><div class="ca"><button class="chip" type="button" data-um="-1" data-id="'+u.id+'" aria-label="Move up">▲</button><button class="chip" type="button" data-um="1" data-id="'+u.id+'" aria-label="Move down">▼</button><button class="chip" type="button" data-ue="'+u.id+'">Edit</button><button class="chip dng" type="button" data-ud="'+u.id+'">Delete</button></div></div>'}).join(''):'<p class="note" style="margin-top:20px">Nothing yet. Add one below and the section appears on the list.</p>';
 var e=upEd||{};
 h+='<section class="card"><h2>'+(upEd?'Edit upcoming level':'Add an upcoming level')+'</h2>'
@@ -432,17 +432,28 @@ h+='<section class="card"><h2>'+(upEd?'Edit upcoming level':'Add an upcoming lev
 +'<div class="f"><div class="rowf"><div style="flex:1"><label for="uc">Creator(s) <span class="opt">optional</span></label><input id="uc" maxlength="120" value="'+E(e.creator||'')+'"></div><div style="flex:1"><label for="uv">Verifier <span class="opt">optional</span></label><input id="uv" maxlength="80" value="'+E(e.verifier||'')+'"></div></div></div>'
 +'<div class="f"><label for="uo">Status note <span class="opt">optional</span></label><input id="uo" maxlength="200" placeholder="e.g. Verification in progress" value="'+E(e.note||'')+'"></div>'
 +'<div class="f"><label for="uu">Video link <span class="opt">optional, https:// only</span></label><input id="uu" type="url" placeholder="https://youtube.com/watch?v=…" value="'+E(e.video_url||'')+'"></div>'
++'<div class="f"><div class="lbl">COUNTER DATA <span class="opt">all optional, fill in whatever exists</span></div></div>'
++'<div class="f"><div class="rowf"><div style="flex:1"><label for="ub">Counter by</label><input id="ub" maxlength="80" value="'+E(e.counter_by||'')+'"></div><div style="flex:1"><label for="up">Precision (σ/s)</label><input id="up" type="number" step="0.01" min="0" max="999.99" placeholder="e.g. 412.57" value="'+E(e.precision==null?'':e.precision)+'"></div></div></div>'
++'<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="us" style="width:18px;min-height:18px"'+(e.precision_star?' checked':'')+'>ADD AN ASTERISK (*) TO THE PRECISION</label></div>'
++'<div class="f"><label for="ur">Reliability</label><select id="ur"><option value="">Not rated</option>'+C.TIERS.map(function(t){return '<option value="'+t.val+'"'+(e.reliability!=null&&C.tierOf(e.reliability).k===t.k?' selected':'')+'>'+t.name+'</option>'}).join('')+'</select></div>'
++'<div class="f"><div class="lbl">FRAME WINDOWS</div><div id="fw"></div><button type="button" class="chip" id="fwadd" style="margin-top:8px">+ Add row</button><p class="note">A frame count (1:), a range (0-1:) or open-ended (12+:, press +). Order is automatic.</p></div>'
 +'<div class="row"><button class="btn pri" type="button" id="usave">'+(upEd?'Save changes':'Add level')+'</button>'+(upEd?'<button class="btn" type="button" id="ucancel">Cancel</button>':'')+'</div></section>';
 return h}
 async function upSave(){
 var row={name:$('un').value.trim(),creator:$('uc').value.trim()||null,verifier:$('uv').value.trim()||null,note:$('uo').value.trim()||null,video_url:$('uu').value.trim()||null};
 if(!row.name)return toast('Give it a name.',true);
 if(row.video_url&&!safeUrl(row.video_url))return toast('The video link must start with https://',true);
+var pv=$('up').value.trim(),pn=pv===''?null:parseFloat(pv);
+if(pv!==''&&isNaN(pn))return toast('Precision must be a number, or empty.',true);
+var ws=readFW();
+if(!ws)return toast('Frame windows: every row needs a "from" and an amount, and "to" can\'t be lower than "from".',true);
+var rl=$('ur').value;
+row.counter_by=$('ub').value.trim()||null;row.precision=pn;row.precision_star=pn!==null&&$('us').checked;row.reliability=rl===''?null:+rl;row.windows=ws;
 var was=upEd,x;
 if(was)x=await sb.from('upcoming').update(row).eq('id',was.id);
 else{row.sort_order=UP.reduce(function(m,u){return Math.max(m,u.sort_order||0)},0)+1;x=await sb.from('upcoming').insert(row).select().single()}
 if(x.error)return toast(x.error.message,true);
-if(was){var old={name:was.name,creator:was.creator,verifier:was.verifier,note:was.note,video_url:was.video_url};pushUndo('Edit of '+was.name,async function(){chk(await sb.from('upcoming').update(old).eq('id',was.id))})}
+if(was){var old={name:was.name,creator:was.creator,verifier:was.verifier,note:was.note,video_url:was.video_url,counter_by:was.counter_by,precision:was.precision,precision_star:was.precision_star,reliability:was.reliability,windows:was.windows};pushUndo('Edit of '+was.name,async function(){chk(await sb.from('upcoming').update(old).eq('id',was.id))})}
 else if(x.data){var nid=x.data.id;pushUndo('Add '+row.name,async function(){chk(await sb.from('upcoming').delete().eq('id',nid))})}
 toast(was?'Saved changes':'Added');upEd=null;await load()}
 async function upMove(id,d){
@@ -455,6 +466,8 @@ pushUndo('Reorder upcoming levels',async function(){await Promise.all(prev.map(f
 await load()}
 function bindUp(){
 $('usave').onclick=upSave;
+if($('fw')){C.fwSort(upEd&&upEd.windows).forEach(addFW);$('fwadd').onclick=function(){addFW()}}
+C.creatorPick($('ub'),C.creators(allRows()));
 if($('ucancel'))$('ucancel').onclick=function(){upEd=null;renderMain()};
 [].forEach.call(document.querySelectorAll('[data-um]'),function(b){b.onclick=function(){upMove(b.dataset.id,+b.dataset.um)}});
 [].forEach.call(document.querySelectorAll('[data-ue]'),function(b){b.onclick=function(){upEd=UP.filter(function(u){return u.id===b.dataset.ue})[0]||null;renderMain();$('un').scrollIntoView({behavior:'smooth',block:'center'})}});

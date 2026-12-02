@@ -208,11 +208,14 @@ function renderUpMain(){
 var u=cur.u,fr=$('frame'),id=u.video_url&&C.ytId(u.video_url);
 cancelAnimationFrame(raf);
 $('kick').textContent='UPCOMING · NOT YET RANKED';$('title').textContent=u.name;
-$('stb').hidden=true;$('pill').hidden=true;$('sug').hidden=true;$('pend').hidden=true;$('vnote').textContent='';
+$('stb').hidden=true;$('pill').hidden=true;$('sug').hidden=true;$('pend').hidden=true;$('vnote').innerHTML=u.counter_by?'Counter by <a href="'+C.creatorUrl(u.counter_by)+'">'+E(u.counter_by)+'</a>':'';
 if(id){fr.className='frame v';fr.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>'}
 else if(u.video_url&&/^https:\/\//i.test(u.video_url)){fr.className='frame';fr.innerHTML='<a class="btn pri" target="_blank" rel="noopener" href="'+E(u.video_url)+'">Open video</a>'}
-else{fr.className='frame';fr.innerHTML='<div style="font:800 32px var(--fd);text-transform:uppercase">Not released yet</div><div class="lbl">NO COUNTER UNTIL IT GETS A PLACEMENT</div>'}
-$('pv').textContent='TBA';$('unit').hidden=true;$('fwt').innerHTML='';$('pstar').hidden=true;setRel(null);
+else{fr.className='frame';fr.innerHTML='<div style="font:800 32px var(--fd);text-transform:uppercase">Not released yet</div><div class="lbl">NO VIDEO YET</div>'}
+if(C.hasPrec(u.precision)){$('unit').hidden=false;tick(parseFloat(u.precision),u.precision_star)}else{$('unit').hidden=true;$('pv').textContent='TBA'}
+$('pstar').hidden=!(C.hasPrec(u.precision)&&u.precision_star);
+$('fwt').innerHTML=C.fwHTML(u.windows);
+setRel(u.reliability!=null?{reliability:u.reliability,source:'nan'}:null);
 $('stats').innerHTML=[['Status',E(u.note||'Upcoming')],['Creator'+(u.creator&&/[,&]/.test(u.creator)?'s':''),E(u.creator||'—')],['Verifier',E(u.verifier||'—')]].map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')}
 function renderList(){
 renderUp();
