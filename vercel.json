@@ -1,7 +1,13 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
   "rewrites": [
-    { "source": "/home", "destination": "/" }
+    { "source": "/home",     "destination": "/index.html" },
+    { "source": "/list",     "destination": "/list.html" },
+    { "source": "/list/",    "destination": "/list.html" },
+    { "source": "/graph",    "destination": "/graph.html" },
+    { "source": "/queue",    "destination": "/queue.html" },
+    { "source": "/creator",  "destination": "/creator.html" },
+    { "source": "/creator/", "destination": "/creator.html" },
+    { "source": "/credits",  "destination": "/credits.html" },
+    { "source": "/admin",    "destination": "/admin.html" }
   ]
 }

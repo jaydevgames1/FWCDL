@@ -1,6 +1,3 @@
-//this goes in like the functions folder
-// POST { urls: [...] } with the admin's Bearer token -> { results: [{ url, state, note }] }
-// state: 'ok' | 'dead' | 'warn'
 const SUPABASE_URL = 'https://phoreasckcqmxcpcseja.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob3JlYXNja2NxbXhjcGNzZWphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjMxNDMsImV4cCI6MjExMTQzOTE0M30.OsXvplUiOdV6Cma-hPQcoCK9XoewR7iW4QVAgWUURd0';
 const UA = 'Mozilla/5.0 (compatible; FWCDL-LinkCheck/1.0)';
@@ -61,11 +58,8 @@ module.exports = async (req, res) => {
   if (!chk.ok || (await chk.json()) !== true) return res.status(403).send('Not an admin');
 
   let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body || '{}'); } catch (e) { return res.status(400).send('Bad JSON'); }
-  }
-  body = body || {};
-  const urls = Array.isArray(body.urls) ? body.urls.map(String).slice(0, MAX_URLS) : [];
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { return res.status(400).send('Bad JSON'); } }
+  const urls = body && Array.isArray(body.urls) ? body.urls.map(String).slice(0, MAX_URLS) : [];
   if (!urls.length) return res.status(400).send('No urls');
 
   const results = await Promise.all(urls.map(check));
