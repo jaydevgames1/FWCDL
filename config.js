@@ -5,6 +5,7 @@ window.FWCDL = {
   // ====== usually i think you'd leave these alone unless aredl has a meltdown or discord also has a meltdown lol======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
   DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
+  VERSION: '1.7',
   LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded) update: it doesn't work, legacy levels are included for some unbeknownst reason
 };
 (function (C) {
@@ -166,6 +167,24 @@ window.FWCDL = {
     status();
   };
 
+    // ---------- shared: creator score ----------
+  // per counter: (base + top-150 bonus + completeness) x reliability multiplier
+  C.TIER_MULT = { rel: 1, semi: 0.6, unrel: 0.25, bad: 0 };
+  C.counterPts = function (r, pos) {
+    var base = r.source === 'nan' ? 100 : 60;
+    var bonus = pos != null && pos <= 150 ? Math.round((151 - pos) / 3) : 0;
+    var full = (C.hasFW(r) ? 10 : 0) + (C.hasPrec(r.precision) ? 5 : 0);
+    return Math.round((base + bonus + full) * C.TIER_MULT[C.tierOf(r.reliability).k]);
+  };
+  C.creatorScore = function (rows, POS) {
+    return (rows || []).reduce(function (s, r) { return s + C.counterPts(r, POS && POS[r.aredl_level_id]); }, 0);
+  };
+  C.RANKS = [['Legend', 2000], ['Master', 1000], ['Expert', 500], ['Skilled', 250], ['Apprentice', 100], ['Rookie', 0]];
+  C.creatorRank = function (s) {
+    for (var i = 0; i < C.RANKS.length; i++) if (s >= C.RANKS[i][1]) return C.RANKS[i][0];
+    return 'Rookie';
+  };
+
   // ---------- shared: logo, favicon, header + nav ----------
   C.LOGO = '<svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 12V4h8M28 4h8v8M36 28v8h-8M12 36H4v-8" stroke="#ececec" stroke-width="2.5"/><g fill="#ececec" opacity=".55"><rect x="8.5" y="15" width="3" height="10"/><rect x="13.5" y="13" width="3" height="14"/><rect x="23.5" y="13" width="3" height="14"/><rect x="28.5" y="15" width="3" height="10"/></g><rect x="18.5" y="9" width="3" height="22" fill="#00e5ff"/></svg>';
   C.favicon = function () {
@@ -215,7 +234,15 @@ window.FWCDL = {
       "@media(max-width:700px){.bar{flex-wrap:wrap;height:auto;gap:0;padding:0 12px}.brand{height:56px}.acct{margin-left:auto;height:56px;gap:10px}" +
       ".nav{order:3;width:100%;height:46px;margin:0;border-top:1px solid #1c1c1c}.nav a{flex:1;justify-content:center;padding:0 2px;font-size:13.5px}" +
       ".hc .lg,.dsc .lg{display:none}.hc .sm,.dsc .sm{display:inline}.np{position:fixed;left:8px;right:8px;top:60px;width:auto}.pfm{min-width:180px}}";
+    s.textContent += ":root{--ft:calc(28px + env(safe-area-inset-bottom,0px))}body{padding-bottom:var(--ft)}" +
+      ".ftr{position:fixed;left:0;right:0;bottom:0;z-index:15;box-sizing:border-box;height:var(--ft);padding:0 16px env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;border-top:1px solid #1c1c1c;font:12px 'Barlow',sans-serif;color:#8d8d8d}" +
+      ".ftr .ftx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftr .sm{display:none}.ftr b{flex:none;color:#ececec;font-weight:600;letter-spacing:.04em}" +
+      "@media(max-width:700px){.ftr .lg{display:none}.ftr .sm{display:inline}}";
     document.head.appendChild(s);
+    var ft = document.createElement('div');
+    ft.className = 'ftr';
+    ft.innerHTML = '<span class="ftx"><span class="lg">FWCDL is a fan-made project and is not affiliated with or endorsed by RobTop Games AB, AREDL, Pointercrate or any related party.</span><span class="sm">Not affiliated with RobTop Games AB, AREDL or Pointercrate.</span></span><b>Version ' + C.esc(C.VERSION) + '</b>';
+    document.body.appendChild(ft);
     var el = document.getElementById('hdr');
     el.className = 'bar';
     el.innerHTML = '<a class="brand" href="/home" aria-label="FWCDL home">' + C.LOGO + '<b>FWC<i>DL</i></b></a><nav class="nav" aria-label="Pages">' +
@@ -307,7 +334,12 @@ window.FWCDL = {
         loadNotes(user, adm);
       }, 0);
     }
-    sb.auth.onAuthStateChange(function (_e, s) { render(s && s.user); });
+    var lastUid;
+    sb.auth.onAuthStateChange(function (_e, s) {
+      var u = s && s.user, id = u ? u.id + (u.is_anonymous ? ':anon' : '') : null;
+      if (id === lastUid && _e !== 'USER_UPDATED') return;
+      lastUid = id; render(u);
+    });
     document.addEventListener('click', function () {
       var mn = document.getElementById('pfm'); if (mn && !mn.hidden) { mn.hidden = true; document.getElementById('pfb').setAttribute('aria-expanded', 'false'); }
       closeNp();
