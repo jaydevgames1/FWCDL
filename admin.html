@@ -23,7 +23,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:14px 14px 6px}
 .seg button{flex:1 1 28%;min-height:44px;border:1px solid #2c2c2c;background:none;border-radius:999px;font-weight:600;font-size:12px;padding:0 4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:#000}
-#badge:not(:empty){margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px}
+#badge:not(:empty),#rbadge:not(:empty){margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px}
 .fl{padding:8px 18px 10px;display:grid;gap:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2c2c2c;background:none;font-size:13px;font-weight:600;cursor:pointer}
@@ -116,7 +116,7 @@ output{color:var(--text);margin-left:8px;letter-spacing:0}
 <div class="chips" id="chips" role="group" aria-label="Filter"></div>
 </div>
 <div class="fl" id="afl" hidden>
-<input id="aq" type="search" placeholder="Search admin or level" aria-label="Search audit log">
+<input id="aq" type="search" placeholder="Search admin or level" aria-label="Search audit log"><button type="button" id="tR" aria-pressed="false">Reports<span id="rbadge"></span></button><button type="button" id="tA" aria-pressed="false">Log</button>
 <div class="chips" id="achips" role="group" aria-label="Filter by action"></div>
 </div>
 <div id="list"></div>
@@ -132,6 +132,7 @@ var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)},YT=C
 C.mountHeader('admin');
 var sb,uid=null,ALL=[],LV=[],CT={},SG=[],mode='L',cur=null,curS=null,editing=null,ty='nan',rv=96,q='',stat='all',tt;
 var AU=[],auAct='all',auQ='',auMore=false,auLoaded=false,auT;
+var RP=[],curR=null;
 var UN=[];                                   // undo stack (this session only)
 var FOUNDER=false,UP=[],upEd=null;                 // founder flag + manual upcoming levels
 var LK={},lkBusy=false,lkProg=[0,0],lkAt=null; // link checker results by counter id
@@ -183,22 +184,30 @@ if(a.error||!a.data){uid=null;$('gmsg').textContent='This account is not an admi
 uid=s.user.id;var fo=await sb.rpc('is_founder');FOUNDER=!fo.error&&fo.data===true;show('app');await load()}
 async function load(){
 try{
-var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('created_at'),sb.from('upcoming').select('*').order('sort_order').order('created_at')]);
+var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('created_at'),sb.from('upcoming').select('*').order('sort_order').order('created_at'),sb.from('reports').select('*').eq('status','open').order('created_at')]);
 if(r[1].error)throw r[1].error;if(r[2].error)throw r[2].error;
-ALL=r[0];LV=ALL.slice(0,C.LIST_SIZE);CT={};UP=r[3].error?[]:r[3].data;
+ALL=r[0];LV=ALL.slice(0,C.LIST_SIZE);CT={};UP=r[3].error?[]:r[3].data;RP=r[4].error?[]:r[4].data;
 r[1].data.forEach(function(x){(CT[x.aredl_level_id]=CT[x.aredl_level_id]||[]).push(x)});
 SG=r[2].data
 }catch(e){toast('Could not load: '+(e.message||e),true);return}
 if(cur)cur=lvlOf(cur.id)||cur;
 if(curS&&!SG.some(function(s){return s.id===curS.id}))curS=SG[0]||null;
 if(!curS&&SG.length&&mode==='S')curS=SG[0];
-$('badge').textContent=SG.length||'';
+$('badge').textContent=SG.length||'';$('rbadge').textContent=RP.length||'';
+if(curR&&!RP.some(function(x){return x.id===curR.id}))curR=RP[0]||null;
+if(!curR&&RP.length&&mode==='R')curR=RP[0];
 if(!editing)resetTy();
 renderRail();renderMain()}
 function renderRail(){
-$('tL').setAttribute('aria-pressed',mode==='L');$('tS').setAttribute('aria-pressed',mode==='S');$('tA').setAttribute('aria-pressed',mode==='A');$('tK').setAttribute('aria-pressed',mode==='K');$('tU').setAttribute('aria-pressed',mode==='U');
+$('tR').setAttribute('aria-pressed',mode==='R');$('tL').setAttribute('aria-pressed',mode==='L');$('tS').setAttribute('aria-pressed',mode==='S');$('tA').setAttribute('aria-pressed',mode==='A');$('tK').setAttribute('aria-pressed',mode==='K');$('tU').setAttribute('aria-pressed',mode==='U');
 $('fl').hidden=mode!=='L';$('afl').hidden=mode!=='A';
 var h=$('list');h.innerHTML='';
+if(mode==='R'){
+if(!RP.length){h.innerHTML='<div class="empty">No open reports.</div>';return}
+RP.forEach(function(r){var l=lvlOf(r.aredl_level_id),b=document.createElement('button');b.type='button';
+b.className='item'+(curR&&curR.id===r.id?' on':'');
+b.innerHTML='<span class="rk">'+(l?'#'+l.position:'—')+'</span><span class="nm">'+E(r.level_name||'Unknown')+'</span><span class="dot">'+E(RK[r.kind]||r.kind)+'</span>';
+b.onclick=function(){curR=r;renderRail();renderMain();if(matchMedia('(max-width:900px)').matches)$('main').scrollIntoView({behavior:'smooth'})};h.appendChild(b)});return}
 if(mode==='A'||mode==='K'||mode==='U')return;
 if(mode==='L'){
 var a=LV.filter(function(l){return (stat==='all'||status(l)===stat)&&(l.name.toLowerCase().indexOf(q)>-1||String(l.position)===q.replace('#',''))});
@@ -512,11 +521,36 @@ var from=more?AU.length:0,r=await st.range(from,from+49);
 if(r.error){toast('Could not load audit log: '+r.error.message,true);auLoaded=true;if(!more)AU=[];auMore=false;if(mode==='A')renderMain();return}
 AU=more?AU.concat(r.data):r.data;auMore=r.data.length===50;auLoaded=true;
 if(mode==='A')renderMain()}
+
+var RK={wrong_precision:'Wrong precision',wrong_windows:'Wrong windows',dead_video:'Bad video',wrong_creator:'Wrong creator',other:'Other'};
+function rpFind(r){return (CT[r.aredl_level_id]||[]).filter(function(x){return String(x.id)===String(r.counter_id)})[0]}
+function rpMain(){
+var r=curR,h='<p class="kick">ADMIN</p><h1>Reports</h1><p class="note">Problems people reported on counters. Fix the counter, then close the report.</p>';
+if(!r)return h+'<div class="empty big">'+(RP.length?'Pick a report on the left.':'No open reports.')+'</div>';
+var l=lvlOf(r.aredl_level_id),c=rpFind(r);
+h+='<section class="card"><p class="kick">'+(l?C.rankLabel(l.position):'LEVEL')+'</p><h2 style="margin:0">'+E(r.level_name||'Unknown level')+'</h2>'
++'<p style="margin:12px 0 0"><span class="tag w">'+E(RK[r.kind]||r.kind)+'</span> <span class="note">'+E(new Date(r.created_at).toLocaleString())+'</span></p>'
++(r.details?'<p style="margin:10px 0 0;overflow-wrap:anywhere">'+E(r.details)+'</p>':'<p class="note">No details given.</p>')
++'<p class="note">Counter by <b>'+E((c&&c.counter_by)||r.counter_by||'?')+'</b>'+(c?' · '+(isNan(c)?'NaN':'Alternate')+' · '+(C.hasPrec(c.precision)?C.precText(c.precision,c.precision_star)+' σ/s':'no precision'):' · this counter no longer exists')+'</p>'
++(safeUrl(r.video_url)?'<p class="note"><a href="'+E(r.video_url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--a);border-bottom:1px solid var(--a)">'+E(r.video_url.length>70?r.video_url.slice(0,67)+'…':r.video_url)+'</a></p>':'')
++'<div class="row">'+(l&&c?'<button class="btn pri" type="button" id="rpe">Open counter to edit</button>':'')+'</div></section>'
++'<section class="card"><h2>Close this report</h2><div class="f"><label for="rpn" class="lbl">NOTE <span class="opt">optional</span></label><input id="rpn" maxlength="200"></div><div class="row"><button class="btn pri" type="button" id="rpo">Mark resolved</button><button class="btn" type="button" id="rpd">Dismiss</button></div></section>';
+return h}
+function bindRp(){
+var r=curR;if(!r)return;
+if($('rpe'))$('rpe').onclick=function(){var l=lvlOf(r.aredl_level_id),c=rpFind(r);if(!l||!c)return;mode='L';cur=l;editing=c;ty=c.source;renderRail();renderMain();if($('vurl'))$('vurl').scrollIntoView({behavior:'smooth',block:'center'})};
+async function fin(st){
+var x=await sb.from('reports').update({status:st,review_note:$('rpn').value.trim()||null,reviewed_at:new Date().toISOString(),reviewed_by:uid}).eq('id',r.id);
+if(x.error)return toast(x.error.message,true);
+pushUndo((st==='resolved'?'Resolve':'Dismiss')+' report on '+(r.level_name||'level'),async function(){chk(await sb.from('reports').update({status:'open',review_note:null,reviewed_at:null,reviewed_by:null}).eq('id',r.id))});
+toast(st==='resolved'?'Marked resolved':'Dismissed');await load()}
+$('rpo').onclick=function(){fin('resolved')};$('rpd').onclick=function(){fin('dismissed')}}
 function renderMain(){
 var m=$('main');
 if(mode==='A'){m.innerHTML=auMain();if($('aumore'))$('aumore').onclick=function(){loadAudit(true)};return}
 if(mode==='K'){m.innerHTML=lkMain();bindLk();return}
 if(mode==='U'){m.innerHTML=upMain();bindUp();return}
+if(mode==='R'){m.innerHTML=rpMain();bindRp();return}
 if(mode==='L'&&cur){m.innerHTML=levelPanel();bindLevel()}
 else if(mode==='S'&&curS){m.innerHTML=suggPanel();bindSugg()}
 else m.innerHTML='<div class="empty big">'+(mode==='L'?'Pick a level on the left.':(SG.length?'Pick a suggestion on the left.':'Nothing waiting for review.'))+'</div>'}
@@ -524,6 +558,7 @@ $('tL').onclick=function(){mode='L';editing=null;resetTy();renderRail();renderMa
 $('tS').onclick=function(){mode='S';editing=null;curS=curS||SG[0]||null;resetTy();renderRail();renderMain()};
 $('tA').onclick=function(){mode='A';editing=null;auLoaded=false;AU=[];renderRail();renderMain();loadAudit(false)};
 $('tK').onclick=function(){mode='K';editing=null;renderRail();renderMain()};
+$('tR').onclick=function(){mode='R';editing=null;curR=curR||RP[0]||null;renderRail();renderMain()};
 $('tU').onclick=function(){mode='U';editing=null;upEd=null;renderRail();renderMain()};
 CH.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]==='all');b.onclick=function(){stat=c[0];[].forEach.call($('chips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===stat)});renderRail()};$('chips').appendChild(b)});
 [['all','All']].concat(Object.keys(AL).map(function(k){return [k,AL[k][0]]})).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]==='all');b.onclick=function(){auAct=c[0];[].forEach.call($('achips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===auAct)});loadAudit(false)};$('achips').appendChild(b)});

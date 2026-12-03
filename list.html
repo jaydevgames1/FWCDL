@@ -85,7 +85,7 @@ textarea{padding:10px 12px;min-height:76px;resize:vertical}
 dialog{background:#0b0b0b;color:var(--text);border:1px solid #2c2c2c;border-radius:10px;padding:0;width:min(540px,94vw);max-height:92vh;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(0,0,0,.78)}
-dialog form,#done{padding:26px 28px 24px;overflow-y:auto}
+dialog form,#done,#rdone{padding:26px 28px 24px;overflow-y:auto}
 dialog h2{margin:0;font:800 36px/1 var(--fd);text-transform:uppercase}
 .ban{margin-top:14px;padding:10px 12px;border-left:3px solid var(--a);background:#071518;border-radius:0 6px 6px 0;font-size:13px;color:#b5b5b5}
 .f{margin-top:16px}.f label{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
@@ -124,7 +124,7 @@ dialog h2{margin:0;font:800 36px/1 var(--fd);text-transform:uppercase}
 <button class="btn back" type="button" id="back">← All levels</button>
 <div class="top">
 <div><p class="kick" id="kick"></p><h1 id="title"></h1></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="stb">☆ Star</button><button class="btn" type="button" id="cp">Copy link</button><div class="pill" id="pill" role="group" aria-label="Video choice"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="stb">☆ Star</button><button class="btn" type="button" id="cp">Copy link</button><a class="btn" id="cmp" href="/compare">Compare</a><button class="btn" type="button" id="rpt">Report a problem</button><div class="pill" id="pill" role="group" aria-label="Video choice"></div></div>
 </div>
 <div class="grid">
 <div class="vid">
@@ -162,6 +162,22 @@ dialog h2{margin:0;font:800 36px/1 var(--fd);text-transform:uppercase}
 <p class="note" id="dmsg" style="font-size:15px"></p>
 <ol class="steps"><li>An admin checks the video and the numbers.</li><li>If it's good, it goes on the list and you get a notification.</li><li>If not, you'll see the reason in your notifications.</li></ol>
 <div class="row"><button class="btn" type="button" id="again">Submit another</button><button class="btn pri" type="button" id="ok">Close</button></div>
+</div>
+</dialog>
+<dialog id="rdlg" aria-labelledby="rt">
+<form id="rform" novalidate>
+<p class="kick" id="rk0" style="margin:0 0 6px"></p>
+<h2 id="rt"></h2>
+<div class="ban" id="rban"></div>
+<div class="f"><label for="rkind"><span>What is wrong?</span></label><select id="rkind"><option value="">Choose a reason</option><option value="wrong_precision">The precision score looks wrong</option><option value="wrong_windows">The frame windows look wrong</option><option value="dead_video">The video is removed or broken</option><option value="wrong_creator">The wrong creator is credited</option><option value="other">Something else</option></select></div>
+<div class="f"><label for="rdet"><span>Details <span class="opt" id="rdopt">optional</span></span><span class="opt" id="rcc">0/1000</span></label><textarea id="rdet" maxlength="1000" placeholder="What did you notice? Timestamps or numbers help."></textarea></div>
+<p class="note err" id="rerr" hidden></p>
+<div class="row"><button class="btn" type="button" id="rcx">Cancel</button><button class="btn pri" type="submit" id="rgo">Send report</button></div>
+</form>
+<div id="rdone" hidden>
+<h2>Report sent</h2>
+<p class="note" style="font-size:15px">Thanks. An admin will look at it and fix the counter if something is off.</p>
+<div class="row"><button class="btn pri" type="button" id="rok">Close</button></div>
 </div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -208,7 +224,7 @@ function renderUpMain(){
 var u=cur.u,fr=$('frame'),id=u.video_url&&C.ytId(u.video_url);
 cancelAnimationFrame(raf);
 $('kick').textContent='UPCOMING · NOT YET RANKED';$('title').textContent=u.name;
-$('stb').hidden=true;$('pill').hidden=true;$('sug').hidden=true;$('pend').hidden=true;$('vnote').innerHTML=u.counter_by?'Counter by <a href="'+C.creatorUrl(u.counter_by)+'">'+E(u.counter_by)+'</a>':'';
+$('stb').hidden=true;$('cmp').hidden=true;$('rpt').hidden=true;$('pill').hidden=true;$('sug').hidden=true;$('pend').hidden=true;$('vnote').innerHTML=u.counter_by?'Counter by <a href="'+C.creatorUrl(u.counter_by)+'">'+E(u.counter_by)+'</a>':'';
 if(id){fr.className='frame v';fr.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>'}
 else if(u.video_url&&/^https:\/\//i.test(u.video_url)){fr.className='frame';fr.innerHTML='<a class="btn pri" target="_blank" rel="noopener" href="'+E(u.video_url)+'">Open video</a>'}
 else{fr.className='frame';fr.innerHTML='<div style="font:800 32px var(--fd);text-transform:uppercase">Not released yet</div><div class="lbl">NO VIDEO YET</div>'}
@@ -241,8 +257,9 @@ $('scale').setAttribute('aria-label','Reliability: '+t.name)}
 function renderMain(){
 if(!cur)return;
 if(cur.upcoming){renderUpMain();return}
-$('stb').hidden=false;$('pill').hidden=false;
+$('stb').hidden=false;$('pill').hidden=false;$('cmp').hidden=false;$('cmp').href='/compare#'+cur.position;
 var l=cur,b=bk(l),d=dOf(l,src),none=!b.nan&&!b.alts.length;
+$('rpt').hidden=none||!d;
 $('kick').textContent=C.rankLabel(l.position);$('title').textContent=l.name;$('stb').textContent=isStar(l)?'★ Starred':'☆ Star';
 renderPill(b);
 var fr=$('frame');
@@ -279,9 +296,10 @@ if(cur===l)fillStats(l)}
 function refresh(){var a=filtered();if(a.length&&a.indexOf(cur)<0)pick(a[0]);else renderList()}
 $('stb').onclick=function(){if(!cur)return;toggleStar(cur);this.textContent=isStar(cur)?'★ Starred':'☆ Star';refresh()};
 $('back').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
-$('cp').onclick=function(){if(!cur)return;var b=this,u=location.origin+'/list/#'+(cur.upcoming?'up-'+cur.id:cur.position);if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:document.title,url:u}).catch(function(){});return}(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied!'},function(){prompt('Copy this link',u)}).finally(function(){setTimeout(function(){b.textContent='Copy link'},1500)})};
-document.addEventListener('keydown',function(e){if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dlg').open)return;var a=filtered(),i=a.indexOf(cur);if(!a.length)return;e.preventDefault();pick(a[Math.max(0,Math.min(a.length-1,i+(e.key==='ArrowDown'?1:-1)))]);var on=document.querySelector('.item.on');if(on)on.scrollIntoView({block:'nearest'})});
-document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!$('dlg').open){e.preventDefault();$('q').focus()}});
+/* share links go through /l/<rank> so Discord and other apps can show a preview card */
+$('cp').onclick=function(){if(!cur)return;var b=this,u=location.origin+(cur.upcoming?'/list/#up-'+cur.id:'/l/'+cur.position);if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:document.title,url:u}).catch(function(){});return}(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied!'},function(){prompt('Copy this link',u)}).finally(function(){setTimeout(function(){b.textContent='Copy link'},1500)})};
+document.addEventListener('keydown',function(e){if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dlg').open||$('rdlg').open)return;var a=filtered(),i=a.indexOf(cur);if(!a.length)return;e.preventDefault();pick(a[Math.max(0,Math.min(a.length-1,i+(e.key==='ArrowDown'?1:-1)))]);var on=document.querySelector('.item.on');if(on)on.scrollIntoView({block:'nearest'})});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!$('dlg').open&&!$('rdlg').open){e.preventDefault();$('q').focus()}});
 function chips(box,arr,get,set){arr.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]===get());b.onclick=function(){set(c[0]);sync();refresh()};box.appendChild(b)})}
 function sync(){[].forEach.call($('chips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===stat)});[].forEach.call($('sorts').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===sort)})}
 chips($('chips'),CH,function(){return stat},function(v){stat=v});
@@ -332,6 +350,33 @@ try{localStorage.setItem('fwcdl_by',who)}catch(e2){}
 sent[cur.id]=(sent[cur.id]||0)+1;
 $('dmsg').textContent='Thanks! Your video for #'+cur.position+' '+cur.name+' is queued for review.';$('form').hidden=true;$('done').hidden=false;renderMain()
 }catch(err){$('ferr').textContent='Could not submit: '+(err.message||err);$('ferr').hidden=false;$('go').disabled=false;$('go').textContent='Submit for review'}});
+
+/* ---------- report a problem ---------- */
+var rcur=null;
+function openRpt(){
+var d=cur&&!cur.upcoming?dOf(cur,src):null;if(!d||!d.id)return;
+rcur=d;
+$('rform').hidden=false;$('rdone').hidden=true;$('rform').reset();$('rerr').hidden=true;$('rcc').textContent='0/1000';$('rdopt').textContent='optional';$('rgo').disabled=false;$('rgo').textContent='Send report';
+$('rk0').textContent=C.rankLabel(cur.position);$('rt').textContent=cur.name;
+$('rban').textContent='Reporting the '+(d.source==='nan'?'NaN counter':'alternate counter')+' by '+d.counter_by+'.';
+$('rdlg').showModal();$('rkind').focus()}
+$('rpt').onclick=openRpt;$('rcx').onclick=function(){$('rdlg').close()};$('rok').onclick=function(){$('rdlg').close()};
+$('rdet').oninput=function(){$('rcc').textContent=this.value.length+'/1000'};
+$('rkind').onchange=function(){$('rdopt').textContent=this.value==='other'?'required':'optional'};
+$('rform').addEventListener('submit',async function(e){
+e.preventDefault();
+var k=$('rkind').value,det=$('rdet').value.trim();
+if(!k){$('rerr').textContent='Please choose what is wrong.';$('rerr').hidden=false;return}
+if(k==='other'&&!det){$('rerr').textContent='Please add a few details.';$('rerr').hidden=false;return}
+$('rgo').disabled=true;$('rgo').textContent='Sending…';$('rerr').hidden=true;
+try{
+var s=(await sb.auth.getSession()).data.session;
+if(!s){var r=await sb.auth.signInAnonymously();if(r.error)throw r.error}
+var res=await sb.from('reports').insert({aredl_level_id:cur.id,level_name:cur.name,counter_id:String(rcur.id),video_url:rcur.video_url,counter_by:rcur.counter_by,kind:k,details:det||null});
+if(res.error){if(res.error.code==='23505')throw new Error('You have already reported this. An admin will look at it.');throw res.error}
+$('rform').hidden=true;$('rdone').hidden=false
+}catch(err){$('rerr').textContent='Could not send: '+(err.message||err);$('rerr').hidden=false;$('rgo').disabled=false;$('rgo').textContent='Send report'}});
+
 function fail(msg){$('list').innerHTML='<div class="empty err">'+E(msg)+'</div>';$('title').textContent='Setup needed';$('kick').textContent='FWCDL'}
 async function init(){
 if(!C.configured()){fail('Open config.js and paste in your Supabase URL and anon key.');return}

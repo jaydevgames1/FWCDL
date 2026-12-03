@@ -5,7 +5,7 @@ window.FWCDL = {
   // ====== usually i think you'd leave these alone unless aredl has a meltdown or discord also has a meltdown lol======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
   DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
-  VERSION: '1.7',
+  VERSION: '1.8',
   LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded) update: it doesn't work, legacy levels are included for some unbeknownst reason
 };
 (function (C) {
@@ -201,6 +201,7 @@ window.FWCDL = {
   };
   C.mountHeader = function (active) {
     C.favicon();
+    var xs = document.createElement('script'); xs.src = '/xmas.js'; xs.defer = true; document.head.appendChild(xs);
     var s = document.createElement('style');
     s.textContent =
       ".bar{height:64px;display:flex;align-items:center;gap:28px;padding:0 24px;border-bottom:1px solid #1c1c1c;background:#000;position:sticky;top:0;z-index:20}" +

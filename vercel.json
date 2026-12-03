@@ -3,11 +3,14 @@
     { "source": "/home",     "destination": "/index.html" },
     { "source": "/list",     "destination": "/list.html" },
     { "source": "/list/",    "destination": "/list.html" },
+    { "source": "/l/:p",     "destination": "/api/level?p=:p" },
     { "source": "/graph",    "destination": "/graph.html" },
+    { "source": "/compare",  "destination": "/compare.html" },
     { "source": "/queue",    "destination": "/queue.html" },
     { "source": "/creator",  "destination": "/creator.html" },
     { "source": "/creator/", "destination": "/creator.html" },
     { "source": "/credits",  "destination": "/credits.html" },
+    { "source": "/xmas",     "destination": "/xmas.html" },
     { "source": "/admin",    "destination": "/admin.html" }
   ]
 }
