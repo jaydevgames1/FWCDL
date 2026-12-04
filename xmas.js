@@ -16,7 +16,7 @@
     '.xt:hover{border-color:#ef4444}.xt[aria-pressed="true"]{border-color:#22c55e}' +
     '.xt{display:flex;align-items:center;justify-content:center}.xt img{display:block;width:20px;height:20px;filter:brightness(0) invert(1)}' +
     'html.xmas{background:#000}html.xmas body{background:transparent}' +
-    '#xs{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}' +
+    '#fwcdl-snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}' +
     '.xl{position:absolute;left:0;right:0;top:100%;height:20px;pointer-events:none;overflow:hidden;z-index:1}' +
     '.xl::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#262626}' +
     '.xl i{position:absolute;width:8px;height:11px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:xtw 2s infinite ease-in-out;animation-delay:var(--d)}' +
@@ -43,10 +43,10 @@
   };
 
   /* ---------- snow ---------- */
-  var loop = null, szfn = null;
+  var loop = null, szfn = null, snowEl = null;
   function startSnow() {
-    if (reduce || document.getElementById('xs')) return;
-    var c = document.createElement('canvas'); c.id = 'xs'; c.setAttribute('aria-hidden', 'true');
+    if (reduce || snowEl) return;
+    var c = document.createElement('canvas'); c.id = 'fwcdl-snow'; snowEl = c; c.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(c, document.body.firstChild);
     var x = c.getContext('2d'), W = 0, H = 0, F = [];
     function mk(any) {
@@ -75,13 +75,13 @@
   }
   function stopSnow() {
     cancelAnimationFrame(raf); raf = 0;
-    var c = document.getElementById('xs');
-    if (c) c.remove();
+    if (snowEl) snowEl.remove();
+snowEl = null;
     if (szfn) { window.removeEventListener('resize', szfn); szfn = null; }
   }
   // pause the snow while the tab is hidden
   document.addEventListener('visibilitychange', function () {
-    if (!document.getElementById('xs')) return;
+    if (!snowEl) return;
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
     else if (!raf && loop) raf = requestAnimationFrame(loop);
   });

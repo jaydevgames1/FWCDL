@@ -5,7 +5,7 @@ window.FWCDL = {
   // ====== usually i think you'd leave these alone unless aredl has a meltdown or discord also has a meltdown lol======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
   DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
-  VERSION: '1.8',
+  VERSION: '1.8.2',
   LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded) update: it doesn't work, legacy levels are included for some unbeknownst reason
 };
 (function (C) {
