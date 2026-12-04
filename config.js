@@ -193,7 +193,7 @@ window.FWCDL = {
     l.href = 'data:image/svg+xml,' + encodeURIComponent(C.LOGO.replace('width="36" height="36" ', 'xmlns="http://www.w3.org/2000/svg" width="64" height="64" '));
     document.head.appendChild(l);
   };
-  C.NAV = [['home', 'Home', '/home'], ['list', 'List', '/list'], ['graph', 'Graph', '/graph'], ['queue', 'Queue', '/queue'], ['creators', 'Creators', '/creator'], ['credits', 'Credits', '/credits']];
+ C.NAV = [['home', 'Home', '/home'], ['list', 'List', '/list'], ['graph', 'Graph', '/graph'], ['compare', 'Compare', '/compare'], ['queue', 'Queue', '/queue'], ['creators', 'Creators', '/creator'], ['credits', 'Credits', '/credits']];
   // one shared Supabase client for the whole page
   C.sb = function () {
     if (!C._sb) C._sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce' } });
@@ -233,7 +233,7 @@ window.FWCDL = {
       ".ne{padding:16px 14px;color:#8d8d8d;font:14px 'Barlow',sans-serif}" +
       "@media(max-width:1000px){.bar{gap:16px}.nav a{padding:0 10px}}" +
       "@media(max-width:700px){.bar{flex-wrap:wrap;height:auto;gap:0;padding:0 12px}.brand{height:56px}.acct{margin-left:auto;height:56px;gap:10px}" +
-      ".nav{order:3;width:100%;height:46px;margin:0;border-top:1px solid #1c1c1c}.nav a{flex:1;justify-content:center;padding:0 2px;font-size:13.5px}" +
+      ".nav{order:3;width:100%;height:46px;margin:0;border-top:1px solid #1c1c1c;overflow-x:auto;scrollbar-width:none}.nav a{flex:1 0 auto;justify-content:center;padding:0 12px;font-size:13.5px}" +
       ".hc .lg,.dsc .lg{display:none}.hc .sm,.dsc .sm{display:inline}.np{position:fixed;left:8px;right:8px;top:60px;width:auto}.pfm{min-width:180px}}";
     s.textContent += ":root{--ft:calc(28px + env(safe-area-inset-bottom,0px))}body{padding-bottom:var(--ft)}" +
       ".ftr{position:fixed;left:0;right:0;bottom:0;z-index:15;box-sizing:border-box;height:var(--ft);padding:0 16px env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;border-top:1px solid #1c1c1c;font:12px 'Barlow',sans-serif;color:#8d8d8d}" +
