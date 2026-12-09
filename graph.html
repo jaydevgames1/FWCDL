@@ -44,6 +44,17 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .hint{display:none}@media(hover:none){.hint{display:block}}
 @media(max-width:640px){.pair{width:100%}main{padding:20px 12px}.ctl{gap:10px}.ctl>div{flex:1 1 140px}select,input[type=search]{min-width:0;width:100%}}
+.rs{flex:1 1 360px;max-width:560px}
+.dsl{position:relative;height:50px}
+.dsl .trk{position:absolute;left:8px;right:8px;top:19px;height:4px;border-radius:4px;background:#222}
+.dsl .fill{position:absolute;top:0;bottom:0;background:var(--a);border-radius:4px}
+.dsl input[type=range]{position:absolute;left:0;top:10px;width:100%;height:22px;margin:0;padding:0;min-height:0;background:none;border:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dsl input[type=range]::-webkit-slider-runnable-track{background:none;height:22px}
+.dsl input[type=range]::-moz-range-track{background:none}
+.dsl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:22px;border-radius:5px;background:var(--a);border:2px solid #000;cursor:grab}
+.dsl input[type=range]::-moz-range-thumb{pointer-events:auto;width:12px;height:18px;border-radius:5px;background:var(--a);border:2px solid #000;cursor:grab}
+.dsl .tk{position:absolute;left:8px;right:8px;top:34px}
+.dsl .tk span{position:absolute;transform:translateX(-50%);font-size:10px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -54,12 +65,15 @@ circle{stroke-width:1.5;cursor:pointer}circle:hover{stroke:#fff!important;stroke
 <div><label class="l" for="xs">X AXIS</label><select id="xs"><option value="rank">Rank</option><option value="date">Date verified</option></select></div>
 <div><label class="l" for="ys">Y AXIS</label><select id="ys"><option value="precision">Precision (σ/s)</option><option value="reliability">Reliability</option></select></div>
 <div><label class="l" for="sh">SHOW</label><select id="sh"><option value="all">All counters</option><option value="nan">NaN only</option><option value="alt">Non-NaN only</option></select></div>
+<div><label class="l" for="rl">RELIABILITY</label><select id="rl"><option value="all">All reliability types</option><option value="rel">Reliable</option><option value="semi">Semi-unreliable</option><option value="unrel">Unreliable</option><option value="bad">Completely unreliable</option></select></div>
 <div><label class="l" for="hl">HIGHLIGHT LEVEL</label><input id="hl" type="search" list="hll" placeholder="Type a level name or rank" autocomplete="off"><datalist id="hll"></datalist></div>
 <label class="chk"><input type="checkbox" id="cn" checked>Connect dots</label>
 <label class="chk"><input type="checkbox" id="ol">Ignore outliers</label>
 </div>
 <div class="ctl" style="margin-top:0">
-<div id="rkx"><label class="l" for="x0">RANK RANGE</label><span class="pair"><input id="x0" type="number" min="1" step="1" placeholder="from" aria-label="Rank from"><input id="x1" type="number" min="1" step="1" placeholder="to" aria-label="Rank to"></span></div>
+<div id="rkx" class="rs"><label class="l">RANK RANGE</label>
+<div class="dsl"><div class="trk"><div class="fill" id="rfill"></div></div><input type="range" id="s0" min="0" max="100" step="1" value="0" aria-label="Rank range start"><input type="range" id="s1" min="0" max="100" step="1" value="100" aria-label="Rank range end"><div class="tk" id="rtk"></div></div>
+<span class="pair"><input id="x0" type="number" min="1" step="1" placeholder="from" aria-label="Rank from"><input id="x1" type="number" min="1" step="1" placeholder="to" aria-label="Rank to"></span></div>
 <div id="rdx" hidden><label class="l" for="d0">DATE RANGE</label><span class="pair"><input id="d0" type="date" aria-label="Date from"><input id="d1" type="date" aria-label="Date to"></span></div>
 <div><label class="l" for="y0">Y RANGE <span id="ryl"></span></label><span class="pair"><input id="y0" type="number" step="any" placeholder="min" aria-label="Y minimum"><input id="y1" type="number" step="any" placeholder="max" aria-label="Y maximum"></span></div>
 <button class="chip" type="button" id="rrs">Reset range</button>
@@ -85,10 +99,10 @@ function qt(a,t){var i=(a.length-1)*t,f=Math.floor(i);return a[f]+(a[Math.min(f+
 function vdate(d){var v=d&&d.verifications&&d.verifications[0],s=(v&&(v.submitted_at||v.created_at||v.verified_at||v.date))||(d&&(d.verified_at||d.published_at)),t=Date.parse(s);return isNaN(t)?null:t}
 function dark(c){var n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<45}
 function pts(){
-var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,out=[],miss=0,hid=0,nop=0;
+var xm=$('xs').value,ym=$('ys').value,sh=$('sh').value,rl=$('rl').value,out=[],miss=0,hid=0,nop=0;
 LV.forEach(function(l){var b=BY[l.id];if(!b)return;
 /* candidates in priority order: NaN, Alt 1, Alt 2… (filtered by the SHOW menu) */
-var cand=(sh==='nan'?[b.nan]:sh==='alt'?b.alts:C.ordered(b)).filter(Boolean),d=cand[0];if(!d)return;
+var cand=(sh==='nan'?[b.nan]:sh==='alt'?b.alts:C.ordered(b)).filter(Boolean).filter(function(c){return rl==='all'||C.tierOf(c.reliability).k===rl}),d=cand[0];if(!d)return;
 if(ym==='precision'){var pd=cand.filter(function(c){return C.hasPrec(c.precision)})[0];if(!pd){nop++;return}d=pd}
 var x=xm==='rank'?l.position:DET[l.id]&&DET[l.id].t;
 if(x==null){miss++;return}
@@ -147,15 +161,30 @@ try{var d=await C.getJSON(C.AREDL_BASE+'/levels/'+l.id);DET[l.id]={t:vdate(d)}}c
 if($('xs').value==='date'){clearTimeout(t);t=setTimeout(draw,250)}}}
 await Promise.all([w(),w(),w()]);draw()}
 $('hl').oninput=draw;
-['xs','ys','sh','cn','ol'].forEach(function(i){$(i).onchange=function(){if(i==='xs'){$('rkx').hidden=this.value!=='rank';$('rdx').hidden=this.value!=='date';if(this.value==='date')loadDates()}draw()}});
-['x0','x1','d0','d1','y0','y1'].forEach(function(i){$(i).oninput=draw});
-$('rrs').onclick=function(){['x0','x1','d0','d1','y0','y1'].forEach(function(i){$(i).value=''});draw()};
+['xs','ys','sh','rl','cn','ol'].forEach(function(i){$(i).onchange=function(){if(i==='xs'){$('rkx').hidden=this.value!=='rank';$('rdx').hidden=this.value!=='date';if(this.value==='date')loadDates()}draw()}});
+['d0','d1','y0','y1'].forEach(function(i){$(i).oninput=draw});
+/* slider: equal width per section (1-10, 10-20 … 400-500 …), values in between are interpolated */
+var ST=[1],SMX=100;
+function buildSlider(){
+var mr=1;LV.forEach(function(l){if(BY[l.id]&&l.position>mr)mr=l.position});
+ST=[1];[10,20,30,40,50,75,100,150,200,250,300,400,500,600,750,1000,1250,1500,2000,2500,3000,4000,5000].forEach(function(v){if(v<mr)ST.push(v)});
+if(mr>1)ST.push(mr);if(ST.length<2)ST.push(2);
+SMX=(ST.length-1)*100;$('s0').max=$('s1').max=SMX;$('s0').value=0;$('s1').value=SMX;
+$('rtk').innerHTML=ST.map(function(v,i){return '<span style="left:'+(i/(ST.length-1)*100)+'%">'+v+'</span>'}).join('');paintSl()}
+function v2r(v){var i=Math.min(ST.length-2,Math.floor(v/100)),f=(v-i*100)/100;return Math.round(ST[i]+(ST[i+1]-ST[i])*f)}
+function r2v(r){r=Math.max(ST[0],Math.min(ST[ST.length-1],r));for(var i=0;i<ST.length-1;i++)if(r<=ST[i+1])return Math.round(i*100+(r-ST[i])/(ST[i+1]-ST[i])*100);return SMX}
+function paintSl(){var a=+$('s0').value/SMX*100,b=+$('s1').value/SMX*100;$('rfill').style.left=a+'%';$('rfill').style.width=(b-a)+'%';$('s0').style.zIndex=a>50?4:3;$('s1').style.zIndex=a>50?3:4}
+['s0','s1'].forEach(function(id){$(id).oninput=function(){var a=+$('s0').value,b=+$('s1').value;if(a>b){if(id==='s0'){a=b;$('s0').value=a}else{b=a;$('s1').value=b}}
+$('x0').value=a<=0?'':v2r(a);$('x1').value=b>=SMX?'':v2r(b);paintSl();draw()}});
+['x0','x1'].forEach(function(id){$(id).oninput=function(){var a=$('x0').value,b=$('x1').value;$('s0').value=a===''?0:r2v(+a);$('s1').value=b===''?SMX:r2v(+b);paintSl();draw()}});
+$('rrs').onclick=function(){['x0','x1','d0','d1','y0','y1'].forEach(function(i){$(i).value=''});$('s0').value=0;$('s1').value=SMX;paintSl();draw()};
 (async function(){
 if(!C.configured()){$('chart').innerHTML='<p class="note">Fill in config.js first.</p>';return}
 try{var sb=C.sb();
 var r=await Promise.all([C.levels(),sb.from('counters').select('*')]);if(r[1].error)throw r[1].error;
 LV=r[0].slice(0,C.LIST_SIZE);
 BY=C.group(r[1].data);
+buildSlider();
 $('hll').innerHTML=LV.filter(function(l){return BY[l.id]}).map(function(l){return '<option value="#'+l.position+' '+E(l.name)+'">'}).join('');
 draw()}catch(e){$('chart').innerHTML='<p class="note">Could not load: '+E(e.message||e)+'</p>'}})();
 </script>

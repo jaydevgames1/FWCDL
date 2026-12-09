@@ -171,7 +171,7 @@ window.FWCDL = {
   // per counter: (base + top-150 bonus + completeness) x reliability multiplier
   C.TIER_MULT = { rel: 1, semi: 0.6, unrel: 0.25, bad: 0 };
   C.counterPts = function (r, pos) {
-    var base = r.source === 'nan' ? 100 : 60;
+    var base = r.source === 'nan' ? 75 : 60;
     var bonus = pos != null && pos <= 150 ? Math.round((151 - pos) / 3) : 0;
     var full = (C.hasFW(r) ? 10 : 0) + (C.hasPrec(r.precision) ? 5 : 0);
     return Math.round((base + bonus + full) * C.TIER_MULT[C.tierOf(r.reliability).k]);
@@ -239,6 +239,7 @@ window.FWCDL = {
       ".ftr{position:fixed;left:0;right:0;bottom:0;z-index:15;box-sizing:border-box;height:var(--ft);padding:0 16px env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;border-top:1px solid #1c1c1c;font:12px 'Barlow',sans-serif;color:#8d8d8d}" +
       ".ftr .ftx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftr .sm{display:none}.ftr b{flex:none;color:#ececec;font-weight:600;letter-spacing:.04em}" +
       "@media(max-width:700px){.ftr .lg{display:none}.ftr .sm{display:inline}}";
+          s.textContent += ".fwb{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 22px}.fwb .fw{margin-top:16px}.fwc{flex:1 1 200px;min-width:200px;max-width:340px;margin-top:10px}.fwc svg{display:block;width:100%;height:auto;overflow:visible}";
     document.head.appendChild(s);
     var ft = document.createElement('div');
     ft.className = 'ftr';
@@ -356,7 +357,7 @@ window.FWCDL = {
   C.rankLabel = function (p) { return '#' + p + (p <= 150 ? ' ON POINTERCRATE' : ' ON THE AREDL'); };
   C.rankText = function (p) { return '#' + p + ' on ' + (p <= 150 ? 'Pointercrate' : 'the AREDL'); };
   C.okc = function (c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : null; };
-  C.PALETTE = [['Pink', '#ff6b8a'], ['Red', '#ef4444'], ['Orange', '#fb923c'], ['Yellow', '#fde047'], ['Green', '#4ade80'], ['Cyan', '#22d3ee'], ['Blue', '#60a5fa'], ['Purple', '#a78bfa'], ['White', '#ffffff'], ['Black', '#000000']];
+  C.PALETTE = [['Pink', '#ff6b8a'], ['Red', '#ef4444'], ['Orange', '#fb923c'], ['Yellow', '#fde047'], ['Green', '#4ade80'], ['Cyan', '#22d3ee'], ['Blue', '#60a5fa'], ['Blurple', '#0014ec'], ['Purple', '#a78bfa'], ['White', '#ffffff'], ['Black', '#000000']];
   // colour picker: preset list + custom. cls = extra class so i can find it again
   C.colHTML = function (cls, autoLabel) {
     return '<span class="col ' + cls + '"><select aria-label="Colour"><option value="">' + C.esc(autoLabel) + '</option>' +
@@ -394,5 +395,41 @@ window.FWCDL = {
       var h = (350 + i * (n > 1 ? 280 / (n - 1) : 0)) % 360, col = C.okc(w.c) || 'hsl(' + h + ',90%,70%)';
       return '<span style="color:' + col + '">' + C.esc(C.fwLabel(w)) + ':</span><span>' + C.esc(w.n) + '</span>';
     }).join('') + '</div>';
+  };
+
+    // ---------- shared: frame window distribution curve ----------
+  C._fid = 0;
+    C.fwCurve = function (ws) {
+    var a = C.fwSort(ws), n = a.length;
+    if (n < 2) return '';
+    var id = 'fc' + (++C._fid), W = 240, H = 130, L = 10, R = 10, T = 16, B = 26, pw = W - L - R, ph = H - T - B, base = T + ph;
+    var mx = Math.max.apply(0, a.map(function (w) { return +w.n || 0; })) || 1;
+    var cols = a.map(function (w, i) { return C.okc(w.c) || 'hsl(' + ((350 + i * 280 / (n - 1)) % 360) + ',90%,70%)'; });
+    var slot = pw / n, bw = Math.min(30, slot * 0.72), step = Math.ceil(n / 8), showN = n <= 12;
+    var bars = '', tips = '', lab = '';
+    a.forEach(function (w, i) {
+      var v = +w.n || 0, h = v ? Math.max(1.5, v / mx * ph) : 0, x = L + slot * i + (slot - bw) / 2;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + (base - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + cols[i] + '"/>';
+      tips += '<rect x="' + (L + slot * i).toFixed(1) + '" y="' + T + '" width="' + slot.toFixed(1) + '" height="' + ph + '" fill="transparent"><title>' + C.esc(C.fwLabel(w)) + ': ' + C.esc(w.n) + '</title></rect>';
+      var cx = L + slot * (i + 0.5);
+      if (showN && v) lab += '<text x="' + cx.toFixed(1) + '" y="' + (base - h - 3).toFixed(1) + '" fill="' + cols[i] + '" font-size="9" text-anchor="middle" font-family="Barlow,sans-serif">' + v + '</text>';
+      if (i % step === 0 || i === n - 1) lab += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" fill="#8d8d8d" font-size="10" text-anchor="middle" font-family="Barlow,sans-serif">' + C.esc(C.fwLabel(w)) + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Frame window distribution"><defs>' +
+      '<linearGradient id="' + id + 'v" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + base + '"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>' +
+      '<mask id="' + id + 'm"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#' + id + 'v)"/></mask>' +
+      '<filter id="' + id + 'b" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + base + '" y2="' + base + '" stroke="#2a2a2a"/>' +
+      '<g filter="url(#' + id + 'b)" opacity=".55">' + bars + '</g>' +
+      '<g mask="url(#' + id + 'm)">' + bars + '</g>' +
+      tips + lab +
+      '<text x="' + L + '" y="10" fill="#8d8d8d" font-size="10" font-family="Barlow,sans-serif">' + mx + ' inputs max</text></svg>';
+  };
+  // table on the left, curve on the right (curve hidden when there are fewer than 2 rows)
+  C.fwBlock = function (ws) {
+    var t = C.fwHTML(ws);
+    if (!t) return '';
+    var c = C.fwCurve(ws);
+    return c ? '<div class="fwb">' + t + '<div class="fwc">' + c + '</div></div>' : t;
   };
 })(window.FWCDL);

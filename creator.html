@@ -87,7 +87,7 @@ $('cg').className=lb?'':'grid';
 $('cg').innerHTML=l.length?l.map(function(c){var n=c.rows.filter(function(r){return r.source==='nan'}).length,sub=c.rows.length+' COUNTER'+(c.rows.length===1?'':'S')+(n?' · '+n+' NAN':'');
 if(lb)return '<a class="lb" href="'+C.creatorUrl(c.name)+'"><span class="pos">'+(all.indexOf(c)+1)+'</span>'+C.avatarHTML(c.name,C.vidOf(c.rows))+'<div class="who"><div class="cn">'+E(c.name)+'</div><div class="ttl">'+C.creatorRank(c.score).toUpperCase()+' · '+sub+'</div></div><span class="sc">'+c.score+'</span></a>';
 return '<a class="card" href="'+C.creatorUrl(c.name)+'">'+C.avatarHTML(c.name,C.vidOf(c.rows))+'<div><div class="cn">'+E(c.name)+'</div><div class="cs">'+sub+' · '+C.creatorRank(c.score).toUpperCase()+'</div></div></a>'}).join(''):'<p class="empty">No creators match.</p>';
-$('how').textContent=lb?'Score per counter: 100 for a NaN counter or 60 for an alternate, plus up to 50 for top 150 levels and 15 for having frame windows and a precision score, then multiplied by reliability (Reliable x1, Semi-unreliable x0.6, Unreliable x0.25, Completely unreliable x0). Ranks: Rookie, Apprentice 100, Skilled 250, Expert 500, Master 1000, Legend 2000.':''}
+$('how').textContent=lb?'Score per counter: 75 for a NaN counter or 60 for an alternate, plus up to 50 for top 150 levels and 15 for having frame windows and a precision score, then multiplied by reliability (Reliable x1, Semi-unreliable x0.6, Unreliable x0.25, Completely unreliable x0). Ranks: Rookie, Apprentice 100, Skilled 250, Expert 500, Master 1000, Legend 2000.':''}
 $('tlb').onclick=function(){view='lb';paint()};
 $('tall').onclick=function(){view='all';paint()};
 $('cq').oninput=function(){qs=this.value.trim().toLowerCase();paint()};

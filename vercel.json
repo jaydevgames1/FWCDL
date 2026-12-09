@@ -12,5 +12,8 @@
     { "source": "/credits",  "destination": "/credits.html" },
     { "source": "/xmas",     "destination": "/xmas.html" },
     { "source": "/admin",    "destination": "/admin.html" }
+  ],
+  "crons": [
+    { "path": "/api/leaderboard", "schedule": "0 6 * * *" }
   ]
 }
