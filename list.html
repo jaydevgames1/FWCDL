@@ -360,7 +360,7 @@ $('form').hidden=false;$('done').hidden=true;$('form').reset();$('ferr').hidden=
 var b=bk(cur),need=(!b.nan&&!b.alts.length)?'No counter yet. Be the first!':!C.ordered(b).some(C.hasFW)?'The counter here has no frame windows yet.':!C.precD(b)?'Nobody has measured a precision score yet.':'';
 $('dk').textContent=C.rankLabel(cur.position);$('dt').textContent=cur.name;
 $('dban').textContent=(!b.nan&&!b.alts.length)?'No counter on this level yet. Yours could become the reference.':b.nan?'This level has a NaN counter'+(b.alts.length?' and '+b.alts.length+' alternate'+(b.alts.length>1?'s':''):'')+'. Your video would be added as another alternate.':'This level only has alternate counters so far. A NaN counter would become the reference.';
-$('rew').innerHTML='<b>Earn creator points.</b> If accepted, this level is worth up to <b>'+est('alt')+' pts</b> as an alternate'+(b.nan?'':' or <b>'+est('nan')+' pts</b> as the NaN reference')+'. Frame windows and a precision score earn the most.'+(need?'<div class="want">WANTED: '+E(need)+'</div>':'');
+$('rew').innerHTML='<b>Earn reliability points.</b> If accepted, this level is worth up to <b>'+est('alt')+' pts</b> as an alternate'+(b.nan?'':' or <b>'+est('nan')+' pts</b> as the NaN reference')+'. Frame windows and a precision score earn the most.'+(need?'<div class="want">WANTED: '+E(need)+'</div>':'');
 try{$('who').value=localStorage.getItem('fwcdl_by')||''}catch(e){}
 stand();steps();
 $('acc').innerHTML='';
@@ -389,7 +389,7 @@ if(res.error)throw res.error;
 try{localStorage.setItem('fwcdl_by',who)}catch(e2){}
 sent[cur.id]=(sent[cur.id]||0)+1;
 $('dmsg').textContent='Thanks! Your video for #'+cur.position+' '+cur.name+' is queued for review.';
-$('dpts').textContent='If accepted: up to +'+est('alt')+' creator points for '+who+'.';
+$('dpts').textContent='If accepted: up to +'+est('alt')+' reliability points for '+who+'.';
 $('form').hidden=true;$('done').hidden=false;confetti();renderMain()
 }catch(err){$('ferr').textContent='Could not submit: '+(err.message||err);$('ferr').hidden=false;$('go').disabled=false;$('go').textContent='Submit for review'}});
 /* ---------- report a problem ---------- */
