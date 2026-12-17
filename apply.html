@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Apply to be a List Admin – FWCDL</title>
+<meta name="description" content="Apply to help run FWCDL as a List Admin.">
+<meta property="og:title" content="Apply to be a List Admin – FWCDL">
+<meta property="og:description" content="Apply to help run FWCDL as a List Admin.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#0b0b0b;--line:#1c1c1c;--mute:#8d8d8d;--a:#00e5ff;--fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:#000;color:#ececec;font-family:var(--fb)}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+main{max-width:640px;margin:0 auto;padding:32px 20px 70px}
+.kick{margin:0 0 4px;font-size:13px;letter-spacing:.1em;color:var(--a)}
+h1{margin:0;font:800 clamp(38px,8vw,60px)/1 var(--fd);text-transform:uppercase}
+.lead{color:#b5b5b5;margin:12px 0 0}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:22px;margin-top:22px}
+.f{margin-top:16px}.f:first-child{margin-top:0}
+.f label{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
+.opt{color:#5f5f5f}
+input[type=text],textarea{width:100%;background:#000;border:1px solid #2c2c2c;border-radius:4px;min-height:42px;padding:0 12px}
+textarea{padding:10px 12px;min-height:110px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#cfcfcf;cursor:pointer}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:#00e5ff;flex:none}
+.btn{min-height:46px;padding:0 24px;border-radius:4px;border:1px solid var(--a);background:var(--a);color:#000;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;margin-top:20px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none;color:#ececec;border-color:#2c2c2c}.btn.ghost:hover{border-color:var(--a);color:var(--a)}
+.note{margin:8px 0 0;font-size:13px;color:var(--mute)}.err{color:#ff8a8a}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main>
+<p class="kick">JOIN THE TEAM</p>
+<h1>Apply to be a List Admin</h1>
+<p class="lead">List Admins review suggested counters, fix mistakes and keep the list accurate. Tell us a bit about yourself and a founder will take a look.</p>
+<form class="card" id="form" novalidate>
+<div class="f"><label for="nm"><span>Your name</span></label><input id="nm" type="text" maxlength="80" required autocomplete="nickname"></div>
+<div class="f"><label for="dc"><span>Discord username</span><span class="opt">so we can reach you</span></label><input id="dc" type="text" maxlength="80" required placeholder="e.g. username"></div>
+<div class="f"><label for="why"><span>Why do you want to help?</span><span class="opt" id="wc">0/1500</span></label><textarea id="why" maxlength="1500" required placeholder="At least a couple of sentences"></textarea></div>
+<div class="f"><label for="ex"><span>Experience</span><span class="opt">optional</span></label><textarea id="ex" maxlength="1500" placeholder="Counters you have made, moderating, anything relevant"></textarea></div>
+<div class="f"><label for="av"><span>Time zone and availability</span><span class="opt">optional</span></label><input id="av" type="text" maxlength="200" placeholder="e.g. UTC+10, evenings and weekends"></div>
+<div class="f"><label class="chk" style="display:flex"><input type="checkbox" id="ok"><span>I'm happy to be contacted on Discord about this application.</span></label></div>
+<p class="note err" id="err" hidden></p>
+<button class="btn" type="submit" id="go">Send application</button>
+</form>
+<div class="card" id="done" hidden>
+<h1 style="font-size:40px">Application sent</h1>
+<p class="lead">Thanks. The founders will review it and get in touch on Discord.</p>
+<a class="btn ghost" href="/credits">Back to credits</a>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+var C=window.FWCDL,$=function(i){return document.getElementById(i)};
+C.mountHeader('');
+$('why').oninput=function(){$('wc').textContent=this.value.length+'/1500'};
+function fail(m){$('err').textContent=m;$('err').hidden=false}
+$('form').addEventListener('submit',async function(e){
+e.preventDefault();$('err').hidden=true;
+var nm=$('nm').value.trim(),dc=$('dc').value.trim(),why=$('why').value.trim();
+if(!nm)return fail('Please enter your name.');
+if(!dc)return fail('Please enter your Discord username.');
+if(why.length<20)return fail('Tell us a little more about why you want to help (at least 20 characters).');
+if(!$('ok').checked)return fail('Please tick the box so we know we can contact you.');
+if(!C.configured())return fail('The site is not set up yet.');
+$('go').disabled=true;$('go').textContent='Sending…';
+try{
+var sb=C.sb(),s=(await sb.auth.getSession()).data.session;
+if(!s){var r=await sb.auth.signInAnonymously();if(r.error)throw r.error}
+var x=await sb.from('admin_applications').insert({name:nm,discord:dc,why:why,experience:$('ex').value.trim()||null,availability:$('av').value.trim()||null});
+if(x.error){if(x.error.code==='23505')throw new Error('You already have an application waiting. A founder will get to it.');throw x.error}
+$('form').hidden=true;$('done').hidden=false;window.scrollTo(0,0)
+}catch(err){fail('Could not send: '+(err.message||err));$('go').disabled=false;$('go').textContent='Send application'}});
+</script>
+</body>
+</html>

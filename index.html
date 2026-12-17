@@ -60,8 +60,8 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 
 <div class="hero">
 <p class="kick">FRAME WINDOW COUNTER DEMON LIST</p>
-<h1>Every demon,<br><em>frame by frame.</em></h1>
-<p class="lead">FWCDL documents how tight the hardest Geometry Dash levels really are, using frame window counters to put a number on timing precision instead of guessing.</p>
+<h1>Frame windows for<br><em>the hardest demons</em></h1>
+<p class="lead">The FWCDL or Frame Window Counter Demon List documents how precise the hardest Geometry Dash levels really are, using frame window counters to put a number on timing precision instead of guessing.</p>
 <div class="cta"><a class="btn pri" href="/list">Browse the list</a><a class="btn" href="/graph">See the graph</a></div>
 </div>
 
@@ -70,11 +70,11 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <div>
 <p class="kick">THE BASICS</p>
 <h2>What is a frame window counter?</h2>
-<p>Every input in Geometry Dash has to land inside a small window of game frames to work. A <b>frame window counter</b> is a video overlay that tallies, across a whole level, how many of those inputs had a window of 1 frame, 2 frames, 3 frames, and so on.</p>
-<p>The result is a table like the one on the right. Windows of <b>0-1 frames</b> are effectively frame perfect, so a level with a lot of them is brutally precise, whatever its placement says.</p>
+<p>Every input in Geometry Dash has to land inside a small window of game frames or ticks to work. A <b>frame window counter</b> is a video overlay that tallies, across a whole level, how many of those inputs had a window of 1 frame, 2 frames, 3 frames, and so on.</p>
+<p>The result is a table like the one on the right. Windows of <b>0-1 frames</b> are effectively frame perfect (on 240Hz at least), so a level with a lot of them is brutally precise, whatever its placement says.</p>
 </div>
 <div class="demo" aria-label="Example counter (illustrative numbers)">
-<div class="l">EXAMPLE · PRECISION SCORE</div>
+<div class="l">EXAMPLE OF PRECISION SCORE</div>
 <div class="big">240.60<small>σ/s</small></div>
 <div class="fw"><span style="color:#ff6b8a">0-1:</span><span>5</span><span style="color:#fb923c">2-3:</span><span>14</span><span style="color:#fde047">3-4:</span><span>32</span><span style="color:#4ade80">4-5:</span><span>23</span><span style="color:#60a5fa">6-8:</span><span>23</span><span style="color:#a78bfa">12+:</span><span>28</span></div>
 <p class="empty" style="margin:12px 0 0">Illustrative numbers, not a real level.</p>
@@ -84,13 +84,13 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 
 <section>
 <p class="kick">OUR REFERENCE</p>
-<h2>What is NaN, and why do we prioritise it?</h2>
-<p>A <b>NaN counter</b> is a frame window counter made with NaN GD's method, the series you'll see labelled "NaN Counter" in the video. It's the one we treat as the reference for each level.</p>
+<h2>Who is NaN, and why do we prioritise them?</h2>
+<p>A <b>NaN counter</b> is a frame window counter made with NaN GD's method, the series you'll see labelled "NaN Counter" in the video. It's the one the FWCDL treats as the reference for each level. (no bias btw)</p>
 <ul class="ck">
-<li><b>One method everywhere.</b> When every level is measured the same way, scores are actually comparable from level to level.</li>
-<li><b>Accurate gaps and hitborders.</b> The counter accounts for the real gaps and hitboxes, not an approximation.</li>
-<li><b>One clear answer per level.</b> A single reference stops the list turning into a pile of competing numbers.</li>
-<li><b>Alternates still count.</b> Other makers' counters are shown as Alternate videos, but they always rank below the NaN counter on reliability.</li>
+<li>When every level is measured the same way, scores are actually comparable from level to level.</li>
+<li>The counter accounts for the real gaps and windows, not an approximation.</li>
+<li>A single reference stops the list turning into a pile of competing numbers.</li>
+<li>Other makers' counters are shown as Alternate videos, but they (mostly) always rank below the NaN counter on reliability.</li>
 </ul>
 </section>
 
@@ -115,11 +115,10 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <p class="kick">WHY BOTHER</p>
 <h2>What is this useful for?</h2>
 <ul class="ck">
-<li><b>Comparing levels fairly.</b> Placement says how hard a level is overall, while precision says how unforgiving its timings are.</li>
-<li><b>Choosing what to practise.</b> See exactly how many tight windows a level has before you commit to grinding it.</li>
-<li><b>Settling arguments.</b> "Is it really frame perfect?" has an answer now, and it's one you can link to.</li>
-<li><b>Giving creators and verifiers context.</b> Show how demanding a verification or a layout really was.</li>
-<li><b>Spotting outliers.</b> The graph shows levels that are much tighter or looser than their placement suggests.</li>
+<li>Placement says how hard a level is overall, while precision says how unforgiving its timings are.</li>
+<li>"Is it really that precise?" has an answer now, and it's one you can link to.</li>
+<li>Show how demanding a verification or a layout really was.</li>
+<li>The graph shows levels that are much tighter or looser than their placement suggests.</li>
 </ul>
 </section>
 
@@ -144,7 +143,7 @@ footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
 <p style="margin-top:20px">See a level with no counter, or a better video? Open it in the list and hit <b>Suggest a video</b>.</p>
 </section>
 
-<footer>FWCDL is a fan-made project. Level positions and verification data come from the <a href="https://aredl.net" target="_blank" rel="noopener" style="color:var(--a)">AREDL</a>.</footer>
+<footer>FWCDL is a fan-made project. Level positions and verification data come from the <a href="https://aredl.net" target="_blank" rel="noopener" style="color:var(--a)">AREDL</a>, <a href="https://impossiblelevels.com" target="_blank" rel="noopener" style="color:var(--a)">ILL</a> and <a href="https://challengelist.gd" target="_blank" rel="noopener" style="color:var(--a)">CL</a>.</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>

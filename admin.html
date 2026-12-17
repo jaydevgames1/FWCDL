@@ -23,7 +23,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .seg{display:flex;flex-wrap:wrap;gap:4px;padding:14px 14px 6px}
 .seg button{flex:1 1 28%;min-height:44px;border:1px solid #2c2c2c;background:none;border-radius:999px;font-weight:600;font-size:12px;padding:0 4px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:#000}
-#badge:not(:empty),#rbadge:not(:empty){margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px}
+#badge:not(:empty),#rbadge:not(:empty),#tdb:not(:empty){margin-left:4px;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px}
 .fl{padding:8px 18px 10px;display:grid;gap:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2c2c2c;background:none;font-size:13px;font-weight:600;cursor:pointer}
@@ -49,6 +49,7 @@ h2{margin:26px 0 8px;font:700 24px var(--fd);text-transform:uppercase}
 .note{margin:6px 0 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}.bad{color:#ff8a8a}
 .f{margin-top:16px}.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 input,select,textarea{background:#000;border:1px solid #2c2c2c;border-radius:4px;min-height:40px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:80px;resize:vertical}
 .rowf{display:flex;gap:8px}.rowf input{flex:1}
 .fwr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.fwr input.a,.fwr input.b,.fwr input.n{flex:1 1 70px;min-width:0;width:auto}.fwr span{color:var(--mute)}.col{display:inline-flex;gap:6px;align-items:center}.col select{width:auto;min-width:0}.col input[type=color]{width:44px;padding:2px;cursor:pointer}
 .btn{min-height:44px;padding:0 20px;border-radius:4px;border:1px solid #2c2c2c;background:none;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
@@ -90,11 +91,30 @@ output{color:var(--text);margin-left:8px;letter-spacing:0}
 .ae .body{flex:1;min-width:0}
 .ae .body a{color:var(--a);border-bottom:1px solid var(--a)}
 .gate{max-width:420px;margin:48px auto;padding:0 20px}
+/* games editor */
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gp{display:flex;gap:6px;margin-top:14px}.gp i{flex:1;height:8px;border-radius:4px;background:#1c1c1c}.gp i.ok{background:#22c55e}.gp i.bd{background:#f97316}
+.rdc{border:1px solid var(--line);border-left:4px solid #f97316;background:var(--panel);border-radius:8px;padding:16px;margin-top:14px}
+.rdc.ok{border-left-color:#22c55e}
+.rdh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rdh h3{margin:0;font:800 24px var(--fd);text-transform:uppercase}
+.rdg{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;margin-top:12px}
+.dz{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:16/9;border:2px dashed #2c2c2c;border-radius:8px;background:#000;cursor:pointer;color:var(--mute);font-size:13px;text-align:center;overflow:hidden;padding:8px}
+.dz:hover,.dz.over{border-color:var(--a);color:var(--a)}
+.dz img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.dz img~span,.dz img~small{display:none}
+.dz input{display:none}
+.gt{position:relative;height:10px;border-radius:5px;margin:34px 10px 30px;background:#222}
+.gt b{position:absolute;top:-7px;width:4px;height:24px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #000;transform:translateX(-50%)}
+.gt span{position:absolute;top:-26px;transform:translateX(-50%);font:700 12px var(--fb);white-space:nowrap}
+.gt small{position:absolute;top:16px;font-size:11px;color:var(--mute)}
+.gbar{position:sticky;bottom:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 0 6px;margin-top:18px;background:linear-gradient(0deg,#000 75%,transparent)}
+.dz img~span{display:none}
 #toast{position:fixed;right:20px;bottom:20px;background:#0b0b0b;border:1px solid var(--a);border-radius:8px;padding:12px 16px;z-index:50;max-width:min(420px,90vw)}
 #toast.bad{border-color:#ef4444;color:#ffb4b4}
 #undo{position:fixed;left:20px;bottom:20px;z-index:50;background:#0b0b0b;border-color:var(--a);max-width:min(340px,55vw);overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:44px;padding:0 16px}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
-@media(max-width:900px){.shell{grid-template-columns:1fr;height:auto}.rail{max-height:340px;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px;overflow:visible}.sgrid{grid-template-columns:1fr}.cc{flex-wrap:wrap}main{scroll-margin-top:104px}.rowf{flex-wrap:wrap}.rail{max-height:50vh}.tiers{grid-template-columns:1fr}.ae{flex-direction:column;gap:6px}.ae .when{width:auto}#undo{bottom:72px;max-width:calc(100vw - 40px)}}
+@media(max-width:900px){.shell{grid-template-columns:1fr;height:auto}.rail{max-height:340px;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px;overflow:visible}.sgrid{grid-template-columns:1fr}.cc{flex-wrap:wrap}main{scroll-margin-top:104px}.rowf{flex-wrap:wrap}.rail{max-height:50vh}.tiers{grid-template-columns:1fr}.ae{flex-direction:column;gap:6px}.ae .when{width:auto}#undo{bottom:72px;max-width:calc(100vw - 40px)}.g4{grid-template-columns:1fr 1fr}.rdg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -110,8 +130,9 @@ output{color:var(--text);margin-left:8px;letter-spacing:0}
 </div>
 <div class="shell" id="app" hidden>
 <nav class="rail" aria-label="Admin">
-<div class="seg"><button type="button" id="tL" aria-pressed="true">Levels</button><button type="button" id="tS" aria-pressed="false">Suggestions<span id="badge"></span></button><button type="button" id="tR" aria-pressed="false">Reports<span id="rbadge"></span></button><button type="button" id="tA" aria-pressed="false">Log</button><button type="button" id="tK" aria-pressed="false">Links</button><button type="button" id="tU" aria-pressed="false">Upcoming</button></div>
+<div class="seg"><button type="button" id="tL" aria-pressed="true">Levels</button><button type="button" id="tS" aria-pressed="false">Suggestions<span id="badge"></span></button><button type="button" id="tR" aria-pressed="false">Reports<span id="rbadge"></span></button><button type="button" id="tA" aria-pressed="false">Log</button><button type="button" id="tK" aria-pressed="false">Links</button><button type="button" id="tU" aria-pressed="false" hidden>Upcoming</button><button type="button" id="tT" aria-pressed="false">To-Do<span id="tdb"></span></button><button type="button" id="tG" aria-pressed="false" hidden>Games</button></div>
 <div class="fl" id="fl">
+<div class="chips" id="lchips" role="group" aria-label="List"></div>
 <input id="q" type="search" placeholder="Search name or rank" aria-label="Search levels">
 <div class="chips" id="chips" role="group" aria-label="Filter"></div>
 </div>
@@ -127,15 +148,53 @@ output{color:var(--text);margin-left:8px;letter-spacing:0}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
+<script src="/slug.js"></script>
+
 <script>
 var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)},YT=C.YT_API_KEY||'';
 C.mountHeader('admin');
+if(typeof C.extList!=='function'){(function(){
+var DIRECT={ill:['https://api.impossiblelevels.com/api/Levels/details','https://api.impossiblelevels.com/api/levels/details','https://api.impossiblelevels.com/api/Levels'],cl:['https://challengelist.gd/api/v2/demons/listed/']},TTL=600000;
+function arr(j){return Array.isArray(j)?j:((j&&(j.data||j.levels||j.demons||j.items||j.results))||[])}
+async function J(u){var r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status+' from '+u);return r.json()}
+async function direct(k){var last;
+for(var b=0;b<DIRECT[k].length;b++){var base=DIRECT[k][b];
+try{var rows=[];
+if(k==='cl'){var after=0,seen={};
+for(var i=0;i<30;i++){var page=arr(await J(base+'?limit=100&after='+after)).filter(function(x){return x&&!seen[x.id==null?'p'+x.position:'i'+x.id]});
+if(!page.length)break;
+page.forEach(function(x){seen[x.id==null?'p'+x.position:'i'+x.id]=1});
+rows=rows.concat(page);var lp=page[page.length-1];
+if(!lp||lp.position==null||page.length<100)break;after=lp.position}}
+else rows=arr(await J(base));
+if(rows.length)return rows}catch(e){last=e}}
+throw last||new Error('no data')}
+function prep(rows){return rows.filter(function(x){var l=x&&(x.level||x);return l&&l.visible!==false&&l.hidden!==true}).map(function(x){var l=x.level||x;if(l.creators||!l.uploader)return x;var c=Object.assign({},l,{creators:[l.uploader]});return x.level?Object.assign({},x,{level:c}):c})}
+function cget(k,any){try{var c=JSON.parse(sessionStorage.getItem('fwcdl_ext_'+k)||'null');if(c&&Array.isArray(c.d)&&c.d.length&&(any||Date.now()-c.t<TTL))return c}catch(e){}return null}
+function cput(k,d){try{sessionStorage.setItem('fwcdl_ext_'+k,JSON.stringify({t:Date.now(),d:d}))}catch(e){}}
+function tag(a,via,partial,stale){a.via=via;a.partial=!!partial;a.stale=!!stale;return a}
+C.extList=async function(k){
+var c=cget(k,false);if(c)return tag(c.d,'cache',false,false);
+var err;
+try{var d=await C.getJSON('/api/extlist?l='+k,0),a=C.extNormalize(k,d.data||d);
+if(a.length){if(!d.partial)cput(k,a);return tag(a,'proxy',d.partial,d.stale)}
+err=new Error('the list came back empty')}catch(e){err=e}
+try{var b=C.extNormalize(k,prep(await direct(k)));if(b.length){cput(k,b);return tag(b,'direct',false,false)}}
+catch(e2){err=new Error((err&&err.message||err)+'. Asking the list API directly also failed: '+(e2.message||e2))}
+var old=cget(k,true);if(old)return tag(old.d,'cache',false,true);
+throw err}})()}
 var sb,uid=null,ALL=[],LV=[],CT={},SG=[],mode='L',cur=null,curS=null,editing=null,ty='nan',rv=96,q='',stat='all',tt;
 var AU=[],auAct='all',auQ='',auMore=false,auLoaded=false,auT;
 var RP=[],curR=null;
 var UN=[];                                   // undo stack (this session only)
-var FOUNDER=false,UP=[],upEd=null;                 // founder flag + manual upcoming levels
-var LK={},lkBusy=false,lkProg=[0,0],lkAt=null; // link checker results by counter id
+var TD=[],tdEd=null,tdErr=false;
+var FOUNDER=false,UP=[],upEd=null;
+var LK={},lkBusy=false,lkProg=[0,0],lkAt=null;
+/* lists: aredl, ill, cl. ILL and CL levels come from /api/extlist and use a stable fake UUID as their level id */
+var LS='aredl',EXL={},EXALL={},extErr={},extBusy=false,extStarted=false;
+
+/* games editor (founders) */
+var GL=[],GE=null,gdirty=false,GN=7;
 var CH=[['all','All'],['nan','NaN'],['alt','Non-NaN'],['none','None']];
 var AL={counter_added:['Counter added','#22c55e'],counter_edited:['Counter edited','#facc15'],counter_removed:['Counter removed','#ef4444'],suggestion_approved:['Suggestion approved','#00e5ff'],suggestion_rejected:['Suggestion rejected','#fb923c']};
 function toast(m,bad){var t=$('toast');t.textContent=m;t.className=bad?'bad':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},bad?7000:2500)}
@@ -151,6 +210,7 @@ try{await u.fn();toast('Undone: '+u.label)}catch(e){toast('Undo failed: '+(e.mes
 editing=null;await load()}
 $('undo').onclick=doUndo;
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!$('app').hidden){e.preventDefault();doUndo()}});
+window.addEventListener('beforeunload',function(e){if(gdirty){e.preventDefault();e.returnValue=''}});
 var HD={added:'🆕 **Counter added**',edited:'✏️ **Counter updated**',removed:'🗑️ **Counter removed**',approved:'✅ **Counter approved**'};
 async function announce(head,lines,custom){
 try{var s=(await sb.auth.getSession()).data.session;if(!s)throw new Error('Signed out');
@@ -158,8 +218,10 @@ var msg=head+'\n'+lines.filter(Boolean).join('\n')+(custom?'\n\n'+custom:'');
 var r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.access_token},body:JSON.stringify({content:msg})});
 if(!r.ok)throw new Error((await r.text())||r.status);
 return true}catch(e){toast('Saved, but the Discord post failed: '+(e.message||e),true);return false}}
+var SXI={};
+function lvlUrl(l){var k=l.list||'aredl',a=k==='aredl'?ALL:EXL[k];if(!a||!a.length)return location.origin+'/list/'+(k==='aredl'?'':k+'/')+'#'+l.position;if(!SXI[k]||SXI[k].n!==a.length)SXI[k]={n:a.length,i:FWSlug.build(a,k==='aredl'?'/list/':'/list/'+k+'/')};var s=SXI[k].i.slugOf(l);if(!s)return location.origin+'/list/#'+l.position;return location.origin+(k==='aredl'?'/l/'+s:SXI[k].i.urlOf(l))}
 function post(kind,row,l,custom){var nm=l?l.name:(row.level_name||'Unknown level');
-return announce(HD[kind],['**'+nm+'**'+(l?' ('+C.rankText(l.position)+')':''),(C.hasPrec(row.precision)?'Precision '+Number(row.precision).toFixed(2)+(row.precision_star?'*':'')+' σ/s':'Precision not measured')+' · '+C.tierOf(row.reliability).name+' · '+(row.source==='nan'?'NaN':'Alternate')+' counter by '+row.counter_by,l&&kind!=='removed'?'<'+location.origin+'/list/#'+l.position+'>':''],custom)}
+return announce(HD[kind],['**'+nm+'**'+(l?' ('+C.rankTextL(l.list||'aredl',l.position)+')':''),(C.hasPrec(row.precision)?'Precision '+Number(row.precision).toFixed(2)+(row.precision_star?'*':'')+' σ/s':'Precision not measured')+' · '+C.tierOf(row.reliability).name+' · '+(row.source==='nan'?'NaN':'Alternate')+' counter by '+row.counter_by,l&&kind!=='removed'?'<'+lvlUrl(l)+'>':''],custom)}
 function annOn(){return !!($('anc')&&$('anc').checked)}
 function annNote(){return $('anm')?$('anm').value.trim():''}
 function annHTML(on){return '<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="anc" style="width:18px;min-height:18px"'+(on?' checked':'')+'>POST TO #FWCDL-CHANGELOGS</label><input id="anm" maxlength="500" placeholder="Custom message (optional)" style="margin-top:8px"><p class="note">Pings the changelog role. Leave the message empty to post just the update.</p></div>'}
@@ -168,7 +230,9 @@ function allRows(){return [].concat.apply([],Object.keys(CT).map(function(k){ret
 function isNan(r){return r.source==='nan'}
 function status(l){var r=rows(l);return r.some(isNan)?'nan':(r.length?'alt':'none')}
 function best(l){var r=rows(l);return r.filter(isNan)[0]||C.sortAlts(r)[0]||null}
-function lvlOf(id){return ALL.filter(function(l){return l.id===id})[0]}
+function lvlOf(id){return ALL.filter(function(l){return l.id===id})[0]||EXALL[id]||null}
+function lblOf(l){return C.rankLabelL(l.list||'aredl',l.position)}
+function curLV(){return LS==='aredl'?LV:EXL[LS]}
 function ytThumb(u){var id=C.ytId(u);return id?'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg':null}
 function dec(s){var t=document.createElement('textarea');t.innerHTML=s;return t.value}
 function ctxId(){return mode==='S'?(curS&&curS.aredl_level_id):(cur&&cur.id)}
@@ -177,31 +241,44 @@ function resetTy(){ty=(CT[ctxId()]||[]).some(isNan)?'alt':'nan'}
 function pvHTML(id){return '<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Video preview" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>'}
 function safeUrl(u){return /^https:\/\//i.test(u||'')}
 function show(which){$('gate').hidden=which!=='gate';$('app').hidden=which!=='app'}
+/* ---------- lists ---------- */
+function syncList(k){LS=k;[].forEach.call($('lchips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===LS)})}
+function setList(k){syncList(k);cur=null;editing=null;if(k!=='aredl'&&!EXL[k])loadExt();renderRail();renderMain()}
+async function loadExt(){
+if(extBusy)return;extBusy=true;
+await Promise.all(['ill','cl'].filter(function(k){return !EXL[k]}).map(async function(k){
+try{var a=(await C.extList(k)).filter(function(x){return k!=='ill'||x.position<=100});EXL[k]=a;a.forEach(function(x){EXALL[x.id]=x});delete extErr[k]}
+catch(e){EXL[k]=null;extErr[k]=e.message||String(e)}}));max="10000000000.00"
+extBusy=false;renderRail();if(mode==='S'||mode==='R')renderMain()}
+Object.keys(C.LISTS).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=k;b.textContent=C.LISTS[k].short;b.title=C.LISTS[k].name;b.setAttribute('aria-pressed',k===LS);b.onclick=function(){setList(k)};$('lchips').appendChild(b)});
 async function enter(){
 var s=(await sb.auth.getSession()).data.session;
 if(!s||s.user.is_anonymous){uid=null;show('gate');return}
 if(uid===s.user.id&&!$('app').hidden)return;
 var a=await sb.rpc('is_admin');
 if(a.error||!a.data){uid=null;$('gmsg').textContent='This account is not an admin. Ask a founder to add you.';$('gmsg').hidden=false;show('gate');return}
-uid=s.user.id;var fo=await sb.rpc('is_founder');FOUNDER=!fo.error&&fo.data===true;$('tU').hidden=!FOUNDER;show('app');await load()}
+uid=s.user.id;var fo=await sb.rpc('is_founder');if(fo.error)toast('is_founder failed: '+fo.error.message,true);FOUNDER=!fo.error&&fo.data===true;
+$('tU').hidden=!FOUNDER;$('tG').hidden=!FOUNDER;show('app');await load()}
 async function load(){
 try{
-var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('created_at'),sb.from('upcoming').select('*').order('sort_order').order('created_at'),sb.from('reports').select('*').eq('status','open').order('created_at')]);
-if(r[1].error)throw r[1].error;if(r[2].error)throw r[2].error;
-ALL=r[0];LV=ALL.slice(0,C.LIST_SIZE);CT={};UP=r[3].error?[]:r[3].data;RP=r[4].error?[]:r[4].data;
+var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('created_at'),sb.from('upcoming').select('*').order('sort_order').order('created_at'),sb.from('reports').select('*').eq('status','open').order('created_at'),sb.from('admin_todos').select('*').order('sort_order').order('created_at')]);
+ALL=r[0];LV=ALL.slice(0,C.LIST_SIZE);CT={};UP=r[3].error?[]:r[3].data;RP=r[4].error?[]:r[4].data;tdErr=!!r[5].error;TD=tdErr?[]:r[5].data;
 r[1].data.forEach(function(x){(CT[x.aredl_level_id]=CT[x.aredl_level_id]||[]).push(x)});
 SG=r[2].data
 }catch(e){toast('Could not load: '+(e.message||e),true);return}
+if(!extStarted){extStarted=true;loadExt()}
 if(cur)cur=lvlOf(cur.id)||cur;
 if(curS&&!SG.some(function(s){return s.id===curS.id}))curS=SG[0]||null;
 if(!curS&&SG.length&&mode==='S')curS=SG[0];
-$('badge').textContent=SG.length||'';$('rbadge').textContent=RP.length||'';
+
+$('badge').textContent=SG.length||'';$('rbadge').textContent=RP.length||'';$('tdb').textContent=TD.filter(function(t){return !t.done}).length||'';
 if(curR&&!RP.some(function(x){return x.id===curR.id}))curR=RP[0]||null;
 if(!curR&&RP.length&&mode==='R')curR=RP[0];
 if(!editing)resetTy();
 renderRail();renderMain();if(loadedOnce)lbSoon();loadedOnce=true}
 function renderRail(){
-$('tR').setAttribute('aria-pressed',mode==='R');$('tL').setAttribute('aria-pressed',mode==='L');$('tS').setAttribute('aria-pressed',mode==='S');$('tA').setAttribute('aria-pressed',mode==='A');$('tK').setAttribute('aria-pressed',mode==='K');$('tU').setAttribute('aria-pressed',mode==='U');
+var T={L:'tL',S:'tS',R:'tR',A:'tA',K:'tK',U:'tU',T:'tT',G:'tG'};
+Object.keys(T).forEach(function(k){$(T[k]).setAttribute('aria-pressed',mode===k)});
 $('fl').hidden=mode!=='L';$('afl').hidden=mode!=='A';
 var h=$('list');h.innerHTML='';
 if(mode==='R'){
@@ -210,9 +287,14 @@ RP.forEach(function(r){var l=lvlOf(r.aredl_level_id),b=document.createElement('b
 b.className='item'+(curR&&curR.id===r.id?' on':'');
 b.innerHTML='<span class="rk">'+(l?'#'+l.position:'—')+'</span><span class="nm">'+E(r.level_name||'Unknown')+'</span><span class="dot">'+E(RK[r.kind]||r.kind)+'</span>';
 b.onclick=function(){curR=r;renderRail();renderMain();if(matchMedia('(max-width:900px)').matches)$('main').scrollIntoView({behavior:'smooth'})};h.appendChild(b)});return}
-if(mode==='A'||mode==='K'||mode==='U')return;
+if(mode==='G'){gRail(h);return}
+
+if(mode==='A'||mode==='K'||mode==='U'||mode==='T')return;
 if(mode==='L'){
-var a=LV.filter(function(l){return (stat==='all'||status(l)===stat)&&(l.name.toLowerCase().indexOf(q)>-1||String(l.position)===q.replace('#',''))});
+var srcL=curLV();
+if(srcL===undefined){h.innerHTML='<div class="empty">Loading the list…</div>';return}
+if(srcL===null){h.innerHTML='<div class="empty bad">Could not load this list'+(extErr[LS]?': '+E(extErr[LS]):'')+'. Press the list button above to try again.</div>';return}
+var a=srcL.filter(function(l){return (stat==='all'||status(l)===stat)&&(l.name.toLowerCase().indexOf(q)>-1||String(l.position)===q.replace('#',''))});
 if(!a.length){h.innerHTML='<div class="empty">No levels match.</div>';return}
 a.forEach(function(l){var b0=best(l),col=b0?C.rowColor(b0.source,b0.reliability):'#ef4444',b=document.createElement('button');b.type='button';
 var deadL=rows(l).some(function(r){return LK[r.id]&&LK[r.id].state==='dead'});
@@ -230,23 +312,28 @@ rv=o.rel||C.tierVal(C.TIERS[0],ty);
 var h='';
 if(!o.fixed)h+='<div class="f"><label for="vurl">Video link</label><div class="rowf"><input id="vurl" type="url" placeholder="Paste a YouTube link" value="'+E(o.vurl||'')+'"><button class="btn" type="button" id="yb">Find on YouTube</button></div><div id="yts"></div></div><div id="pvw"></div><div class="f"><label for="by">Counter by</label><input id="by" maxlength="80" value="'+E(o.by||'')+'"></div>';
 h+='<div class="f"><div class="lbl">TYPE</div><div class="pill" role="group" aria-label="Type"><button type="button" id="tN">NaN</button><button type="button" id="tA2">Alternate</button></div><p class="note" id="tnote"></p></div>';
-h+='<div class="f"><label for="prec">Precision (σ/s)<span class="opt">optional</span></label><input id="prec" type="number" step="0.01" min="0" max="999.99" placeholder="Leave empty if not measured" value="'+E(o.prec==null?'':o.prec)+'"></div>';
+h+='<div class="f"><label for="prec">Precision (σ/s)<span class="opt">optional</span></label><input id="prec" type="number" step="0.01" min="0" max="10000000000" placeholder="Leave empty if not measured" value="'+E(o.prec==null?'':o.prec)+'"></div>';
 if(!o.fixed)h+='<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pstar" style="width:18px;min-height:18px"'+(o.star?' checked':'')+'>ADD AN ASTERISK (*) TO THE PRECISION</label><p class="note">Use this when the score is very deceptive. It shows as 412.57* and a warning appears under it on the list.</p></div>';
-if(!o.nofw)h+='<div class="f"><div class="lbl">FRAME WINDOWS</div><div id="fw"></div><button type="button" class="chip" id="fwadd" style="margin-top:8px">+ Add row</button><p class="note">Each row is a frame count (1:), a range (0-1:) or open-ended (12+:, press +). Pick a colour per row or leave Auto. Order is automatic, lowest first.</p></div>';
+if(!o.nofw)h+='<div class="f"><div class="lbl">FRAME WINDOWS</div><div id="fw"></div><p class="note">Each row is a frame count (1:), a range (0-1:) or open-ended (12+:, press +). Pick a colour per row or leave Auto. Order is automatic, lowest first.</p></div>';
 if(!o.nofw)h+='<div class="f"><div class="lbl">DOT COLOUR (GRAPH)</div>'+C.colHTML('dc','Default (by reliability)')+'</div>';
 h+='<div class="f"><div class="lbl">RELIABILITY<output id="relo"></output></div>'
 +'<div class="pvw"><button type="button" class="btn arr" id="tprev" aria-label="More reliable">‹</button><div class="item pvr" id="pvr" aria-label="Preview of the list row"></div><button type="button" class="btn arr" id="tnext" aria-label="Less reliable">›</button></div>'
 +'<div class="tiers" id="tiers" role="radiogroup" aria-label="Reliability">'+C.TIERS.map(function(t){return '<button type="button" class="tl" role="radio" data-k="'+t.k+'" aria-checked="false"><i></i><span><b>'+t.name+'</b><small>'+t.desc+'</small></span></button>'}).join('')+'</div>'
 +'<p class="note">The preview is how this level will look in the list. Use ‹ › or the arrow keys to step through the options.</p></div>';
 return h}
+function fwBlank(r){return r.querySelector('.a').value===''&&r.querySelector('.b').value===''&&r.querySelector('.n').value===''&&r.querySelector('.pl').getAttribute('aria-pressed')!=='true'}
+/* always keep one empty row at the bottom. Empty rows are ignored on save (readFW skips them) */
+function fwEnsure(){var rs=$('fw').querySelectorAll('.fwr');if(!rs.length||!fwBlank(rs[rs.length-1]))addFW()}
 function addFW(w){
 var d=document.createElement('div');d.className='fwr';
 d.innerHTML='<input class="a" type="number" min="0" step="1" placeholder="from" aria-label="From frames"><span>–</span><input class="b" type="number" min="0" step="1" placeholder="to" aria-label="To frames"><button type="button" class="chip pl" aria-pressed="false" title="Open-ended, like 12+" aria-label="Open-ended">+</button><span>:</span><input class="n" type="number" min="0" step="1" placeholder="amount" aria-label="Amount">'+C.colHTML('rc','Auto colour')+'<button type="button" class="chip dng x" aria-label="Remove row">✕</button>';
 var pl=d.querySelector('.pl'),b=d.querySelector('.b');
-pl.onclick=function(){var on=pl.getAttribute('aria-pressed')!=='true';pl.setAttribute('aria-pressed',on);b.disabled=on;if(on)b.value=''};
+pl.onclick=function(){var on=pl.getAttribute('aria-pressed')!=='true';pl.setAttribute('aria-pressed',on);b.disabled=on;if(on)b.value='';fwEnsure()};
 if(w){d.querySelector('.a').value=w.a;d.querySelector('.n').value=w.n;if(w.p){pl.setAttribute('aria-pressed',true);b.disabled=true}else b.value=w.b==null?'':w.b}
 C.colSet(d.querySelector('.col'),w&&w.c);
-d.querySelector('.x').onclick=function(){d.remove()};$('fw').appendChild(d)}
+d.querySelector('.x').onclick=function(){d.remove();fwEnsure()};
+d.addEventListener('input',fwEnsure);
+$('fw').appendChild(d)}
 function readFW(){
 var out=[],ok=true;
 [].forEach.call(document.querySelectorAll('.fwr'),function(r){var a=r.querySelector('.a').value,b=r.querySelector('.b').value,n=r.querySelector('.n').value,p=r.querySelector('.pl').getAttribute('aria-pressed')==='true';
@@ -290,11 +377,11 @@ if(v&&ty==='nan'&&!nr&&!nm[v]){ty='alt';paint();$('tnote').textContent='Switched
 $('prec').oninput=paintPv;if($('by'))$('by').oninput=function(){paintPv();autoAlt()};if($('pstar'))$('pstar').onchange=paintPv;
 if($('by'))C.creatorPick($('by'),C.creators(allRows()));
 if($('vurl')){$('vurl').oninput=preview;$('yb').onclick=ytSearch}
-if($('fw')){C.fwSort(editing&&editing.windows).forEach(addFW);$('fwadd').onclick=function(){addFW()}}
+if($('fw')){((editing&&editing.windows)||[]).forEach(function(w){addFW(w)});fwEnsure()}
 if(document.querySelector('.col.dc'))C.colSet(document.querySelector('.col.dc'),editing&&editing.colour);
 paint();if(mode==='S')autoAlt()}
 function ytSearch(){
-var qy=cur.name+' frame window counter';
+var lv=lvlCtx(),qy=(lv?lv.name:'')+' frame window counter';
 if(!YT){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(qy),'_blank','noopener');return}
 var box=$('yts');box.innerHTML='<p class="note">Searching…</p>';
 C.getJSON('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&q='+encodeURIComponent(qy)+'&key='+encodeURIComponent(YT),0).then(function(d){
@@ -316,7 +403,7 @@ return '<div class="cc'+(dr?' dr':'')+'" data-id="'+r.id+'"'+(dr?' draggable="tr
 +'<button class="chip" type="button" data-e="'+r.id+'">Edit</button>'+(FOUNDER?'<button class="chip dng" type="button" data-d="'+r.id+'">Delete</button>':'')+'</div></div>'}
 function levelPanel(){
 var l=cur,rs=rows(l),nr=rs.filter(isNan)[0],alts=C.sortAlts(rs.filter(function(r){return !isNan(r)})),many=alts.length>1;
-var h='<p class="kick">'+C.rankLabel(l.position)+'</p><h1>'+E(l.name)+'</h1><h2>Counters on this level</h2>';
+var h='<p class="kick">'+E(lblOf(l))+'</p><h1>'+E(l.name)+'</h1><h2>Counters on this level</h2>';
 if(!rs.length)h+='<p class="note">None yet. Add the first one below.</p>';
 if(!FOUNDER&&rs.length)h+='<p class="note">You can edit counters. Only founders can delete them.</p>';
 if(nr)h+=cardH(nr,null,false,false);
@@ -324,7 +411,6 @@ if(many)h+='<p class="note" style="margin-top:14px">Alternates are shown in this
 h+='<div id="altl">'+alts.map(function(r,i){return cardH(r,i+1,true,many)}).join('')+'</div>';
 h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,star:editing.precision_star,rel:editing.reliability}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
 return h}
-/* save a new alternate order (ids = counter ids, highest priority first) */
 async function saveOrder(ids){
 var rs=rows(cur),alts=C.sortAlts(rs.filter(function(r){return !isNan(r)}));
 if(alts.map(function(r){return r.id}).join('|')===ids.join('|'))return;
@@ -375,11 +461,13 @@ if(posted!==false)toast('Deleted'+(posted?' · posted to Discord':''));await loa
 function creatorNote(n){var t=String(n||'').trim().toLowerCase(),f=C.creators(allRows()).filter(function(c){return c.name.toLowerCase()===t})[0];
 return '<p class="note">'+(f?'<span style="color:#4ade80">✓ Existing creator</span> ('+f.count+' counter'+(f.count>1?'s':'')+')':'<span style="color:#00e5ff">New creator.</span> It will be added on approval.')+'</p>'}
 function who(s){return s.submitter_name?s.submitter_name:'Anonymous'}
+function sugTier(s){return C.TIERS.filter(function(t){return t.k===s.suggested_tier})[0]||null}
+function sugWin(s){return Array.isArray(s.suggested_windows)?C.fwSort(s.suggested_windows):[]}
 function suggPanel(){
 var s=curS,l=lvlOf(s.aredl_level_id),id=C.ytId(s.video_url);
-return '<p class="kick">'+(l?C.rankLabel(l.position):'SUGGESTION')+'</p><h1>'+E(s.level_name||'Unknown level')+'</h1><div class="sgrid"><div>'+(id?pvHTML(id):'')+'<p class="note"><a href="'+E(safeUrl(s.video_url)?s.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+E(s.video_url)+'</a></p></div><div>'
-+'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p>'+'<p class="note">Suggested by <b>'+E(who(s))+'</b></p>'+creatorNote(s.counter_by)+'<p class="note">Precision they gave: '+(C.hasPrec(s.precision)?Number(s.precision).toFixed(2)+' σ/s':'not given')+'</p>'+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
-+'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision})+'<div class="f"><label for="anote">Note to the submitter (optional, shown in their notifications)</label><input id="anote" maxlength="200"></div>'+annHTML(true)+'<p class="note">You will be taken to the new counter afterwards to add frame windows and a colour.</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
+return '<p class="kick">'+(l?E(lblOf(l)):'SUGGESTION')+'</p><h1>'+E(s.level_name||'Unknown level')+'</h1><div class="sgrid"><div>'+(id?pvHTML(id):'')+'<p class="note"><a href="'+E(safeUrl(s.video_url)?s.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+E(s.video_url)+'</a></p></div><div>'
++'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p>'+'<p class="note">Suggested by <b>'+E(who(s))+'</b></p>'+creatorNote(s.counter_by)+'<p class="note">Precision they gave: '+(C.hasPrec(s.precision)?Number(s.precision).toFixed(2)+' σ/s':'not given')+'</p><p class="note">Reliability they suggest: '+(sugTier(s)?E(sugTier(s).name):'not given')+'</p>'+(sugWin(s).length?'<p class="note">Frame windows they gave: '+E(sugWin(s).map(function(w){return C.fwLabel(w)+': '+w.n}).join(' · '))+'</p>':'')+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
++'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision,rel:sugTier(s)?C.tierVal(sugTier(s),ty):null})+'<div class="f"><label for="anote">Note to the submitter (optional, shown in their notifications)</label><input id="anote" maxlength="200"></div>'+annHTML(true)+'<p class="note">You will be taken to the new counter afterwards to add frame windows and a colour.</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
 +'<div class="card"><h2>Or reject</h2><label for="why" class="lbl">REASON (SHOWN TO THE SUBMITTER)</label><input id="why" maxlength="200" style="margin-top:6px"><div class="row"><button class="btn" type="button" id="no">Reject</button></div></div></div></div>'}
 function bindSugg(){
 bindCtl();
@@ -389,8 +477,10 @@ if(pr!==''){a.p_precision=parseFloat(pr);if(isNaN(a.p_precision))return toast('P
 var go=annOn(),note=annNote(),nt=$('anote')?$('anote').value.trim():'',sg=curS,lid=sg.aredl_level_id,before=(CT[lid]||[]).map(function(r){return r.id}),x=await sb.rpc('approve_suggestion',a);if(x.error)return toast(x.error.message,true);
 if(nt)await sb.from('suggestions').update({review_note:nt}).eq('id',sg.id);
 var posted=go?await post('approved',{level_name:sg.level_name,precision:a.p_precision!=null?a.p_precision:sg.precision,reliability:a.p_reliability,source:a.p_source,counter_by:sg.counter_by},lvlOf(lid),note):null;
-if(posted!==false)toast('Approved'+(posted?' and posted to Discord':'')+'. Add frame windows and a colour below.');mode='L';cur=lvlOf(lid)||cur;editing=null;await load();
+if(posted!==false)toast('Approved'+(posted?' and posted to Discord':'')+'. Add frame windows and a colour below.');
+var lv=lvlOf(lid);mode='L';if(lv)syncList(lv.list||'aredl');cur=lv||cur;editing=null;await load();
 var rs=CT[lid]||[],made=rs.filter(function(r){return before.indexOf(r.id)<0})[0];
+if(made&&sugWin(sg).length&&!(made.windows&&made.windows.length)){var uw=await sb.from('counters').update({windows:sugWin(sg)}).eq('id',made.id);if(!uw.error)made.windows=sugWin(sg)}
 if(FOUNDER&&made){var mid=made.id;pushUndo('Approval of '+(sg.level_name||'suggestion'),async function(){chk(await sb.from('counters').delete().eq('id',mid));chk(await sb.from('suggestions').update({status:'pending',review_note:null,reviewed_at:null}).eq('id',sg.id))})}
 if(rs.length){editing=made||rs[rs.length-1];ty=editing.source;renderRail();renderMain();if($('fwadd'))$('fwadd').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('no').onclick=async function(){
@@ -419,7 +509,7 @@ all.forEach(function(r){if(res[r.video_url])LK[r.id]=res[r.video_url]});
 lkBusy=false;lkAt=new Date();renderRail();if(mode==='K')renderMain()}
 function lkRow(r){
 var s=LK[r.id],t=ytThumb(r.video_url),dead=s.state==='dead',l=lvlOf(r.aredl_level_id);
-return '<div class="cc"><a class="th" href="'+E(safeUrl(r.video_url)?r.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+(t?'<img src="'+t+'" alt="">':'<span>Open</span>')+'</a><div class="ci"><div><span class="tag '+(dead?'d':'w')+'">'+(dead?'DEAD':'CHECK')+'</span> <b>'+E((l?'#'+l.position+' ':'')+r.level_name)+'</b></div><div class="note">'+E(r.counter_by)+' · '+(isNan(r)?'NaN':'Alternate')+' · '+E(s.note||'')+'</div><div class="note">'+E(r.video_url)+'</div></div><div class="ca"><button class="chip" type="button" data-go="'+r.id+'">Fix</button></div></div>'}
+return '<div class="cc"><a class="th" href="'+E(safeUrl(r.video_url)?r.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+(t?'<img src="'+t+'" alt="">':'<span>Open</span>')+'</a><div class="ci"><div><span class="tag '+(dead?'d':'w')+'">'+(dead?'DEAD':'CHECK')+'</span> <b>'+E((l?(l.list&&l.list!=='aredl'?C.LISTS[l.list].short+' ':'')+'#'+l.position+' ':'')+r.level_name)+'</b></div><div class="note">'+E(r.counter_by)+' · '+(isNan(r)?'NaN':'Alternate')+' · '+E(s.note||'')+'</div><div class="note">'+E(r.video_url)+'</div></div><div class="ca"><button class="chip" type="button" data-go="'+r.id+'">Fix</button></div></div>'}
 function lkMain(){
 var rs=allRows(),k=rs.filter(function(r){return LK[r.id]}),dead=k.filter(function(r){return LK[r.id].state==='dead'}),warn=k.filter(function(r){return LK[r.id].state==='warn'}),ok=k.length-dead.length-warn.length;
 var h='<p class="kick">ADMIN</p><h1>Link checker</h1><p class="note">Checks every counter video and flags removed, private or unreachable ones. YouTube links are checked with YouTube itself, other links by loading the page. Results are kept until you reload.</p>'
@@ -434,8 +524,8 @@ if($('lkbad'))$('lkbad').onclick=function(){runCheck(true)};
 [].forEach.call(document.querySelectorAll('[data-go]'),function(b){b.onclick=function(){
 var r=allRows().filter(function(x){return x.id===b.dataset.go})[0];if(!r)return;
 var l=lvlOf(r.aredl_level_id);if(!l)return toast('That level is not on the list any more.',true);
-mode='L';cur=l;editing=r;ty=r.source;renderRail();renderMain();if($('vurl'))$('vurl').scrollIntoView({behavior:'smooth',block:'center'})}})}
-/* ---------- upcoming levels (manual, shown above #1 on the list) ---------- */
+mode='L';syncList(l.list||'aredl');cur=l;editing=r;ty=r.source;renderRail();renderMain();if($('vurl'))$('vurl').scrollIntoView({behavior:'smooth',block:'center'})}})}
+/* ---------- upcoming levels ---------- */
 function upMain(){
 var h='<p class="kick">ADMIN</p><h1>Upcoming levels</h1><p class="note">Shown in a collapsed section above #1 on the list. Everything here is typed in by hand, nothing comes from the AREDL.</p>';
 h+=UP.length?UP.map(function(u,i){
@@ -448,10 +538,10 @@ h+='<section class="card"><h2>'+(upEd?'Edit upcoming level':'Add an upcoming lev
 +'<div class="f"><label for="uo">Status note <span class="opt">optional</span></label><input id="uo" maxlength="200" placeholder="e.g. Verification in progress" value="'+E(e.note||'')+'"></div>'
 +'<div class="f"><label for="uu">Video link <span class="opt">optional, https:// only</span></label><input id="uu" type="url" placeholder="https://youtube.com/watch?v=…" value="'+E(e.video_url||'')+'"></div>'
 +'<div class="f"><div class="lbl">COUNTER DATA <span class="opt">all optional, fill in whatever exists</span></div></div>'
-+'<div class="f"><div class="rowf"><div style="flex:1"><label for="ub">Counter by</label><input id="ub" maxlength="80" value="'+E(e.counter_by||'')+'"></div><div style="flex:1"><label for="up">Precision (σ/s)</label><input id="up" type="number" step="0.01" min="0" max="999.99" placeholder="e.g. 412.57" value="'+E(e.precision==null?'':e.precision)+'"></div></div></div>'
++'<div class="f"><div class="rowf"><div style="flex:1"><label for="ub">Counter by</label><input id="ub" maxlength="80" value="'+E(e.counter_by||'')+'"></div><div style="flex:1"><label for="up">Precision (σ/s)</label><input id="up" type="number" step="0.01" min="0" max="10000000000" placeholder="e.g. 412.57" value="'+E(e.precision==null?'':e.precision)+'"></div></div></div>'
 +'<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="us" style="width:18px;min-height:18px"'+(e.precision_star?' checked':'')+'>ADD AN ASTERISK (*) TO THE PRECISION</label></div>'
 +'<div class="f"><label for="ur">Reliability</label><select id="ur"><option value="">Not rated</option>'+C.TIERS.map(function(t){return '<option value="'+t.val+'"'+(e.reliability!=null&&C.tierOf(e.reliability).k===t.k?' selected':'')+'>'+t.name+'</option>'}).join('')+'</select></div>'
-+'<div class="f"><div class="lbl">FRAME WINDOWS</div><div id="fw"></div><button type="button" class="chip" id="fwadd" style="margin-top:8px">+ Add row</button><p class="note">A frame count (1:), a range (0-1:) or open-ended (12+:, press +). Order is automatic.</p></div>'
++'<div class="f"><div class="lbl">FRAME WINDOWS</div><div id="fw"></div><p class="note">A frame count (1:), a range (0-1:) or open-ended (12+:, press +). Order is automatic.</p></div>'
 +'<div class="row"><button class="btn pri" type="button" id="usave">'+(upEd?'Save changes':'Add level')+'</button>'+(upEd?'<button class="btn" type="button" id="ucancel">Cancel</button>':'')+'</div></section>';
 return h}
 async function upSave(){
@@ -481,7 +571,7 @@ pushUndo('Reorder upcoming levels',async function(){await Promise.all(prev.map(f
 await load()}
 function bindUp(){
 $('usave').onclick=upSave;
-if($('fw')){C.fwSort(upEd&&upEd.windows).forEach(addFW);$('fwadd').onclick=function(){addFW()}}
+((upEd&&upEd.windows)||[]).forEach(function(w){addFW(w)});fwEnsure();
 C.creatorPick($('ub'),C.creators(allRows()));
 if($('ucancel'))$('ucancel').onclick=function(){upEd=null;renderMain()};
 [].forEach.call(document.querySelectorAll('[data-um]'),function(b){b.onclick=function(){upMove(b.dataset.id,+b.dataset.um)}});
@@ -535,7 +625,7 @@ function rpMain(){
 var r=curR,h='<p class="kick">ADMIN</p><h1>Reports</h1><p class="note">Problems people reported on counters. Fix the counter, then close the report.</p>';
 if(!r)return h+'<div class="empty big">'+(RP.length?'Pick a report on the left.':'No open reports.')+'</div>';
 var l=lvlOf(r.aredl_level_id),c=rpFind(r);
-h+='<section class="card"><p class="kick">'+(l?C.rankLabel(l.position):'LEVEL')+'</p><h2 style="margin:0">'+E(r.level_name||'Unknown level')+'</h2>'
+h+='<section class="card"><p class="kick">'+(l?E(lblOf(l)):'LEVEL')+'</p><h2 style="margin:0">'+E(r.level_name||'Unknown level')+'</h2>'
 +'<p style="margin:12px 0 0"><span class="tag w">'+E(RK[r.kind]||r.kind)+'</span> <span class="note">'+E(new Date(r.created_at).toLocaleString())+'</span></p>'
 +(r.details?'<p style="margin:10px 0 0;overflow-wrap:anywhere">'+E(r.details)+'</p>':'<p class="note">No details given.</p>')
 +'<p class="note">Counter by <b>'+E((c&&c.counter_by)||r.counter_by||'?')+'</b>'+(c?' · '+(isNan(c)?'NaN':'Alternate')+' · '+(C.hasPrec(c.precision)?C.precText(c.precision,c.precision_star)+' σ/s':'no precision'):' · this counter no longer exists')+'</p>'
@@ -545,19 +635,190 @@ h+='<section class="card"><p class="kick">'+(l?C.rankLabel(l.position):'LEVEL')+
 return h}
 function bindRp(){
 var r=curR;if(!r)return;
-if($('rpe'))$('rpe').onclick=function(){var l=lvlOf(r.aredl_level_id),c=rpFind(r);if(!l||!c)return;mode='L';cur=l;editing=c;ty=c.source;renderRail();renderMain();if($('vurl'))$('vurl').scrollIntoView({behavior:'smooth',block:'center'})};
+if($('rpe'))$('rpe').onclick=function(){var l=lvlOf(r.aredl_level_id),c=rpFind(r);if(!l||!c)return;mode='L';syncList(l.list||'aredl');cur=l;editing=c;ty=c.source;renderRail();renderMain();if($('vurl'))$('vurl').scrollIntoView({behavior:'smooth',block:'center'})};
 async function fin(st){
 var x=await sb.from('reports').update({status:st,review_note:$('rpn').value.trim()||null,reviewed_at:new Date().toISOString(),reviewed_by:uid}).eq('id',r.id);
 if(x.error)return toast(x.error.message,true);
 pushUndo((st==='resolved'?'Resolve':'Dismiss')+' report on '+(r.level_name||'level'),async function(){chk(await sb.from('reports').update({status:'open',review_note:null,reviewed_at:null,reviewed_by:null}).eq('id',r.id))});
 toast(st==='resolved'?'Marked resolved':'Dismissed');await load()}
 $('rpo').onclick=function(){fin('resolved')};$('rpd').onclick=function(){fin('dismissed')}}
+/* ---------- to-do (founders edit, admins read only) ---------- */
+function tdMain(){
+var open=TD.filter(function(t){return !t.done}).length,h='<p class="kick">ADMIN</p><h1>To-Do</h1><p class="note">'+(FOUNDER?'You set this list. Admins can see it but not change it.':'Set by the founders. Read only.')+(TD.length?' '+open+' open, '+(TD.length-open)+' done.':'')+'</p>';
+if(tdErr)return h+'<p class="note bad">Could not load the to-do list. Run the admin_todos SQL first.</p>';
+h+=TD.length?TD.map(function(t){
+return '<div class="cc"><span style="flex:none;font-size:22px;color:'+(t.done?'#22c55e':'var(--mute)')+'" aria-label="'+(t.done?'Done':'Open')+'">'+(t.done?'☑':'☐')+'</span><div class="ci"><b'+(t.done?' style="text-decoration:line-through;color:var(--mute)"':'')+'>'+E(t.text)+'</b><div class="note">Added '+E(new Date(t.created_at).toLocaleDateString())+(t.done&&t.done_at?' · done '+E(new Date(t.done_at).toLocaleDateString()):'')+'</div></div>'
++(FOUNDER?'<div class="ca"><button class="chip" type="button" data-tm="-1" data-id="'+t.id+'" aria-label="Move up">▲</button><button class="chip" type="button" data-tm="1" data-id="'+t.id+'" aria-label="Move down">▼</button><button class="chip" type="button" data-tt="'+t.id+'">'+(t.done?'Reopen':'Done')+'</button><button class="chip" type="button" data-te="'+t.id+'">Edit</button><button class="chip dng" type="button" data-td="'+t.id+'">Delete</button></div>':'')+'</div>'}).join(''):'<p class="note" style="margin-top:20px">Nothing on the list.'+(FOUNDER?' Add the first item below.':'')+'</p>';
+if(FOUNDER)h+='<section class="card"><h2>'+(tdEd?'Edit item':'Add an item')+'</h2><div class="f"><label for="tdt">What needs doing?</label><input id="tdt" maxlength="300" value="'+E(tdEd?tdEd.text:'')+'"></div><div class="row"><button class="btn pri" type="button" id="tds">'+(tdEd?'Save changes':'Add to list')+'</button>'+(tdEd?'<button class="btn" type="button" id="tdc">Cancel</button>':'')+'</div></section>';
+return h}
+function tdById(id){return TD.filter(function(t){return String(t.id)===String(id)})[0]}
+function bindTd(){
+if(!FOUNDER||tdErr)return;
+var inp=$('tdt');
+async function run(p,label,undo){var x=await p.select();if(x.error)return toast(x.error.message,true);if(!x.data||!x.data.length)return toast('Blocked: the database changed 0 rows (row-level security).',true);if(undo)pushUndo(label,undo);await load()}
+inp.onkeydown=function(e){if(e.key==='Enter')$('tds').click()};
+$('tds').onclick=async function(){
+var t=inp.value.trim();if(!t)return toast('Write something first.',true);
+if(tdEd){var o=tdEd,was=o.text;tdEd=null;return run(sb.from('admin_todos').update({text:t}).eq('id',o.id),'Edit to-do',async function(){chk(await sb.from('admin_todos').update({text:was}).eq('id',o.id))})}
+var so=TD.reduce(function(m,x){return Math.max(m,x.sort_order||0)},0)+1,x=await sb.from('admin_todos').insert({text:t,sort_order:so}).select().single();
+if(x.error)return toast(x.error.message,true);
+var nid=x.data.id;pushUndo('Add to-do',async function(){chk(await sb.from('admin_todos').delete().eq('id',nid))});toast('Added');await load()};
+if($('tdc'))$('tdc').onclick=function(){tdEd=null;renderMain()};
+[].forEach.call(document.querySelectorAll('[data-tt]'),function(b){b.onclick=function(){var t=tdById(b.dataset.tt),d=!t.done;
+run(sb.from('admin_todos').update({done:d,done_at:d?new Date().toISOString():null}).eq('id',t.id),d?'Mark to-do done':'Reopen to-do',async function(){chk(await sb.from('admin_todos').update({done:t.done,done_at:t.done_at||null}).eq('id',t.id))})}});
+[].forEach.call(document.querySelectorAll('[data-te]'),function(b){b.onclick=function(){tdEd=tdById(b.dataset.te)||null;renderMain();$('tdt').focus()}});
+[].forEach.call(document.querySelectorAll('[data-td]'),function(b){b.onclick=async function(){
+var t=tdById(b.dataset.td);if(!t||!confirm('Delete this item? You can undo it afterwards.'))return;
+var snap=Object.assign({},t);
+run(sb.from('admin_todos').delete().eq('id',t.id),'Delete to-do',async function(){chk(await sb.from('admin_todos').insert(snap))})}});
+[].forEach.call(document.querySelectorAll('[data-tm]'),function(b){b.onclick=async function(){
+var ids=TD.map(function(t){return String(t.id)}),i=ids.indexOf(String(b.dataset.id)),j=i+(+b.dataset.tm);
+if(i<0||j<0||j>=ids.length)return;
+var tmp=ids[i];ids[i]=ids[j];ids[j]=tmp;
+var prev=TD.map(function(t){return {id:t.id,s:t.sort_order}});
+try{await Promise.all(ids.map(function(id,k){return sb.from('admin_todos').update({sort_order:k+1}).eq('id',id).then(chk)}))}catch(e){toast('Could not reorder: '+(e.message||e),true);await load();return}
+pushUndo('Reorder to-do',async function(){await Promise.all(prev.map(function(p){return sb.from('admin_todos').update({sort_order:p.s}).eq('id',p.id).then(chk)}))});
+await load()}})}
+
+/* ---------- games editor: Guess the Window (founders) ---------- */
+function utcToday(){return new Date().toISOString().slice(0,10)}
+function okUrl(u){return /^https:\/\/\S+$/i.test(u||'')}
+function gBlank(){return {img:'',caption:'',min:'0',max:'10',decimals:1,answer:'',note:'',unit:'frames'}}
+function gNext(){
+var t=utcToday(),m=GL.reduce(function(a,p){return p.play_date>a?p.play_date:a},'');
+if(!m||m<t)return t;
+return new Date(Date.parse(m+'T00:00:00Z')+864e5).toISOString().slice(0,10)}
+async function gList(){var r=await sb.from('gtw_puzzles').select('play_date,title').order('play_date',{ascending:false}).limit(120);if(r.error){toast('Could not load puzzles: '+r.error.message+'. Has the games SQL been run?',true);GL=[]}else GL=r.data}
+async function gOpen(d){
+var r=await sb.from('gtw_puzzles').select('*').eq('play_date',d).maybeSingle();
+if(r.error)return toast(r.error.message,true);
+var rs=r.data&&Array.isArray(r.data.rounds)?r.data.rounds.map(function(x){return {img:x.img||'',caption:x.caption||'',min:String(x.min),max:String(x.max),decimals:+x.decimals||0,answer:String(x.answer),note:x.note||'',unit:x.unit||'frames'}}):[];
+while(rs.length<GN)rs.push(gBlank());
+GE={date:d,orig:r.data?d:null,title:r.data?r.data.title||'':'',rounds:rs.slice(0,GN),saved:!!r.data};gdirty=false;renderRail();renderMain()}
+async function gGo(d){
+if(gdirty&&!confirm('You have unsaved changes to this puzzle. Discard them?'))return;
+if(d===null){var rs=[];for(var i=0;i<GN;i++)rs.push(gBlank());GE={date:gNext(),orig:null,title:'',rounds:rs,saved:false};gdirty=false;renderRail();renderMain();return}
+await gOpen(d)}
+function gRail(h){
+var nb=document.createElement('button');nb.type='button';nb.className='item'+(GE&&!GE.orig?' on':'');
+nb.innerHTML='<span class="rk" style="color:var(--a)">＋</span><span class="nm">New puzzle</span>';nb.onclick=function(){gGo(null)};h.appendChild(nb);
+var td=utcToday();
+GL.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='item'+(GE&&GE.orig===p.play_date?' on':'');
+var st=p.play_date>td?['SOON','#a78bfa']:p.play_date===td?['LIVE','#22c55e']:['PAST','#8d8d8d'];
+b.innerHTML='<span class="nm">'+E(p.play_date)+(p.title?' · '+E(p.title):'')+'</span><span class="dot" style="color:'+st[1]+'">'+st[0]+'</span>';
+b.onclick=function(){gGo(p.play_date)};h.appendChild(b)});
+if(!GL.length){var e=document.createElement('div');e.className='empty';e.textContent='No puzzles yet. Press New puzzle.';h.appendChild(e)}}
+function gRound(i){
+var r=GE.rounds[i];
+if(!okUrl(r.img))return 'Needs an image';
+var mn=parseFloat(r.min),mx=parseFloat(r.max),an=parseFloat(r.answer);
+if(isNaN(mn)||isNaN(mx))return 'Set the slider range';
+if(mx<=mn)return 'Max must be above min';
+if(isNaN(an))return 'Needs an answer';
+if(an<mn||an>mx)return 'Answer is outside the range';
+return ''}
+function dzH(i){var r=GE.rounds[i],has=okUrl(r.img);
+return (has?'<img src="'+E(r.img)+'" alt="Round '+(i+1)+' snapshot">':'')+'<span>'+(has?'Click or drop to replace':'Drop the snapshot here or click to upload')+'</span><small>PNG, JPG or WebP · up to 5 MB</small><input type="file" accept="image/png,image/jpeg,image/webp" data-gup="'+i+'">'}
+function gTrack(i){
+var r=GE.rounds[i],mn=parseFloat(r.min),mx=parseFloat(r.max),an=parseFloat(r.answer);
+if(isNaN(mn)||isNaN(mx)||mx<=mn)return '<p class="note">Set a range to preview the slider.</p>';
+var dec=Math.max(0,Math.min(3,r.decimals|0)),g=C.bandGrad(mn,mx),h='<div class="gt" style="background:'+g+'">';
+if(!isNaN(an)&&an>=mn&&an<=mx){var p=(an-mn)/(mx-mn)*100;h+='<b style="left:'+p+'%"></b><span style="left:'+Math.max(6,Math.min(94,p))+'%;color:'+C.bandCol(an)+'">Answer '+an.toFixed(dec)+'</span>'}
+return h+'<small style="left:0">'+mn.toFixed(dec)+'</small><small style="right:0">'+mx.toFixed(dec)+'</small></div>'}
+function gRoundH(i){
+var r=GE.rounds[i],d=function(f){return E(r[f]==null?'':r[f])};
+return '<section class="rdc" id="gr'+i+'"><div class="rdh"><h3>Round '+(i+1)+' <span id="gs'+i+'"></span></h3><div class="ca">'+(i?'<button class="chip" type="button" data-ga="copy" data-r="'+i+'">Same range as round '+i+'</button>':'')+'<button class="chip dng" type="button" data-ga="clr" data-r="'+i+'">Clear</button></div></div>'
++'<div class="rdg"><div><label class="dz" id="gz'+i+'" data-r="'+i+'">'+dzH(i)+'</label><details style="margin-top:8px"><summary class="note" style="cursor:pointer">Use an image link instead</summary><input type="url" data-r="'+i+'" data-f="img" placeholder="https://…" aria-label="Image link" value="'+d('img')+'" style="margin-top:6px"></details></div>'
++'<div><div class="f" style="margin-top:0"><label>Caption shown to players <span class="opt">optional</span></label><input type="text" data-r="'+i+'" data-f="caption" maxlength="140" value="'+d('caption')+'"></div>'
++'<div class="g4" style="margin-top:12px"><div><label class="lbl">SLIDER MIN</label><input type="number" step="any" data-r="'+i+'" data-f="min" value="'+d('min')+'"></div><div><label class="lbl">SLIDER MAX</label><input type="number" step="any" data-r="'+i+'" data-f="max" value="'+d('max')+'"></div>'
++'<div><label class="lbl">PRECISION</label><select data-r="'+i+'" data-f="decimals">'+[['0','Whole numbers'],['1','Tenths'],['2','Hundredths'],['3','Thousandths']].map(function(o){return '<option value="'+o[0]+'"'+(String(r.decimals)===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'
++'<div><label class="lbl">UNIT</label><input type="text" data-r="'+i+'" data-f="unit" maxlength="12" value="'+d('unit')+'"></div></div>'
++'<div class="f"><label>Correct answer</label><input type="number" step="any" data-r="'+i+'" data-f="answer" value="'+d('answer')+'"></div></div></div>'
++'<div id="gt'+i+'"></div>'
++'<div class="f" style="margin-top:0"><label>Good response, shown after they guess <span class="opt">optional</span></label><textarea data-r="'+i+'" data-f="note" maxlength="400">'+d('note')+'</textarea></div></section>'}
+function gMain(){
+if(!GE)return '<p class="kick">GAMES</p><h1>Guess the Window</h1><div class="empty big">Pick a puzzle on the left, or press New puzzle.</div>';
+var h='<div id="gtw"><p class="kick">GAMES</p><h1>Guess the Window</h1>'
++'<section class="card"><div class="g4" style="grid-template-columns:1fr 2fr"><div><label class="lbl" for="gdate">DATE</label><input id="gdate" type="date" value="'+E(GE.date)+'"></div><div><label class="lbl" for="gtitle">TITLE <span class="opt">optional</span></label><input id="gtitle" type="text" maxlength="80" value="'+E(GE.title)+'"></div></div>'
++'<p class="note" id="glive"></p><div class="gp" id="gpips" aria-hidden="true"></div><p class="note" id="gcnt"></p></section>'
++GE.rounds.map(function(_,i){return gRoundH(i)}).join('')
++'<div class="gbar"><button class="btn pri" type="button" id="gsave">Save puzzle</button><a class="btn" id="gplay" target="_blank" rel="noopener" hidden>Preview as a player</a>'+(GE.saved?'<button class="chip dng" type="button" id="gdel">Delete puzzle</button>':'')+'</div></div>';
+return h}
+function gPips(){
+var n=0;$('gpips').innerHTML=GE.rounds.map(function(_,i){var ok=!gRound(i);if(ok)n++;return '<i class="'+(ok?'ok':'bd')+'"></i>'}).join('');
+$('gcnt').textContent=n+' of '+GN+' rounds ready'+(n===GN?'. You can save.':'.')}
+function gPaint(i){
+var m=gRound(i),c=$('gr'+i);if(!c)return;
+c.className='rdc'+(m?'':' ok');
+$('gs'+i).innerHTML='<span class="tag '+(m?'w':'n')+'">'+(m?E(m):'READY')+'</span>';
+$('gt'+i).innerHTML=gTrack(i);gPips();
+var b=$('gsave');if(b)b.textContent=gdirty?'Save puzzle •':'Save puzzle'}
+function gHead(){
+var d=GE.date,ok=/^\d{4}-\d{2}-\d{2}$/.test(d),t=utcToday();
+$('glive').textContent=!ok?'Pick a date.':d>t?'Goes live at 00:00 UTC on this date, which is '+new Date(d+'T00:00:00Z').toLocaleString()+' for you. Players can\'t see the answers until they lock in a guess.':d===t?'Live now.':'Already live (past puzzle).';
+var p=$('gplay');if(p){var show=GE.saved&&ok&&d<=t&&GE.orig===d;p.hidden=!show;if(show)p.href='/games#'+d}}
+function gFill(i){var c=$('gr'+i);if(c)c.outerHTML=gRoundH(i)}
+function gInput(e){
+var t=e.target;if(!GE||!t.closest||!t.closest('#gtw'))return;
+if(t.id==='gdate'){GE.date=t.value;gdirty=true;gHead();var b=$('gsave');if(b)b.textContent='Save puzzle •';return}
+if(t.id==='gtitle'){GE.title=t.value;gdirty=true;var b2=$('gsave');if(b2)b2.textContent='Save puzzle •';return}
+var i=t.dataset&&t.dataset.r,f=t.dataset&&t.dataset.f;if(i===undefined||!f)return;
+i=+i;GE.rounds[i][f]=f==='decimals'?+t.value:t.value;gdirty=true;
+if(f==='img'){var z=$('gz'+i);if(z)z.innerHTML=dzH(i)}
+gPaint(i)}
+async function gUpload(i,f){
+if(!f)return;
+if(!/^image\/(png|jpeg|webp)$/.test(f.type))return toast('Use a PNG, JPG or WebP.',true);
+if(f.size>5*1024*1024)return toast('Max 5 MB.',true);
+var d=/^\d{4}-\d{2}-\d{2}$/.test(GE.date)?GE.date:utcToday(),ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg',path=d+'/r'+(i+1)+'-'+Date.now()+'.'+ext;
+toast('Uploading…');
+var r=await sb.storage.from('gtw').upload(path,f,{contentType:f.type,upsert:false});
+if(r.error)return toast('Upload failed: '+r.error.message,true);
+GE.rounds[i].img=sb.storage.from('gtw').getPublicUrl(path).data.publicUrl;gdirty=true;gFill(i);gPaint(i);toast('Uploaded')}
+function gClick(e){
+var b=e.target.closest&&e.target.closest('button');if(!b||!GE||!b.closest('#gtw'))return;
+var a=b.dataset.ga,i=+b.dataset.r;
+if(a==='copy'){var p=GE.rounds[i-1],r=GE.rounds[i];r.min=p.min;r.max=p.max;r.decimals=p.decimals;r.unit=p.unit;gdirty=true;gFill(i);gPaint(i)}
+else if(a==='clr'){if(!confirm('Clear round '+(i+1)+'?'))return;GE.rounds[i]=gBlank();gdirty=true;gFill(i);gPaint(i)}
+else if(b.id==='gsave')gSave();
+else if(b.id==='gdel')gDel()}
+async function gSave(){
+if(!/^\d{4}-\d{2}-\d{2}$/.test(GE.date))return toast('Pick a date.',true);
+var out=[];
+for(var i=0;i<GN;i++){
+var m=gRound(i);
+if(m){var c=$('gr'+i);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return toast('Round '+(i+1)+': '+m+'.',true)}
+var r=GE.rounds[i],dec=Math.max(0,Math.min(3,r.decimals|0));
+out.push({img:r.img,caption:(r.caption||'').trim(),min:+parseFloat(r.min).toFixed(dec),max:+parseFloat(r.max).toFixed(dec),decimals:dec,answer:+parseFloat(r.answer).toFixed(dec),note:(r.note||'').trim(),unit:(r.unit||'').trim()||'frames'})}
+var moved=GE.orig&&GE.orig!==GE.date;
+if(moved&&!confirm('You changed the date. This moves the puzzle from '+GE.orig+' to '+GE.date+' and removes the old date. Continue?'))return;
+if(GL.some(function(p){return p.play_date===GE.date&&p.play_date!==GE.orig})&&!confirm('A puzzle already exists on '+GE.date+'. Overwrite it?'))return;
+var x=await sb.from('gtw_puzzles').upsert({play_date:GE.date,title:(GE.title||'').trim()||null,rounds:out},{onConflict:'play_date'});
+if(x.error)return toast(x.error.message,true);
+if(moved){var y=await sb.from('gtw_puzzles').delete().eq('play_date',GE.orig);if(y.error)toast('Saved, but could not remove the old date: '+y.error.message,true)}
+GE.orig=GE.date;GE.saved=true;gdirty=false;toast('Saved puzzle for '+GE.date);
+await gList();renderRail();renderMain()}
+async function gDel(){
+if(!GE||!GE.orig)return;
+if(!confirm('Delete the puzzle for '+GE.orig+'? This cannot be undone.'))return;
+var x=await sb.from('gtw_puzzles').delete().eq('play_date',GE.orig);if(x.error)return toast(x.error.message,true);
+toast('Deleted');GE=null;gdirty=false;await gList();renderRail();renderMain()}
+$('main').addEventListener('input',gInput);
+$('main').addEventListener('change',function(e){var t=e.target;
+if(t.dataset&&t.dataset.gup!==undefined&&t.closest('#gtw')){gUpload(+t.dataset.gup,t.files[0]);return}
+gInput(e)});
+$('main').addEventListener('click',gClick);
+$('main').addEventListener('dragover',function(e){var z=e.target.closest&&e.target.closest('.dz');if(!z)return;e.preventDefault();z.classList.add('over')});
+$('main').addEventListener('dragleave',function(e){var z=e.target.closest&&e.target.closest('.dz');if(z)z.classList.remove('over')});
+$('main').addEventListener('drop',function(e){var z=e.target.closest&&e.target.closest('.dz');if(!z)return;e.preventDefault();z.classList.remove('over');gUpload(+z.dataset.r,e.dataTransfer.files[0])});
 function renderMain(){
 var m=$('main');
 if(mode==='A'){m.innerHTML=auMain();if($('aumore'))$('aumore').onclick=function(){loadAudit(true)};return}
 if(mode==='K'){m.innerHTML=lkMain();bindLk();return}
 if(mode==='U'){m.innerHTML=upMain();bindUp();return}
+if(mode==='T'){m.innerHTML=tdMain();bindTd();return}
 if(mode==='R'){m.innerHTML=rpMain();bindRp();return}
+if(mode==='G'){m.innerHTML=gMain();if(GE){GE.rounds.forEach(function(_,i){gPaint(i)});gHead()}return}
 if(mode==='L'&&cur){m.innerHTML=levelPanel();bindLevel()}
 else if(mode==='S'&&curS){m.innerHTML=suggPanel();bindSugg()}
 else m.innerHTML='<div class="empty big">'+(mode==='L'?'Pick a level on the left.':(SG.length?'Pick a suggestion on the left.':'Nothing waiting for review.'))+'</div>'}
@@ -567,6 +828,9 @@ $('tA').onclick=function(){mode='A';editing=null;auLoaded=false;AU=[];renderRail
 $('tK').onclick=function(){mode='K';editing=null;renderRail();renderMain()};
 $('tR').onclick=function(){mode='R';editing=null;curR=curR||RP[0]||null;renderRail();renderMain()};
 $('tU').onclick=function(){mode='U';editing=null;upEd=null;renderRail();renderMain()};
+$('tT').onclick=function(){mode='T';editing=null;tdEd=null;renderRail();renderMain()};
+$('tG').onclick=async function(){if(!FOUNDER)return;mode='G';editing=null;await gList();renderRail();renderMain()};
+
 CH.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]==='all');b.onclick=function(){stat=c[0];[].forEach.call($('chips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===stat)});renderRail()};$('chips').appendChild(b)});
 [['all','All']].concat(Object.keys(AL).map(function(k){return [k,AL[k][0]]})).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=c[0];b.textContent=c[1];b.setAttribute('aria-pressed',c[0]==='all');b.onclick=function(){auAct=c[0];[].forEach.call($('achips').children,function(x){x.setAttribute('aria-pressed',x.dataset.k===auAct)});loadAudit(false)};$('achips').appendChild(b)});
 $('q').oninput=function(){q=this.value.trim().toLowerCase();renderRail()};

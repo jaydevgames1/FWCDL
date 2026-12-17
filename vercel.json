@@ -1,19 +1,14 @@
 {
+  "cleanUrls": true,
+  "functions": {
+    "api/*.js": { "maxDuration": 30 }
+  },
   "rewrites": [
-    { "source": "/home",     "destination": "/index.html" },
-    { "source": "/list",     "destination": "/list.html" },
-    { "source": "/list/",    "destination": "/list.html" },
-    { "source": "/l/:p",     "destination": "/api/level?p=:p" },
-    { "source": "/graph",    "destination": "/graph.html" },
-    { "source": "/compare",  "destination": "/compare.html" },
-    { "source": "/queue",    "destination": "/queue.html" },
-    { "source": "/creator",  "destination": "/creator.html" },
-    { "source": "/creator/", "destination": "/creator.html" },
-    { "source": "/credits",  "destination": "/credits.html" },
-    { "source": "/xmas",     "destination": "/xmas.html" },
-    { "source": "/admin",    "destination": "/admin.html" }
-  ],
-  "crons": [
-    { "path": "/api/leaderboard", "schedule": "0 6 * * *" }
+    { "source": "/home", "destination": "/" },
+    { "source": "/l/:slug", "destination": "/api/level?s=:slug" },
+    { "source": "/list/:l(ill|cl)/:slug", "destination": "/list" },
+    { "source": "/list/:slug", "destination": "/list" },
+    { "source": "/games/guessthewindow", "destination": "/games" },
+    { "source": "/changelogs/:slug", "destination": "/changelogs" }
   ]
 }

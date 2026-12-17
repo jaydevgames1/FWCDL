@@ -48,7 +48,8 @@ h2{margin:30px 0 8px;font:700 26px var(--fd);text-transform:uppercase}
 .tabs{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
 .chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #2c2c2c;background:none;font-size:14px;font-weight:600;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:#000}
-#cg{margin-top:18px}
+.lbw{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;align-items:start;margin-top:18px}
+.lbw.one{grid-template-columns:1fr}
 .lb{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .lb:hover{background:var(--panel)}
 .lb .pos{font:800 26px var(--fd);width:44px;color:var(--mute);flex:none}
@@ -57,8 +58,18 @@ h2{margin:30px 0 8px;font:700 26px var(--fd);text-transform:uppercase}
 .lb .who{flex:1;min-width:0}
 .lb .sc{font:800 24px var(--fd);color:var(--a);font-variant-numeric:tabular-nums;flex:none}
 .ttl{font-size:12px;letter-spacing:.1em;color:var(--mute)}
-.how{margin:16px 0 0;font-size:13px;color:var(--mute);max-width:720px}
+.rkt{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 14px 12px;position:sticky;top:76px;max-height:calc(100vh - 160px);overflow-y:auto}
+.rkt h3{margin:12px 0 6px;font:700 20px var(--fd);text-transform:uppercase}
+.rkt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rkt th,.rkt td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.rkt th{font-size:11px;letter-spacing:.1em;color:var(--mute);font-weight:600}
+.rkt td:nth-child(1){color:var(--mute);width:70px}
+.rkt td:last-child,.rkt th:last-child{text-align:right;width:54px}
+.rkt tr.lk td{color:#4a4a4a}
+.rkt tr.hit td:nth-child(2){color:var(--a);font-weight:600}
+.rkt .n{font-size:12px;color:var(--mute);margin:8px 0 0}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media(max-width:900px){.lbw{grid-template-columns:1fr}.rkt{position:static;max-height:none}}
 @media(max-width:640px){main{padding:20px 14px 50px}input[type=search]{min-width:0;width:100%}.tag{display:none}}
 </style>
 </head>
@@ -75,19 +86,30 @@ function build(rows){rows.forEach(function(r){var k=C.creatorKey(r.counter_by);i
 function bestPrec(rs){var m=null;rs.forEach(function(r){if(C.hasPrec(r.precision)){var p=parseFloat(r.precision);if(m===null||p>m)m=p}});return m}
 var view='lb';
 function lbList(){return Object.keys(CR).map(function(k){var c=CR[k];c.score=C.creatorScore(c.rows,POS);return c}).sort(function(a,b){return b.score-a.score||b.rows.length-a.rows.length||a.name.localeCompare(b.name)})}
+/* side table: a rank name only shows once somebody on the leaderboard has reached it */
+function rankPanel(all){
+var top=all.length?all[0].score:0,held={};
+all.forEach(function(c){for(var i=0;i<C.RANKS.length;i++)if(c.score>=C.RANKS[i][1]){held[C.RANKS[i][1]]=(held[C.RANKS[i][1]]||0)+1;break}});
+var rows=C.RANKS.slice().reverse().map(function(x){var un=top>=x[1];
+return '<tr class="'+(un?(held[x[1]]?'hit':''):'lk')+'"><td>'+x[1].toLocaleString('en')+'</td><td>'+(un?E(x[0]):'???')+'</td><td>'+(held[x[1]]||'')+'</td></tr>'}).join('');
+var un=C.RANKS.filter(function(x){return top>=x[1]}).length;
+return '<h3>Ranks</h3><table><thead><tr><th>POINTS</th><th>RANK</th><th>HOLDERS</th></tr></thead><tbody>'+rows+'</tbody></table><p class="n">'+un+' of '+C.RANKS.length+' ranks unlocked. A name appears once someone on the leaderboard reaches it.</p>'
++'<h3>Points per counter</h3><table><tbody><tr><td>NaN counter</td><td></td><td>75</td></tr><tr><td>Alternate</td><td></td><td>60</td></tr><tr><td>Top 150 level</td><td></td><td>+50 max</td></tr><tr><td>Frame windows</td><td></td><td>+10</td></tr><tr><td>Precision score</td><td></td><td>+5</td></tr></tbody></table>'
++'<h3>Reliability multiplier</h3><table><tbody><tr><td>Reliable</td><td></td><td>×1</td></tr><tr><td>Semi-unreliable</td><td></td><td>×0.6</td></tr><tr><td>Unreliable</td><td></td><td>×0.25</td></tr><tr><td>Completely unreliable</td><td></td><td>×0</td></tr></tbody></table>'}
 function index(){
 document.title='Creators – FWCDL';
 var all=lbList(),list=all.slice().sort(function(a,b){return b.rows.length-a.rows.length||a.name.localeCompare(b.name)});
-$('main').innerHTML='<p class="kick">THE PEOPLE</p><h1>Creators</h1><p class="lead">Everyone who has made a frame window counter on the list. Pick a name to see their levels.</p><div class="tabs"><button class="chip" type="button" id="tlb">Leaderboard</button><button class="chip" type="button" id="tall">All creators</button></div><input id="cq" type="search" placeholder="Search creators" aria-label="Search creators" value="'+E(qs)+'"><div id="cg"></div><p class="how" id="how"></p>';
+$('main').innerHTML='<p class="kick">THE PEOPLE</p><h1>Creators</h1><p class="lead">Everyone who has made a frame window counter on the list. Pick a name to see their levels.</p><div class="tabs"><button class="chip" type="button" id="tlb">Leaderboard</button><button class="chip" type="button" id="tall">All creators</button></div><input id="cq" type="search" placeholder="Search creators" aria-label="Search creators" value="'+E(qs)+'"><div class="lbw" id="lbw"><div id="cg"></div><aside class="rkt" id="rkt" aria-label="Ranks and scoring"></aside></div>';
+$('rkt').innerHTML=rankPanel(all);
 function paint(){
 var lb=view==='lb';
 $('tlb').setAttribute('aria-pressed',lb);$('tall').setAttribute('aria-pressed',!lb);
+$('rkt').hidden=!lb;$('lbw').className='lbw'+(lb?'':' one');
 var l=(lb?all:list).filter(function(c){return c.name.toLowerCase().indexOf(qs)>-1});
 $('cg').className=lb?'':'grid';
 $('cg').innerHTML=l.length?l.map(function(c){var n=c.rows.filter(function(r){return r.source==='nan'}).length,sub=c.rows.length+' COUNTER'+(c.rows.length===1?'':'S')+(n?' · '+n+' NAN':'');
 if(lb)return '<a class="lb" href="'+C.creatorUrl(c.name)+'"><span class="pos">'+(all.indexOf(c)+1)+'</span>'+C.avatarHTML(c.name,C.vidOf(c.rows))+'<div class="who"><div class="cn">'+E(c.name)+'</div><div class="ttl">'+C.creatorRank(c.score).toUpperCase()+' · '+sub+'</div></div><span class="sc">'+c.score+'</span></a>';
-return '<a class="card" href="'+C.creatorUrl(c.name)+'">'+C.avatarHTML(c.name,C.vidOf(c.rows))+'<div><div class="cn">'+E(c.name)+'</div><div class="cs">'+sub+' · '+C.creatorRank(c.score).toUpperCase()+'</div></div></a>'}).join(''):'<p class="empty">No creators match.</p>';
-$('how').textContent=lb?'Score per counter: 75 for a NaN counter or 60 for an alternate, plus up to 50 for top 150 levels and 15 for having frame windows and a precision score, then multiplied by reliability (Reliable x1, Semi-unreliable x0.6, Unreliable x0.25, Completely unreliable x0). Ranks: Rookie, Apprentice 100, Skilled 250, Expert 500, Master 1000, Legend 2000.':''}
+return '<a class="card" href="'+C.creatorUrl(c.name)+'">'+C.avatarHTML(c.name,C.vidOf(c.rows))+'<div><div class="cn">'+E(c.name)+'</div><div class="cs">'+sub+' · '+C.creatorRank(c.score).toUpperCase()+'</div></div></a>'}).join(''):'<p class="empty">No creators match.</p>'}
 $('tlb').onclick=function(){view='lb';paint()};
 $('tall').onclick=function(){view='all';paint()};
 $('cq').oninput=function(){qs=this.value.trim().toLowerCase();paint()};

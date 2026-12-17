@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Advanced Search (Beta) – FWCDL</title>
+<meta name="description" content="Filter levels by precision, frame windows, reliability, EDEL, tags and more.">
+<meta property="og:title" content="Advanced Search (Beta) – FWCDL">
+<meta property="og:description" content="Filter levels by precision, frame windows, reliability, EDEL, tags and more.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--panel:#0b0b0b;--line:#1c1c1c;--mute:#8d8d8d;--a:#00e5ff;--fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:#000;color:#ececec;font-family:var(--fb);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,select,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+main{max-width:1560px;margin:0 auto;padding:24px 24px 60px}
+.kick{margin:0 0 4px;font-size:13px;letter-spacing:.1em;color:var(--a)}
+h1{margin:0;font:800 clamp(38px,6vw,60px)/1 var(--fd);text-transform:uppercase}
+.lead{max-width:760px;color:#b5b5b5;margin:10px 0 0}
+input[type=number],input[type=search],input[type=date],input[type=text],select,textarea{width:100%;background:#000;border:1px solid #2c2c2c;border-radius:4px;min-height:38px;padding:0 10px;color-scheme:dark}
+textarea{padding:8px 10px;min-height:150px;resize:vertical;font-size:12px}
+.tb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.tb input[type=search]{flex:1 1 200px;max-width:300px}
+.tb select{width:auto;min-width:190px}
+.tb .cnt{margin-left:auto;font-size:14px;color:var(--mute)}.tb .cnt b{color:var(--a);font:800 28px var(--fd);margin-right:4px}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #2c2c2c;background:none;font-size:13px;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--a);color:var(--a)}
+.btn{min-height:44px;padding:0 20px;border-radius:4px;border:1px solid #2c2c2c;background:none;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--a);color:var(--a)}
+.bar2{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
+.pre,.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:12px;letter-spacing:.1em;color:var(--mute);margin-right:4px}
+.fpnl{margin-top:12px;border:1px solid var(--line);background:var(--panel);border-radius:8px}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:42px;padding:0 16px;background:none;border:0;border-bottom:2px solid transparent;color:#b5b5b5;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab:hover{color:#fff}.tab.on{color:var(--a);border-bottom-color:var(--a)}
+.tab b{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--a);color:#000;font:700 11px/18px var(--fb);text-align:center}
+.fb{padding:4px 16px 6px}
+.sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.grp{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--line);align-items:start}
+.gl{font:700 14px var(--fd);letter-spacing:.06em;text-transform:uppercase;color:#cfcfcf;padding-top:6px}
+.pls{display:flex;flex-wrap:wrap;gap:6px}
+.pl{min-height:30px;padding:0 12px;border-radius:999px;border:1.5px solid #2c2c2c;background:#000;color:#cfcfcf;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:border-color .12s,background .12s,color .12s}
+.pl:hover{border-color:#6a6a6a;color:#fff}
+.pl.on{border-color:var(--a);background:rgba(0,229,255,.09);color:#fff;font-weight:600;padding-left:10px}
+.pl.on::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--a);flex:none}
+.cv{display:inline-block;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7;flex:none}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ax{min-height:30px;padding:0 8px 0 12px;border-radius:999px;border:1px solid var(--a);background:rgba(0,229,255,.09);color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ax span{font-size:17px;line-height:1;opacity:.7}.ax:hover{border-color:#ef4444}.ax:hover span{opacity:1;color:#ef4444}
+.pop{position:fixed;z-index:60;background:#0b0b0b;border:1px solid var(--a);border-radius:10px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.8);max-width:calc(100vw - 16px);max-height:70vh;overflow-y:auto}
+.pop .pt{display:block;margin-bottom:10px;font:800 20px var(--fd);text-transform:uppercase}
+.pop select+.tgl{margin-top:8px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pc{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.tgl{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;max-height:200px;overflow-y:auto}
+.chk{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:#00e5ff;flex:none}
+.rr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--mute)}
+.rr input{width:58px;min-height:32px;padding:0 6px}
+.note{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;margin-top:18px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.side{position:sticky;top:76px;display:flex;align-items:flex-start;gap:0}
+.stab{writing-mode:vertical-rl;min-height:130px;width:34px;border:1px solid #2c2c2c;border-radius:8px;background:var(--panel);font-weight:600;font-size:13px;letter-spacing:.06em;cursor:pointer}
+.stab:hover,.side.open .stab{border-color:var(--a);color:var(--a)}
+.sc{display:none;width:290px;margin-left:8px;padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:8px}
+.side.open .sc{display:block}.sc b{font:800 20px var(--fd);text-transform:uppercase}
+.sc .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cd{position:relative;overflow:hidden;display:flex;min-height:250px;border:1px solid var(--line);border-left:4px solid var(--c,#555);border-radius:8px;background:#0b0b0b}
+.cd:hover{border-color:var(--c)}
+.cd .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(12px) brightness(.55) saturate(1.25);transform:scale(1.25)}
+.cd .in{position:relative;width:100%;padding:14px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.82))}
+.t1{display:flex;justify-content:space-between;align-items:center}
+.rk{font:700 22px var(--fd);color:#cfcfcf}
+.tag{font:700 11px var(--fb);letter-spacing:.08em;padding:3px 8px;border-radius:3px;border:1px solid #555}.tag.n{background:var(--a);border-color:var(--a);color:#000}
+.cd h3{margin:0;font:800 30px/1.05 var(--fd);text-transform:uppercase;overflow-wrap:anywhere}
+.pv{font:800 52px/1 var(--fd);color:var(--a);font-variant-numeric:tabular-nums}.pv small{font-size:18px;color:#ececec;margin-left:5px;font-weight:600}
+.kv{display:flex;gap:14px}.kv span{font-size:11px;letter-spacing:.06em;color:#b5b5b5;text-transform:uppercase}.kv b{display:block;font:800 22px var(--fd);color:#fff;letter-spacing:0}
+.dbar{display:flex;gap:2px;height:14px;border-radius:5px;overflow:hidden;background:#111}.dbar i{display:block;min-width:2px}
+.mt{margin:0;font-size:13px;color:#b5b5b5}
+.ft{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;margin-top:auto}.ft span:last-child{color:#cfcfcf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg{display:flex;gap:5px;flex-wrap:wrap}.tg i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:#e5e5e5}
+.empty{color:var(--mute);padding:20px 0}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media(max-width:1100px){.sec{grid-template-columns:1fr}}
+@media(max-width:700px){.grp{grid-template-columns:1fr}.gl{padding-top:0}}
+@media(max-width:900px){.lay{grid-template-columns:1fr}.side{position:static;flex-direction:column}.stab{writing-mode:horizontal-tb;width:100%;min-height:40px}.sc{width:100%;margin:8px 0 0}main{padding:18px 12px 50px}.tb .cnt{margin-left:0;width:100%}.tb input[type=search]{max-width:none}}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main>
+<p class="kick">SEARCH</p>
+<h1>Advanced Search BETA</h1>
+<p class="lead">Each filter adds on to the next like an AND, but also be wary that this is a beta so it won't be 100% accurate, 100% complete and/or 100% functional.</p>
+<div class="tb">
+<input id="q" type="search" placeholder="Name, rank or level ID" aria-label="Search levels" autocomplete="off">
+<input id="cby" type="search" list="crl" placeholder="Counter by" aria-label="Counter by" autocomplete="off"><datalist id="crl"></datalist>
+<select id="sortsel" aria-label="Sort by"></select>
+<button class="chip" type="button" id="dirb" aria-label="Sort direction"></button>
+<span class="cnt" id="cnt"></span>
+</div>
+<div class="bar2">
+<div class="pre" id="pre"><span class="lbl">PRESETS</span></div>
+<div class="acts"><button class="chip" type="button" id="rs">Reset</button><button class="chip" type="button" id="sur">Surprise me</button><button class="chip" type="button" id="exp">Export .txt</button><button class="chip" type="button" id="csv">CSV</button><button class="chip" type="button" id="cl">Copy link</button></div>
+</div>
+<div class="fpnl"><div class="tabs" id="tabs" role="tablist"></div><div class="fb" id="fb"><p class="note">Loading…</p></div></div>
+<div class="act" id="act" hidden></div>
+<div class="pop" id="pop" hidden></div>
+<div class="lay">
+<section><div class="cards" id="cards"></div><div id="more" style="margin-top:16px"></div><p class="note" id="foot"></p></section>
+<aside class="side" id="side"><button class="stab" type="button" id="stab" aria-expanded="false" aria-controls="sc">Saved searches</button>
+<div class="sc" id="sc"><b>Saved searches</b><p class="note">Export a search as a .txt, then paste it here or load the file to restore it.</p>
+<textarea id="sx" aria-label="Saved search text" placeholder="Paste an exported search"></textarea>
+<div class="row"><button class="chip" type="button" id="sap">Apply</button><button class="chip" type="button" id="sfill">Show current</button><button class="chip" type="button" id="sdl">Download .txt</button></div>
+<div class="row"><label class="chip" for="sfile" style="display:inline-flex;align-items:center">Load .txt file</label><input id="sfile" type="file" accept=".txt,text/plain" hidden></div>
+<p class="note" id="smsg" aria-live="polite"></p></div></aside>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+var C=window.FWCDL,E=C.esc,$=function(i){return document.getElementById(i)};
+C.mountHeader('advsearch');
+var R=[],TAGS=[],NLW=[],OUT=[],LIM=60,T0,S={},PL=[],PI=-1,TAB=0;
+function stars(){try{return JSON.parse(localStorage.getItem('fwcdl_stars')||'[]')}catch(e){return[]}}
+function num(v){return v==null||v===''||isNaN(+v)?null:+v}
+function hiOf(w){return w.p?Infinity:(w.b==null?w.a:w.b)}
+function fwS(ws){var tot=0,t1=0,t2=0,t3=0,op=false;(ws||[]).forEach(function(w){var n=+w.n||0,h=hiOf(w);tot+=n;if(h<=1)t1+=n;if(h<=2)t2+=n;if(h<=3)t3+=n;if(w.p)op=true});return {tot:tot,t1:t1,t2:t2,t3:t3,sh:tot?t1/tot*100:null,op:op}}
+function span(ws,a,b){var n=0;(ws||[]).forEach(function(w){if(w.a>=a&&hiOf(w)<=b)n+=(+w.n||0)});return n}
+function tagsOf(l){return (Array.isArray(l.tags)?l.tags:[]).map(function(t){return String((t&&t.name)||t)})}
+function rec(l,by){
+var b=by[l.id]||{nan:null,alts:[]},o=C.ordered(b),P=o[0]||null,PR=C.precD(b),F=o.filter(C.hasFW)[0]||null;
+return {l:l,o:o,P:P,PR:PR,F:F,fs:F?fwS(F.windows):null,prec:PR?parseFloat(PR.precision):null,rel:P?+P.reliability:null,
+status:b.nan?'nan':(b.alts.length?'alt':'none'),date:P?Date.parse(P.created_at):null,ncount:o.length,
+pts:num(l.points),edel:num(l.edel_enjoyment),gddl:num(l.gddl_tier),nlw:l.nlw_tier!=null&&l.nlw_tier!==''?String(l.nlw_tier):null,
+pend:!!l.is_edel_pending,tp:!!l.two_player,tags:tagsOf(l)}}
+/* a group holds pills and only one of them can be on at a time */
+function one(k,v,l){return {t:'one',k:k,v:v,l:l}}
+function rg(k,l){return {t:'range',k:k,l:l}}
+function pp(t,l){return {t:t,l:l}}
+function G(n,o){return {n:n,o:o}}
+var SECS=[
+['Counter',[
+G('Status',[one('stat','has','Any counter'),one('stat','nan','NaN counter'),one('stat','alt','Alternates only'),one('stat','none','No counter')]),
+G('Frame windows',[one('hasfw','yes','Has windows'),one('hasfw','no','Missing windows')]),
+G('Precision score',[one('hasprec','yes','Has precision'),one('hasprec','no','No precision')]),
+G('Video',[one('hasvid','yes','Has video'),one('hasvid','no','No video')]),
+G('Counters on level',[rg('ncnt','Counters on level')]),
+G('Date added',[pp('date','Date added')])]],
+['Precision & reliability',[
+G('Precision σ/s',[rg('prec','Precision σ/s')]),
+G('Deceptive score',[one('star','yes','Deceptive *'),one('star','no','Not deceptive')]),
+G('Reliability',[one('tier','rel','Reliable'),one('tier','semi','Semi-unreliable'),one('tier','unrel','Unreliable'),one('tier','bad','Completely unreliable'),rg('rel','Reliability value')])]],
+['Frame windows',[
+G('Tight inputs',[rg('f1','At 1 frame or less'),rg('f2','At 2 frames or less'),rg('f3','At 3 frames or less')]),
+G('Total inputs',[rg('ftot','Total inputs')]),
+G('Tight share',[rg('fshare','Share at 1 frame or less')]),
+G('Open-ended',[one('open','yes','Has 12+'),one('open','no','No 12+')]),
+G('Custom rule',[pp('rules','Custom rule')])]],
+['Placement',[
+G('Rank',[one('place','top50','Top 50'),one('place','top150','Top 150'),one('place','below150','Below 150'),rg('rank','Rank range')]),
+G('AREDL points',[rg('pts','AREDL points')]),
+G('Players',[one('tp','yes','2 Player'),one('tp','no','Solo')]),
+G('Starred',[one('starred','yes','Starred'),one('starred','no','Not starred')])]],
+['AREDL data',[
+G('EDEL',[one('edelp','rated','EDEL rated'),one('edelp','pending','EDEL pending'),rg('edel','EDEL enjoyment')]),
+G('GDDL tier',[rg('gddl','GDDL tier')]),
+G('NLW tier',[pp('nlw','NLW tier')]),
+G('Tags',[pp('tags','Tags')])]]];
+var SORTS=[['rank','Rank'],['prec','Precision'],['f1','1-frame-or-less inputs'],['f2','2-frames-or-less inputs'],['f3','3-frames-or-less inputs'],['fshare','Share at 1 frame or less'],['ftot','Total inputs'],['rel','Reliability'],['pts','AREDL points'],['edel','EDEL enjoyment'],['gddl','GDDL tier'],['ncnt','Counters on the level'],['date','Date counter added'],['name','Name']];
+SECS.forEach(function(s){s[1].forEach(function(g){g.o.forEach(function(p){p.g=g;PL.push(p)})})});
+function isPop(p){return p.t==='range'||p.t==='date'||p.t==='rules'||p.t==='tags'||p.t==='nlw'}
+function on(p){
+switch(p.t){
+case 'one':return S[p.k]===p.v;
+case 'range':return S[p.k+'_lo']!=null||S[p.k+'_hi']!=null;
+case 'date':return !!(S.d_lo||S.d_hi);
+case 'rules':return !!(S.rules&&S.rules.length);
+case 'tags':return TAGS.some(function(t){return S['tag:'+t]});
+case 'nlw':return !!S.nlw}return false}
+function clr(p){
+var d=function(a){a.forEach(function(k){delete S[k]})};
+if(p.t==='one')delete S[p.k];
+else if(p.t==='range')d([p.k+'_lo',p.k+'_hi']);else if(p.t==='date')d(['d_lo','d_hi']);else if(p.t==='nlw')d(['nlw']);
+else if(p.t==='tags'){Object.keys(S).forEach(function(k){if(k.indexOf('tag:')===0)delete S[k]});delete S.tagm}
+else if(p.t==='rules')delete S.rules}
+/* cleans a loaded state so no group has two pills on (old links, edited files) */
+function fix(o){
+S=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};
+var ts=['rel','semi','unrel','bad'].filter(function(k){return S['t_'+k]});
+['rel','semi','unrel','bad'].forEach(function(k){delete S['t_'+k]});
+if(ts.length===1&&!S.tier&&S.rel_lo==null&&S.rel_hi==null)S.tier=ts[0];
+if(S.starred===true)S.starred='yes';
+SECS.forEach(function(s){s[1].forEach(function(g){var seen=false;g.o.forEach(function(p){if(!on(p))return;if(seen)clr(p);else seen=true})})});
+return S}
+function rngT(lo,hi){return lo!=null&&hi!=null?lo+'–'+hi:lo!=null?'≥ '+lo:'≤ '+hi}
+function txt(p){
+var b=p.l;if(!on(p))return b;
+switch(p.t){
+case 'range':return b+' '+rngT(S[p.k+'_lo'],S[p.k+'_hi']);
+case 'date':return b+' '+(S.d_lo||'…')+' to '+(S.d_hi||'…');
+case 'rules':return b+' ×'+S.rules.length;
+case 'tags':return b+' ×'+TAGS.filter(function(t){return S['tag:'+t]}).length;
+case 'nlw':return b+' '+S.nlw}
+return b}
+function chipTxt(p){return p.t==='one'?p.g.n+': '+p.l:txt(p)}
+function sortTxt(){return 'Sort: '+(SORTS.filter(function(x){return x[0]===(S.sort||'rank')})[0]||SORTS[0])[1]+' '+(S.dir==='desc'?'descending':'ascending')}
+function grpH(g){return '<div class="grp"><span class="gl">'+E(g.n)+'</span><div class="pls" role="group" aria-label="'+E(g.n)+'">'+g.o.map(function(p){var o=on(p);return '<button type="button" class="pl'+(o?' on':'')+'" data-i="'+PL.indexOf(p)+'" aria-pressed="'+o+'">'+E(txt(p))+(isPop(p)?'<s class="cv"></s>':'')+'</button>'}).join('')+'</div></div>'}
+function pills(){
+var n=0,act=[];
+SECS.forEach(function(s){s[1].forEach(function(g){g.o.forEach(function(p){if(on(p)){n++;act.push(p)}})})});
+$('tabs').innerHTML=SECS.map(function(s,i){var c=0;s[1].forEach(function(g){g.o.forEach(function(p){if(on(p))c++})});return '<button type="button" class="tab'+(i===TAB?' on':'')+'" role="tab" aria-selected="'+(i===TAB)+'" data-t="'+i+'">'+E(s[0])+(c?'<b>'+c+'</b>':'')+'</button>'}).join('');
+$('fb').innerHTML='<div class="sec">'+SECS[TAB][1].map(grpH).join('')+'</div>';
+$('act').innerHTML=act.map(function(p){return '<button type="button" class="ax" data-i="'+PL.indexOf(p)+'" aria-label="Remove filter: '+E(chipTxt(p))+'">'+E(chipTxt(p))+'<span aria-hidden="true">×</span></button>'}).join('');
+$('act').hidden=!act.length;
+var tot=n+(S.q?1:0)+(S.cby?1:0)+((S.sort||S.dir)?1:0);
+$('rs').textContent='Reset'+(tot?' ('+tot+')':'');
+syncSort()}
+function syncSort(){
+var ok=SORTS.some(function(x){return x[0]===S.sort});
+$('sortsel').value=ok?S.sort:'rank';
+$('dirb').textContent=S.dir==='desc'?'↓ Descending':'↑ Ascending'}
+function setK(k,v){if(v===''||v==null||v===false||(typeof v==='number'&&isNaN(v)))delete S[k];else S[k]=v}
+function clickPill(i){
+var p=PL[i],g=p.g;
+if(isPop(p)){
+if(PI===i&&!$('pop').hidden){closePop();return}
+g.o.forEach(function(q){if(q!==p)clr(q)});
+pills();sched();
+var nb=document.querySelector('.pl[data-i="'+i+'"]');if(nb)openPop(i,nb);
+return}
+closePop();
+var was=on(p);
+g.o.forEach(clr);
+if(!was)S[p.k]=p.v;
+pills();sched()}
+/* ---------- popover ---------- */
+function selH(k,o){return '<select data-pk="'+k+'" aria-label="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+((S[k]||o[0][0])===x[0]?' selected':'')+'>'+E(x[1])+'</option>'}).join('')+'</select>'}
+function ruleH(r){r=r||{};return '<div class="rr">from<input type="number" min="0" step="1" class="ra" value="'+E(r.a==null?'':r.a)+'" aria-label="Window from"> to <input type="number" min="0" step="1" class="rb" value="'+E(r.b==null?'':r.b)+'" aria-label="Window to">frames: count<input type="number" min="0" step="1" class="rx" placeholder="min" value="'+E(r.x==null?'':r.x)+'" aria-label="Count minimum"><input type="number" min="0" step="1" class="ry" placeholder="max" value="'+E(r.y==null?'':r.y)+'" aria-label="Count maximum"><button class="chip rm" type="button" aria-label="Remove rule">Remove</button></div>'}
+function popBody(p){
+var v=function(k){return E(S[k]==null?'':S[k])},h='<b class="pt">'+E(p.l)+'</b>';
+if(p.t==='range')h+='<div class="r2"><input type="number" step="any" data-pk="'+p.k+'_lo" placeholder="min" aria-label="Minimum" value="'+v(p.k+'_lo')+'"><input type="number" step="any" data-pk="'+p.k+'_hi" placeholder="max" aria-label="Maximum" value="'+v(p.k+'_hi')+'"></div>';
+else if(p.t==='date')h+='<div class="r2"><input type="date" data-pk="d_lo" aria-label="Added from" value="'+v('d_lo')+'"><input type="date" data-pk="d_hi" aria-label="Added to" value="'+v('d_hi')+'"></div>';
+else if(p.t==='nlw')h+='<select data-pk="nlw" aria-label="NLW tier"><option value="">Any</option>'+NLW.map(function(n){return '<option value="'+E(n)+'"'+(S.nlw===n?' selected':'')+'>'+E(n)+'</option>'}).join('')+'</select>';
+else if(p.t==='tags')h+=TAGS.length?selH('tagm',[['any','Any selected tag'],['all','All selected tags']])+'<div class="tgl">'+TAGS.map(function(t){return '<label class="chk"><input type="checkbox" data-pk="tag:'+E(t)+'"'+(S['tag:'+t]?' checked':'')+'>'+E(t)+'</label>'}).join('')+'</div>':'<p class="note">No tags from the AREDL.</p>';
+else if(p.t==='rules')h+='<p class="note" style="margin-top:0">Counts inputs with windows inside from–to frames. An empty "to" means no limit. All rules must match.</p><div id="rl">'+(S.rules||[]).map(ruleH).join('')+'</div><button class="chip" type="button" id="ra">+ Add rule</button>';
+return h+'<div class="pc"><button class="chip" type="button" id="pclr">Clear</button><button class="chip" type="button" id="pok">Done</button></div>'}
+function openPop(i,btn){
+PI=i;var pop=$('pop');pop.innerHTML=popBody(PL[i]);pop.hidden=false;
+var r=btn.getBoundingClientRect(),w=Math.min(330,innerWidth-16);pop.style.width=w+'px';
+pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+var top=r.bottom+6;pop.style.top=top+'px';
+if(top+pop.offsetHeight>innerHeight-8)pop.style.top=Math.max(8,innerHeight-pop.offsetHeight-8)+'px';
+$('pok').onclick=closePop;
+$('pclr').onclick=function(){clr(PL[PI]);pills();sched();var nb=document.querySelector('.pl[data-i="'+PI+'"]');if(nb)openPop(PI,nb)};
+if($('ra'))$('ra').onclick=function(){$('rl').insertAdjacentHTML('beforeend',ruleH())};
+var f=pop.querySelector('input,select');if(f&&matchMedia('(hover:hover)').matches)f.focus()}
+function closePop(){$('pop').hidden=true;PI=-1}
+function readRules(){
+var ru=[].map.call(document.querySelectorAll('#rl .rr'),function(d){return {a:num(d.querySelector('.ra').value),b:num(d.querySelector('.rb').value),x:num(d.querySelector('.rx').value),y:num(d.querySelector('.ry').value)}}).filter(function(r){return r.a!==null||r.b!==null||r.x!==null||r.y!==null});
+if(ru.length)S.rules=ru;else delete S.rules}
+function onPop(e){
+var el=e.target,k=el.dataset&&el.dataset.pk;
+if(k){var v=el.type==='checkbox'?el.checked:el.value;
+if(el.type==='number')v=v===''?null:+v;
+if(el.tagName==='SELECT'&&el.selectedIndex===0)v=null;
+setK(k,v)}
+else if(el.closest&&el.closest('#rl')){readRules()}
+else return;
+pills();sched()}
+$('pop').addEventListener('input',onPop);$('pop').addEventListener('change',onPop);
+$('pop').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rm');if(b){b.parentNode.remove();readRules();pills();sched()}});
+$('fb').addEventListener('click',function(e){var b=e.target.closest('.pl');if(b)clickPill(+b.dataset.i)});
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;TAB=+b.dataset.t;closePop();pills()});
+$('act').addEventListener('click',function(e){var b=e.target.closest('.ax');if(!b)return;closePop();clr(PL[+b.dataset.i]);pills();sched()});
+document.addEventListener('click',function(e){var p=$('pop');if(!p.hidden&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest('.pl')))closePop()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePop()});
+window.addEventListener('scroll',function(){if(!$('pop').hidden)closePop()},{passive:true});
+/* ---------- matching ---------- */
+function inR(v,lo,hi){if(lo===null&&hi===null)return true;if(v==null||isNaN(v))return false;return (lo===null||v>=lo)&&(hi===null||v<=hi)}
+function yn(v,f){return v==='yes'?!!f:v==='no'?!f:true}
+function mk(s){
+var q=(s.q||'').toLowerCase(),cb=(s.cby||'').toLowerCase(),sr=s.starred?stars():null,
+tags=TAGS.filter(function(t){return s['tag:'+t]}),d0=s.d_lo?Date.parse(s.d_lo):null,d1=s.d_hi?Date.parse(s.d_hi)+864e5-1:null,
+g=function(k){return num(s[k+'_lo'])},h=function(k){return num(s[k+'_hi'])};
+return function(r){
+var l=r.l,fs=r.fs;
+if(q&&(l.name+' #'+l.position+' '+(l.level_id||'')).toLowerCase().indexOf(q)<0)return false;
+if(cb&&!r.o.some(function(c){return String(c.counter_by).toLowerCase().indexOf(cb)>-1}))return false;
+if(sr&&((s.starred==='yes')!==(sr.indexOf(l.id)>-1)))return false;
+if(s.stat==='has'&&!r.o.length)return false;
+if(s.stat==='nan'&&r.status!=='nan')return false;
+if(s.stat==='alt'&&r.status!=='alt')return false;
+if(s.stat==='none'&&r.o.length)return false;
+if(!yn(s.hasfw,r.F)||!yn(s.hasprec,r.PR)||!yn(s.hasvid,r.o.some(function(c){return c.video_url}))||!yn(s.star,r.PR&&r.PR.precision_star)||!yn(s.tp,r.tp)||!yn(s.open,fs&&fs.op))return false;
+if(s.place==='top50'&&!(l.position<=50))return false;
+if(s.place==='top150'&&!(l.position<=150))return false;
+if(s.place==='below150'&&!(l.position>150))return false;
+if(s.edelp==='rated'&&!(r.edel!=null&&!r.pend))return false;
+if(s.edelp==='pending'&&!r.pend)return false;
+if(s.nlw&&r.nlw!==s.nlw)return false;
+if(s.tier&&(!r.P||C.tierOf(r.rel).k!==s.tier))return false;
+if(tags.length){var n=tags.filter(function(t){return r.tags.indexOf(t)>-1}).length;if(s.tagm==='all'?n<tags.length:!n)return false}
+var V={rank:l.position,pts:r.pts,prec:r.prec,rel:r.rel,f1:fs&&fs.t1,f2:fs&&fs.t2,f3:fs&&fs.t3,ftot:fs&&fs.tot,fshare:fs&&fs.sh,ncnt:r.ncount,edel:r.edel,gddl:r.gddl};
+for(var k in V)if(!inR(V[k],g(k),h(k)))return false;
+if(!inR(r.date,d0,d1))return false;
+var ru=Array.isArray(s.rules)?s.rules:[];
+for(var i=0;i<ru.length;i++){var u=ru[i],c=r.F?span(r.F.windows,u.a==null?0:u.a,u.b==null?Infinity:u.b):null;if(!inR(c,num(u.x),num(u.y)))return false}
+return true}}
+var SK={rank:function(r){return r.l.position},pts:function(r){return r.pts},prec:function(r){return r.prec},rel:function(r){return r.rel},f1:function(r){return r.fs&&r.fs.t1},f2:function(r){return r.fs&&r.fs.t2},f3:function(r){return r.fs&&r.fs.t3},ftot:function(r){return r.fs&&r.fs.tot},fshare:function(r){return r.fs&&r.fs.sh},ncnt:function(r){return r.ncount},edel:function(r){return r.edel},gddl:function(r){return r.gddl},date:function(r){return r.date},name:function(r){return r.l.name.toLowerCase()}};
+function save(){var j=Object.keys(S).length?'#'+encodeURIComponent(JSON.stringify(S)):'';try{history.replaceState(null,'',location.pathname+j)}catch(e){}}
+function fromHash(){try{var h=decodeURIComponent(location.hash.slice(1));return h?JSON.parse(h):null}catch(e){return null}}
+function run(){
+save();
+var f=SK[S.sort]||SK.rank,asc=S.dir==='desc'?-1:1;
+OUT=R.filter(mk(S));
+OUT.sort(function(x,y){var a=f(x),b=f(y);if(a==null&&b==null)return x.l.position-y.l.position;if(a==null)return 1;if(b==null)return -1;return a<b?-asc:a>b?asc:x.l.position-y.l.position});
+LIM=60;draw()}
+function sched(){clearTimeout(T0);T0=setTimeout(run,150)}
+/* ---------- cards ---------- */
+function strip(ws){
+var a=C.fwSort(ws),n=a.length;if(!n)return '';
+return '<div class="dbar" role="img" aria-label="Frame window distribution">'+a.map(function(w,i){var col=C.okc(w.c)||'hsl('+((350+i*(n>1?280/(n-1):0))%360)+',90%,70%)';return '<i style="flex:'+(+w.n||0)+';background:'+col+'" title="'+E(C.fwLabel(w))+': '+E(w.n)+'"></i>'}).join('')+'</div>'}
+function card(r){
+var l=r.l,P=r.P,col=P?C.rowColor(P.source,P.reliability):'#ef4444',id=P&&C.ytId(P.video_url),fs=r.fs,meta=[];
+if(r.edel!=null)meta.push('EDEL '+r.edel);if(r.gddl!=null)meta.push('GDDL T'+r.gddl);if(r.nlw)meta.push(r.nlw);if(r.tp)meta.push('2P');
+meta=meta.concat(r.tags.slice(0,3));
+return '<a class="cd" style="--c:'+col+'" href="/list#'+l.position+'">'+(id?'<img class="bg" loading="lazy" alt="" src="https://i.ytimg.com/vi/'+E(id)+'/mqdefault.jpg">':'')
++'<div class="in"><div class="t1"><span class="rk">#'+l.position+'</span>'+(P?'<span class="tag'+(P.source==='nan'?' n':'')+'">'+(P.source==='nan'?'NaN':'ALT')+'</span>':'<span class="tag">NO COUNTER</span>')+'</div>'
++'<h3>'+E(l.name)+'</h3><div class="pv">'+(r.PR?C.precText(r.PR.precision,r.PR.precision_star)+'<small>σ/s</small>':'N/A')+'</div>'
++(fs?'<div class="kv"><span><b>'+fs.tot+'</b>inputs</span><span><b>'+fs.t1+'</b>1 frame or less</span><span><b>'+(fs.sh==null?'—':fs.sh.toFixed(1)+'%')+'</b>share</span></div>'+strip(r.F.windows):'<p class="mt">No frame windows yet</p>')
++(P?'<div class="ft"><span style="color:'+col+'">'+E(C.tierOf(P.reliability).name)+'</span><span>'+E(P.counter_by)+'</span></div>':'')
++(meta.length?'<div class="tg">'+meta.map(function(x){return '<i>'+E(x)+'</i>'}).join('')+'</div>':'')+'</div></a>'}
+function draw(){
+var s=OUT.slice(0,LIM);
+$('cnt').innerHTML='<b>'+OUT.length+'</b> of '+R.length+' levels';
+$('cards').innerHTML=s.length?s.map(card).join(''):'<p class="empty">No levels match. Remove a filter or press Reset.</p>';
+$('more').innerHTML=OUT.length>LIM?'<button class="btn" type="button" id="sm">Show '+Math.min(60,OUT.length-LIM)+' more ('+(OUT.length-LIM)+' left)</button>':'';
+if($('sm'))$('sm').onclick=function(){LIM+=60;draw()}}
+/* ---------- presets, export, import ---------- */
+var PRE=[['High precision, no 1-frames',{prec_lo:100,f1_hi:0,sort:'prec',dir:'desc'}],['Most 1-frame inputs',{f1_lo:1,sort:'f1',dir:'desc'}],['Needs a counter (top 150)',{stat:'none',place:'top150'}],['Counter but no windows',{stat:'has',hasfw:'no'}],['Shaky counters',{rel_hi:74}],['Deceptive scores',{star:'yes',sort:'prec',dir:'desc'}],['High EDEL, high precision',{edel_lo:7,sort:'prec',dir:'desc'}]];
+function applyS(o){fix(o);$('q').value=S.q||'';$('cby').value=S.cby||'';closePop();pills();run()}
+function lines(){var o=[];if(S.q)o.push('Search: '+S.q);if(S.cby)o.push('Counter by: '+S.cby);PL.forEach(function(p){if(on(p))o.push(p.g.n+': '+txt(p))});if(S.sort||S.dir)o.push(sortTxt());return o}
+function exportText(){return 'FWCDL Advanced Search Beta \n'+(lines().map(function(x){return '- '+x}).join('\n')||'- (no filters)')+'\n\n#data '+JSON.stringify(S)+'\n'}
+function parse(t){
+var m=/^#data (.+)$/m.exec(t),j=m?m[1]:(/\{[\s\S]*\}/.exec(t)||[])[0];
+try{var o=JSON.parse(j);if(!o||typeof o!=='object'||Array.isArray(o))return null;if(o.rules!==undefined&&!Array.isArray(o.rules))delete o.rules;return o}catch(e){return null}}
+function download(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'text/plain'}));a.download='fwcdl-adv-search.txt';document.body.appendChild(a);a.click();a.remove();$('smsg').textContent='Downloaded.'}
+function csv(){
+var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},h=['rank','name','level_id','points','counter_by','type','precision','reliability','inputs','le1','le2','le3','pct_le1','edel','gddl','nlw','tags','video'];
+var rows=OUT.map(function(r){var P=r.P,fs=r.fs;return [r.l.position,r.l.name,r.l.level_id,r.pts,P&&P.counter_by,P&&P.source,r.prec,r.rel,fs&&fs.tot,fs&&fs.t1,fs&&fs.t2,fs&&fs.t3,fs&&fs.sh!=null?fs.sh.toFixed(2):'',r.edel,r.gddl,r.nlw,r.tags.join('|'),P&&P.video_url].map(q).join(',')});
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h.join(',')+'\n'+rows.join('\n')],{type:'text/csv'}));a.download='fwcdl-adv-search.csv';document.body.appendChild(a);a.click();a.remove()}
+function bind(){
+$('sortsel').innerHTML=SORTS.map(function(x){return '<option value="'+x[0]+'">'+E(x[1])+'</option>'}).join('');
+$('sortsel').onchange=function(){setK('sort',this.value==='rank'?null:this.value);pills();sched()};
+$('dirb').onclick=function(){setK('dir',S.dir==='desc'?null:'desc');pills();sched()};
+$('q').oninput=function(){setK('q',this.value.trim());pills();sched()};
+$('cby').oninput=function(){setK('cby',this.value.trim());pills();sched()};
+$('rs').onclick=function(){applyS({})};
+$('sur').onclick=function(){applyS(JSON.parse(JSON.stringify(PRE[Math.floor(Math.random()*PRE.length)][1])))};
+$('exp').onclick=download;$('csv').onclick=csv;
+$('cl').onclick=function(){var b=this,u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied'},function(){prompt('Copy this link',u)}).finally(function(){setTimeout(function(){b.textContent='Copy link'},1500)})};
+$('stab').onclick=function(){var o=!$('side').classList.contains('open');$('side').classList.toggle('open',o);this.setAttribute('aria-expanded',o)};
+$('sfill').onclick=function(){$('sx').value=exportText()};
+$('sdl').onclick=download;
+$('sap').onclick=function(){var o=parse($('sx').value);if(!o){$('smsg').textContent='That is not a saved search.';return}applyS(o);$('smsg').textContent='Applied '+lines().length+' filter'+(lines().length===1?'':'s')+'.'};
+$('sfile').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('sx').value=String(r.result||'');$('sap').click()};r.readAsText(f);this.value=''};
+$('pre').insertAdjacentHTML('beforeend',PRE.map(function(p,i){return '<button class="chip" type="button" data-p="'+i+'">'+E(p[0])+'</button>'}).join(''));
+$('pre').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b)applyS(JSON.parse(JSON.stringify(PRE[+b.dataset.p][1])))})}
+(async function(){
+if(!C.configured()){$('fb').innerHTML='<p class="note">Fill in config.js first.</p>';return}
+try{
+var sb=C.sb(),r=await Promise.all([C.levels(),sb.from('counters').select('*')]);
+if(r[1].error)throw r[1].error;
+var by=C.group(r[1].data),lv=r[0].slice(0,C.LIST_SIZE),ts={},ns={};
+R=lv.map(function(l){return rec(l,by)});
+R.forEach(function(x){x.tags.forEach(function(t){ts[t]=1});if(x.nlw)ns[x.nlw]=1});
+TAGS=Object.keys(ts).sort();NLW=Object.keys(ns).sort();
+$('crl').innerHTML=C.creators(r[1].data).map(function(c){return '<option value="'+E(c.name)+'">'}).join('');
+bind();applyS(fromHash());
+$('foot').textContent='Counter filters use each level\'s main counter (NaN, then Alternate 1). Precision comes from the first counter with a score, and frame window filters from the first with a window table. Levels without that data are hidden while the filter is on.'}
+catch(e){$('fb').innerHTML='<p class="note">Could not load: '+E(e.message||e)+'</p>'}})();
+</script>
+</body>
+</html>

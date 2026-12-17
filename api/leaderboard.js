@@ -13,9 +13,10 @@ const pts = (r, pos) => {
   const full = (Array.isArray(r.windows) && r.windows.length ? 10 : 0) + (hasPrec(r.precision) ? 5 : 0);
   return Math.round((base + bonus + full) * MULT[tier(+r.reliability)]);
 };
-const RANKS = [['Legend', 2000], ['Master', 1000], ['Expert', 500], ['Skilled', 250], ['Apprentice', 100], ['Rookie', 0]];
+const RANKS = [['Sorcerer', 30000],['Magus', 29000],['Alchemist', 28000],['Conjurer', 27000],['Acolyte', 26000],['Trailblazer', 25000],['Admiral', 24000],['Skipper', 23000],['Oracle', 22000],['Deity', 21000],['Lord', 20000],['Warden', 19000],['Marshal', 18000],['Overlord', 17000],['Savant', 16000],['Prodigy', 15000],['Connoisseur', 14000],['Shihan', 13000],['Artisman', 12000],['Sensei', 11000],['Sage', 10000],['Craftsman', 9000],['Maestro', 8000],['Mythic', 7000],['Legend', 6000], ['Excellence', 5000], ['Virtuoso', 4000], ['Adept', 3000],['Proficient', 2000], ['Master', 1000], ['Expert', 500], ['Skilled', 250], ['Apprentice', 100], ['Rookie', 0]];
+// these were all researched and found on google under synonyms for master and i dont know why i did it but i did it anyway
 const rankOf = (s) => (RANKS.find((x) => s >= x[1]) || ['Rookie'])[0];
-const clean = (s) => String(s).replace(/[\[\]()*_~`|>\\]/g, '');
+const clean = (s) => String(s).replace(/[\[\]()* _~`|>\\]/g, '');
 
 async function allCounters() {
   let out = [], from = 0;
