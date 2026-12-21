@@ -512,7 +512,7 @@ var s=LK[r.id],t=ytThumb(r.video_url),dead=s.state==='dead',l=lvlOf(r.aredl_leve
 return '<div class="cc"><a class="th" href="'+E(safeUrl(r.video_url)?r.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+(t?'<img src="'+t+'" alt="">':'<span>Open</span>')+'</a><div class="ci"><div><span class="tag '+(dead?'d':'w')+'">'+(dead?'DEAD':'CHECK')+'</span> <b>'+E((l?(l.list&&l.list!=='aredl'?C.LISTS[l.list].short+' ':'')+'#'+l.position+' ':'')+r.level_name)+'</b></div><div class="note">'+E(r.counter_by)+' · '+(isNan(r)?'NaN':'Alternate')+' · '+E(s.note||'')+'</div><div class="note">'+E(r.video_url)+'</div></div><div class="ca"><button class="chip" type="button" data-go="'+r.id+'">Fix</button></div></div>'}
 function lkMain(){
 var rs=allRows(),k=rs.filter(function(r){return LK[r.id]}),dead=k.filter(function(r){return LK[r.id].state==='dead'}),warn=k.filter(function(r){return LK[r.id].state==='warn'}),ok=k.length-dead.length-warn.length;
-var h='<p class="kick">ADMIN</p><h1>Link checker</h1><p class="note">Checks every counter video and flags removed, private or unreachable ones. YouTube links are checked with YouTube itself, other links by loading the page. Results are kept until you reload.</p>'
+var h='<p class="kick">ADMIN</p><h1>Link checker</h1><p class="note">Checks every counter video and flags removed, private or unreachable ones and results are kept until you reload.</p>'
 +'<div class="row"><button class="btn pri" type="button" id="lkall"'+(lkBusy?' disabled':'')+'>'+(lkBusy?'Checking '+lkProg[0]+' / '+lkProg[1]+'…':'Check all '+rs.length+' counters')+'</button>'+((dead.length+warn.length)&&!lkBusy?'<button class="btn" type="button" id="lkbad">Re-check problems</button>':'')+'</div>';
 if(k.length){
 h+='<p class="note" style="margin-top:14px"><b style="color:#ef4444">'+dead.length+' dead</b> · <span style="color:#fdba74">'+warn.length+' need a look</span> · <span style="color:#4ade80">'+ok+' OK</span>'+(lkAt?' · checked '+E(lkAt.toLocaleTimeString()):'')+'</p>';
@@ -603,7 +603,8 @@ if(d.review_note)h+='<div class="note">Reason: '+E(d.review_note)+'</div>';
 if(safeUrl(d.video_url))h+='<div class="note"><a href="'+E(d.video_url)+'" target="_blank" rel="noopener noreferrer">'+E(d.video_url.length>60?d.video_url.slice(0,57)+'…':d.video_url)+'</a></div>';
 return h}
 function auMain(){
-var h='<p class="kick">ADMIN</p><h1>Audit log</h1><p class="note">Every change to counters and suggestions, recorded by the database with the admin who made it. Undo actions show up here too.</p>';
+var h='<p class="kick">ADMIN</p><h1>Audit log</h1><p class="note">Every change to counters and suggestions, with person
+who did it asw. Undo actions show up here too.</p>';
 if(!AU.length)h+='<p class="note" style="margin-top:20px">'+(auLoaded?'Nothing matches.':'Loading…')+'</p>';
 else h+=AU.map(function(r){var a=AL[r.action]||[r.action,'#555'];
 return '<div class="ae" style="--c:'+a[1]+'"><div class="when">'+E(new Date(r.created_at).toLocaleString())+'</div><div class="body"><div><b>'+E(r.actor_name||'Unknown')+'</b> · '+E(a[0])+'</div><div>'+E(r.level_name||'')+'</div>'+auBody(r)+'</div></div>'}).join('');
@@ -622,7 +623,8 @@ if(mode==='A')renderMain()}
 var RK={wrong_precision:'Wrong precision',wrong_windows:'Wrong windows',dead_video:'Bad video',wrong_creator:'Wrong creator',other:'Other'};
 function rpFind(r){return (CT[r.aredl_level_id]||[]).filter(function(x){return String(x.id)===String(r.counter_id)})[0]}
 function rpMain(){
-var r=curR,h='<p class="kick">ADMIN</p><h1>Reports</h1><p class="note">Problems people reported on counters. Fix the counter, then close the report.</p>';
+var r=curR,h='<p class="kick">ADMIN</p><h1>Reports</h1><p class="note">Problems with counters people have with counters
+in some way. First you fix the issue if its a real issue, then close the case. To admins: leave a thank you upon report closure.</p>';
 if(!r)return h+'<div class="empty big">'+(RP.length?'Pick a report on the left.':'No open reports.')+'</div>';
 var l=lvlOf(r.aredl_level_id),c=rpFind(r);
 h+='<section class="card"><p class="kick">'+(l?E(lblOf(l)):'LEVEL')+'</p><h2 style="margin:0">'+E(r.level_name||'Unknown level')+'</h2>'
@@ -644,7 +646,7 @@ toast(st==='resolved'?'Marked resolved':'Dismissed');await load()}
 $('rpo').onclick=function(){fin('resolved')};$('rpd').onclick=function(){fin('dismissed')}}
 /* ---------- to-do (founders edit, admins read only) ---------- */
 function tdMain(){
-var open=TD.filter(function(t){return !t.done}).length,h='<p class="kick">ADMIN</p><h1>To-Do</h1><p class="note">'+(FOUNDER?'You set this list. Admins can see it but not change it.':'Set by the founders. Read only.')+(TD.length?' '+open+' open, '+(TD.length-open)+' done.':'')+'</p>';
+var open=TD.filter(function(t){return !t.done}).length,h='<p class="kick">ADMIN</p><h1>To-Do</h1><p class="note">'+(FOUNDER?'You set this list. Admins can see it but not change it.':'These are set by the founders amd are only.')+(TD.length?' '+open+' open and '+(TD.length-open)+' are done. Keep up the good work.':'')+'</p>';
 if(tdErr)return h+'<p class="note bad">Could not load the to-do list. Run the admin_todos SQL first.</p>';
 h+=TD.length?TD.map(function(t){
 return '<div class="cc"><span style="flex:none;font-size:22px;color:'+(t.done?'#22c55e':'var(--mute)')+'" aria-label="'+(t.done?'Done':'Open')+'">'+(t.done?'☑':'☐')+'</span><div class="ci"><b'+(t.done?' style="text-decoration:line-through;color:var(--mute)"':'')+'>'+E(t.text)+'</b><div class="note">Added '+E(new Date(t.created_at).toLocaleDateString())+(t.done&&t.done_at?' · done '+E(new Date(t.done_at).toLocaleDateString()):'')+'</div></div>'
