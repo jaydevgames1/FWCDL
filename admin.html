@@ -603,8 +603,7 @@ if(d.review_note)h+='<div class="note">Reason: '+E(d.review_note)+'</div>';
 if(safeUrl(d.video_url))h+='<div class="note"><a href="'+E(d.video_url)+'" target="_blank" rel="noopener noreferrer">'+E(d.video_url.length>60?d.video_url.slice(0,57)+'…':d.video_url)+'</a></div>';
 return h}
 function auMain(){
-var h='<p class="kick">ADMIN</p><h1>Audit log</h1><p class="note">Every change to counters and suggestions, with person
-who did it asw. Undo actions show up here too.</p>';
+var h='<p class="kick">ADMIN</p><h1>Audit log</h1><p class="note">Every change to counters and suggestions, with person who did it asw. Undo actions show up here too.</p>';
 if(!AU.length)h+='<p class="note" style="margin-top:20px">'+(auLoaded?'Nothing matches.':'Loading…')+'</p>';
 else h+=AU.map(function(r){var a=AL[r.action]||[r.action,'#555'];
 return '<div class="ae" style="--c:'+a[1]+'"><div class="when">'+E(new Date(r.created_at).toLocaleString())+'</div><div class="body"><div><b>'+E(r.actor_name||'Unknown')+'</b> · '+E(a[0])+'</div><div>'+E(r.level_name||'')+'</div>'+auBody(r)+'</div></div>'}).join('');
@@ -623,8 +622,7 @@ if(mode==='A')renderMain()}
 var RK={wrong_precision:'Wrong precision',wrong_windows:'Wrong windows',dead_video:'Bad video',wrong_creator:'Wrong creator',other:'Other'};
 function rpFind(r){return (CT[r.aredl_level_id]||[]).filter(function(x){return String(x.id)===String(r.counter_id)})[0]}
 function rpMain(){
-var r=curR,h='<p class="kick">ADMIN</p><h1>Reports</h1><p class="note">Problems with counters people have with counters
-in some way. First you fix the issue if its a real issue, then close the case. To admins: leave a thank you upon report closure.</p>';
+var r=curR,h='<p class="kick">ADMIN</p><h1>Reports</h1><p class="note">Problems with counters people have with counters in some way. First you fix the issue if its a real issue, then close the case. To admins: leave a thank you upon report closure.</p>';
 if(!r)return h+'<div class="empty big">'+(RP.length?'Pick a report on the left.':'No open reports.')+'</div>';
 var l=lvlOf(r.aredl_level_id),c=rpFind(r);
 h+='<section class="card"><p class="kick">'+(l?E(lblOf(l)):'LEVEL')+'</p><h2 style="margin:0">'+E(r.level_name||'Unknown level')+'</h2>'
