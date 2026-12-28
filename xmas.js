@@ -111,16 +111,6 @@ snowEl = null;
     svg.appendChild(g);
   }
 
-  /* ---------- ??? tab ---------- */
-  function tab(add) {
-    var nav = document.querySelector('.nav'), old = document.getElementById('xn');
-    if (old) old.remove();
-    if (!add || !nav) return;
-    var a = document.createElement('a'); a.id = 'xn'; a.href = '/xmas'; a.textContent = '???';
-    if (/^\/xmas\/?$/.test(location.pathname)) a.setAttribute('aria-current', 'page');
-    nav.appendChild(a);
-  }
-
   /* ---------- festive text (home hero + 404) ---------- */
   function text(add) {
     var lead = document.querySelector('.hero .lead'), old = document.getElementById('xh');
@@ -142,7 +132,7 @@ snowEl = null;
     var h = document.documentElement;
     h.classList.toggle('xmas', on); h.classList.toggle('xday', on && isDay);
     if (on) { startSnow(); lights(); } else { stopSnow(); var l = document.getElementById('xl'); if (l) l.remove(); }
-    hat(on); tab(on); text(on);
+    hat(on); text(on);
   }
   var SEEN = 'fwcdl_xmas_seen', first = false;
 try {
