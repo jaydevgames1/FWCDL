@@ -1,8 +1,13 @@
+
+
 {
   "cleanUrls": true,
   "functions": {
     "api/*.js": { "maxDuration": 30 }
   },
+  "redirects": [
+    { "source": "/((?!maintenance).*)", "destination": "/maintenance", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/home", "destination": "/" },
     { "source": "/l/:slug", "destination": "/api/level?s=:slug" },
