@@ -2530,8 +2530,8 @@ window.FWCDL = {
   // ====== usually i think you'd leave these alone unless aredl has a meltdown or discord also has a meltdown lol======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
   DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
-  VERSION: '2.0',
-  gamesAvailable: false,   // needed to add this cause making GTW levels SUCK 
+  VERSION: '2.0.1',
+  gamesAvailable: false,   // needed to add this cause making GTW levels SUCK
   LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded) update: it doesn't work, legacy levels are included for some unbeknownst reason
 };
 (function (C) {
@@ -2604,7 +2604,7 @@ window.FWCDL = {
   C.mountTip = function () {
     if (C._tip) return;
     var tip = C._tip = document.createElement('div'), cur = null;
-    tip.className = 'ftip';tip.setAttribute('role', 'tooltip');
+    tip.className = 'ftip'; tip.setAttribute('role', 'tooltip');
     document.body.appendChild(tip);
     function clipped(el) {
       if (el.scrollWidth > el.clientWidth) return true;
@@ -2777,7 +2777,7 @@ window.FWCDL = {
     ill:   { k: 'ill',   name: 'Impossible Levels List',       short: 'ILL',   color: '#22c55e', url: '/list?l=ill' },
     cl:    { k: 'cl',    name: 'Challenge List',               short: 'CL',    color: '#facc15', url: '/list?l=cl' }
   };
-  C.rankLabelL = function (k, p) { return (k === 'aredl' || !C.LISTS[k]) ? C.rankLabel(p) : '#' + p + ' ON THE ' + C.LISTS[k].name.toUpperCase(); };
+  C.rankLabelL = function (k, p) { return (k === 'aredl' || ! C.LISTS[k]) ? C.rankLabel(p) : '#' + p + ' ON THE ' + C.LISTS[k].name.toUpperCase(); };
   C.rankTextL = function (k, p) { return (k === 'aredl' || !C.LISTS[k]) ? C.rankText(p) : '#' + p + ' on the ' + C.LISTS[k].name; };
   // stable fake UUID so ILL/CL counters fit the existing counters table
   C.extUuid = function (list, key) {
@@ -2840,7 +2840,18 @@ window.FWCDL = {
     l.href = 'data:image/svg+xml,' + encodeURIComponent(C.LOGO.replace('width="36" height="36" ', 'xmlns="http://www.w3.org/2000/svg" width="64" height="64" '));
     document.head.appendChild(l);
   };
-  C.NAV = [['home', 'Home', '/home'], ['list', 'List', '/list', ['aredl', 'ill', 'cl']], ['graph', 'Graph', '/graph'], ['compare', 'Compare', '/compare'], ['advsearch', 'Adv Search', '/advsearch'], ['queue', 'Queue', '/queue'], ['creators', 'Creators', '/creator'], ['credits', 'Credits', '/credits'], ['games', 'Games', '/games/guessthewindow']];
+  // [key, label, url, dropdown lists (or null), small tag shown above the label (optional)]
+  C. NAV = [
+    ['home', 'Home', '/home'],
+    ['list', 'List', '/list', ['aredl', 'ill', 'cl']],
+    ['graph', 'Graph', '/graph'],
+    ['compare', 'Compare', '/compare'],
+    ['advsearch', 'Adv Search', '/advsearch', null, 'Beta'],
+    ['queue', 'Queue', '/queue'],
+    ['creators', 'Creators', '/creator'],
+    ['credits', 'Credits', '/credits'],
+    ['games', 'Games', '/games/guessthewindow']
+  ];
   // one shared Supabase client for the whole page
   C.sb = function () {
     if (!C._sb) C._sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { flowType: 'pkce' } });
@@ -2887,16 +2898,20 @@ window.FWCDL = {
       ".ftr .ftx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftr .sm{display:none}.ftr b{flex:none;color:#ececec;font-weight:600;letter-spacing:.04em}" +
       "@media(max-width:700px){.ftr .lg{display:none}.ftr .sm{display:inline}}";
     s.textContent += ".fwb{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 22px}.fwb .fw{margin-top:16px}.fwc{flex:1 1 200px;min-width:200px;max-width:340px;margin-top:10px}.fwc svg{display:block;width:100%;height:auto;overflow:visible}";
+    // small tag above a nav label (e.g. Beta on Adv Search)
+    s.textContent += ".nav a.tagd{flex-direction:column;justify-content:center;gap:3px;line-height:1}" +
+      ".ntag{font:700 9px 'Barlow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#000;background:#00e5ff;border-radius:3px;padding:2px 5px}" +
+      "@media(max-width:700px){.nav a.tagd{gap:2px}.ntag{font-size:8px;padding:1px 4px}}";
     // full-value tooltip
     s.textContent += ".pt[data-full]{cursor:help}" +
       ".ftip{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:6px 10px;border-radius:8px;background:#0b0b0b;color:#ececec;border:1px solid #2c2c2c;" +
       "font:600 13px 'Barlow',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.7);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}" +
       ".ftip.on{opacity:1;transform:none}";
-        s.textContent += ".nav .glock{display:flex;align-items:center;gap:6px;padding:0 14px;height:100%;background:none;border:0;border-bottom:3px solid transparent;color:#8d8d8d;font:600 16px 'Barlow',sans-serif;cursor:pointer}.nav .glock:hover{background:#0b0b0b;color:#fff}" +
+    s.textContent += ".nav .glock{display:flex;align-items:center;gap:6px;padding:0 14px;height:100%;background:none;border:0;border-bottom:3px solid transparent;color:#8d8d8d;font:600 16px 'Barlow',sans-serif;cursor:pointer}.nav .glock:hover{background:#0b0b0b;color:#fff}" +
       ".gsoon{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:70;background:#0b0b0b;border:1px solid #00e5ff;border-radius:8px;padding:12px 18px;font:600 15px 'Barlow',sans-serif;color:#ececec;box-shadow:0 8px 24px rgba(0,0,0,.7)}.gsoon[hidden]{display:none}" +
       "@media(max-width:700px){.nav .glock{flex:1 0 auto;justify-content:center;padding:0 12px;font-size:13.5px}}";
-     document.head.appendChild(s);
     s.textContent += ".nv{position:relative;display:flex;height:100%}.nvm{display:none;position:absolute;left:0;top:100%;min-width:270px;background:#0b0b0b;border:1px solid #2c2c2c;border-top:0;border-radius:0 0 8px 8px;z-index:35;padding:6px;flex-direction:column}.nv:hover .nvm,.nv:focus-within .nvm{display:flex}.nvm a{height:44px;border:0;gap:10px;padding:0 12px;font-size:14px;border-radius:4px}.nvm a:hover{background:#151515}.nvm i{flex:none;width:10px;height:10px;border-radius:50%}@media(max-width:700px){.nvm{display:none!important}.nv{display:contents}}";
+    document.head.appendChild(s);
     var ft = document.createElement('div');
     ft.className = 'ftr';
     ft.innerHTML = '<span class="ftx"><span class="lg">FWCDL is a fan-made project and is not affiliated with or endorsed by RobTop Games AB, AREDL, ILL, CL or Pointercrate or any related party.</span><span class="sm">Not affiliated with RobTop Games AB, AREDL or Pointercrate.</span></span><b>Version ' + C.esc(C.VERSION) + '</b>';
@@ -2906,20 +2921,22 @@ window.FWCDL = {
     el.className = 'bar';
     el.innerHTML = '<a class="brand" href="/home" aria-label="FWCDL home">' + C.LOGO + '<b>FWC<i>DL</i></b></a><nav class="nav" aria-label="Pages">' +
       C.NAV.map(function (n) {
-        var a = '<a href="' + n[2] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[1] + '</a>';
-                if (n[0] === 'games' && !C.gamesAvailable) return '<button type="button" class="glock" id="glock" aria-label="Games, coming soon, I think. Hopefully">' + n[1] + ' <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>';
+        // n[4] = optional tag (e.g. 'Beta') drawn above the label
+        var a = '<a href="' + n[2] + '"' + (n[0] === active ? ' aria-current="page"' : '') + (n[4] ? ' class="tagd"' : '') + '>' +
+          (n[4] ? '<small class="ntag">' + C.esc(n[4]) + '</small>' : '') + n[1] + '</a>';
+        if (n[0] === 'games' && !C.gamesAvailable) return '<button type="button" class="glock" id="glock" aria-label="Games, coming soon, I think. Hopefully">' + n[1] + ' <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>';
         if (!n[3]) return a;
         return '<div class="nv">' + a + '<div class="nvm">' + n[3].map(function (k) { var L = C.LISTS[k]; return '<a href="' + L.url + '"><i style="background:' + L.color + '"></i>' + C.esc(L.name) + '</a>'; }).join('') + '</div></div>';
       }).join('') +
       '</nav><div class="acct" id="acct"><a class="dsc" id="dsc" href="' + C.esc(C.DISCORD_URL || '#') + '" target="_blank" rel="noopener noreferrer"><span class="lg">Official Discord Server</span><span class="sm">Discord</span></a><div class="bellw" id="bellw"></div><div id="acctp"></div></div>';
-        var gl = document.getElementById('glock');
+    var gl = document.getElementById('glock');
     if (gl) gl.onclick = function (e) {
       e.stopPropagation();
       var t = document.getElementById('gsoon');
       if (!t) { t = document.createElement('div'); t.id = 'gsoon'; t.className = 'gsoon'; t.setAttribute('role', 'status'); t.textContent = 'Games Coming Soon I Promise It Takes a While'; document.body.appendChild(t); }
       t.hidden = false; clearTimeout(C._gt); C._gt = setTimeout(function () { t.hidden = true; }, 2500);
     };
-      if (!C.configured() || typeof supabase === 'undefined') return;
+    if (!C.configured() || typeof supabase === 'undefined') return;
     var sb = C.sb(), acct = document.getElementById('acctp');
 
     // ---------- notification bell ----------
@@ -3226,16 +3243,6 @@ snowEl = null;
     svg.appendChild(g);
   }
 
-  /* ---------- ??? tab ---------- */
-  function tab(add) {
-    var nav = document.querySelector('.nav'), old = document.getElementById('xn');
-    if (old) old.remove();
-    if (!add || !nav) return;
-    var a = document.createElement('a'); a.id = 'xn'; a.href = '/xmas'; a.textContent = '???';
-    if (/^\/xmas\/?$/.test(location.pathname)) a.setAttribute('aria-current', 'page');
-    nav.appendChild(a);
-  }
-
   /* ---------- festive text (home hero + 404) ---------- */
   function text(add) {
     var lead = document.querySelector('.hero .lead'), old = document.getElementById('xh');
@@ -3257,7 +3264,7 @@ snowEl = null;
     var h = document.documentElement;
     h.classList.toggle('xmas', on); h.classList.toggle('xday', on && isDay);
     if (on) { startSnow(); lights(); } else { stopSnow(); var l = document.getElementById('xl'); if (l) l.remove(); }
-    hat(on); tab(on); text(on);
+    hat(on); text(on);
   }
   var SEEN = 'fwcdl_xmas_seen', first = false;
 try {
@@ -3375,7 +3382,7 @@ textarea{padding:8px 10px;min-height:150px;resize:vertical;font-size:12px}
 <main>
 <p class="kick">SEARCH</p>
 <h1>Advanced Search BETA</h1>
-<p class="lead">One choice per row, and rows combine with AND. Pills with an arrow ask for numbers.</p>
+<p class="lead">Each filter adds on to the next like an AND, but also be wary that this is a beta so it won't be 100% accurate, 100% complete and/or 100% functional.</p>
 <div class="tb">
 <input id="q" type="search" placeholder="Name, rank or level ID" aria-label="Search levels" autocomplete="off">
 <input id="cby" type="search" list="crl" placeholder="Counter by" aria-label="Counter by" autocomplete="off"><datalist id="crl"></datalist>
