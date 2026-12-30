@@ -23,6 +23,6 @@ m.innerHTML='<h1>Contributors</h1><p><small>Contribution Points: 10 per accepted
 var t=document.getElementById('t'),l=document.getElementById('l');
 function draw(){t.textContent=lb?'Show all (A–Z)':'Show leaderboard';
 var a=all.slice();if(!lb)a.sort(function(p,n){return p.name.localeCompare(n.name)});
-l.innerHTML=a.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).map(function(p){return '<div class="r">'+(lb?'<b class="n">#'+(all.indexOf(p)+1)+'</b>':'')+av(p.avatar)+'<span>'+E(p.name)+'<br><small>'+p.accepted+' accepted · '+p.reports+' reports resolved</small></span><b>'+p.points+' CP</b></div>'}).join('')||'<p>Nobody here yet.</p>'}
+l.innerHTML=a.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).map(function(p){return '<div class="r">'+(lb?'<b class="n">#'+(all.indexOf(p)+1)+'</b>':'')+av(p.avatar)+'<span>'+E(p.name)+'<br><small>'+p.accepted+' accepted · '+p.reports+' reports resolved</small></span><b>'+p.points+' CNP</b></div>'}).join('')||'<p>Nobody here yet.</p>'}
 t.onclick=function(){lb=!lb;draw()};document.getElementById('q').oninput=function(){q=this.value.trim().toLowerCase();draw()};draw()})();
 </script></body></html>
