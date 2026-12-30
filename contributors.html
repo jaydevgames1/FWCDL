@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributors – FWCDL</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000;color:#ececec;font-family:Barlow,sans-serif;color-scheme:dark}a{color:inherit;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:28px 20px 80px}h1,h2,.n{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}h1{font-size:56px;margin:0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.c,.r{border:1px solid #1c1c1c;background:#0b0b0b;border-radius:8px;padding:14px}
+.c .n{display:block;font-size:36px;font-weight:800;color:#00e5ff}.r{display:flex;align-items:center;gap:12px;margin-top:8px}.r span{flex:1;min-width:0;overflow-wrap:anywhere}
+.av{width:44px;height:44px;border-radius:50%}small{color:#8d8d8d}main button,main input,.b{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #333;background:#0b0b0b;color:#ececec;font:inherit;display:inline-flex;align-items:center;cursor:pointer}
+</style></head><body><header id="hdr"></header><main id="m">Loading…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+var C=window.FWCDL,E=C.esc,m=document.getElementById('m');C.mountHeader('contributors');
+function av(u){return /^https:\/\/cdn\.discordapp\.com\//.test(u||'')?'<img class="av" alt="" src="'+E(u)+'">':''}
+function box(a){return '<div class="g">'+a.map(function(x){return '<div class="c"><span class="n">'+E(x[0])+'</span><small>'+E(x[1])+'</small></div>'}).join('')+'</div>'}
+function row(a,b,c){return '<div class="r"><span>'+E(a)+'<br><small>'+E(b)+'</small></span><b>'+E(c)+'</b></div>'}
+(async function(){
+var x=await C.sb().rpc('contributors');if(x.error){m.textContent='Could not load: '+x.error.message;return}
+var all=x.data,lb=true,q='';
+m.innerHTML='<h1>Contributors</h1><p><small>Contribution Points: 10 per accepted suggestion, +3 if it included frame windows, 5 per resolved report.</small></p><p><button id="t"></button> <input id="q" placeholder="Search" aria-label="Search"></p><div id="l"></div>';
+var t=document.getElementById('t'),l=document.getElementById('l');
+function draw(){t.textContent=lb?'Show all (A–Z)':'Show leaderboard';
+var a=all.slice();if(!lb)a.sort(function(p,n){return p.name.localeCompare(n.name)});
+l.innerHTML=a.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1}).map(function(p){return '<div class="r">'+(lb?'<b class="n">#'+(all.indexOf(p)+1)+'</b>':'')+av(p.avatar)+'<span>'+E(p.name)+'<br><small>'+p.accepted+' accepted · '+p.reports+' reports resolved</small></span><b>'+p.points+' CP</b></div>'}).join('')||'<p>Nobody here yet.</p>'}
+t.onclick=function(){lb=!lb;draw()};document.getElementById('q').oninput=function(){q=this.value.trim().toLowerCase();draw()};draw()})();
+</script></body></html>

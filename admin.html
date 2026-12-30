@@ -261,7 +261,7 @@ uid=s.user.id;var fo=await sb.rpc('is_founder');if(fo.error)toast('is_founder fa
 $('tU').hidden=!FOUNDER;$('tG').hidden=!FOUNDER;show('app');await load()}
 async function load(){
 try{
-var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('created_at'),sb.from('upcoming').select('*').order('sort_order').order('created_at'),sb.from('reports').select('*').eq('status','open').order('created_at'),sb.from('admin_todos').select('*').order('sort_order').order('created_at')]);
+var r=await Promise.all([ALL.length?ALL:C.levels(),sb.from('counters').select('*').order('created_at'),sb.from('suggestions').select('*').eq('status','pending').order('vip',{ascending:false}).order('created_at'),sb.from('upcoming').select('*').order('sort_order').order('created_at'),sb.from('reports').select('*').eq('status','open').order('vip',{ascending:false}).order('created_at'),sb.from('admin_todos').select('*').order('sort_order').order('created_at')]);
 ALL=r[0];LV=ALL.slice(0,C.LIST_SIZE);CT={};UP=r[3].error?[]:r[3].data;RP=r[4].error?[]:r[4].data;tdErr=!!r[5].error;TD=tdErr?[]:r[5].data;
 r[1].data.forEach(function(x){(CT[x.aredl_level_id]=CT[x.aredl_level_id]||[]).push(x)});
 SG=r[2].data
@@ -305,15 +305,16 @@ b.onclick=function(){cur=l;editing=null;resetTy();renderRail();renderMain();if(m
 if(!SG.length){h.innerHTML='<div class="empty">No pending suggestions.</div>';return}
 SG.forEach(function(s){var l=lvlOf(s.aredl_level_id),b=document.createElement('button');b.type='button';
 b.className='item'+(curS&&curS.id===s.id?' on':'');
-b.innerHTML='<span class="rk">'+(l?'#'+l.position:'—')+'</span><span class="nm">'+E(s.level_name||'Unknown')+'</span><span class="dot" title="Suggested by '+E(who(s))+'">'+E(who(s))+'</span>';
+b.innerHTML='<span class="rk">'+(l?'#'+l.position:'—')+'</span><span class="nm">'+E(s.level_name||'Unknown')+'</span><span class="dot" title="Suggested by '+E(who(s))+'">'+(s.vip?'★ ':'')+E(who(s))+'</span>';
 b.onclick=function(){curS=s;resetTy();renderRail();renderMain();if(matchMedia('(max-width:900px)').matches)$('main').scrollIntoView({behavior:'smooth'})};h.appendChild(b)})}}
 function ctl(o){
 rv=o.rel||C.tierVal(C.TIERS[0],ty);
 var h='';
 if(!o.fixed)h+='<div class="f"><label for="vurl">Video link</label><div class="rowf"><input id="vurl" type="url" placeholder="Paste a YouTube link" value="'+E(o.vurl||'')+'"><button class="btn" type="button" id="yb">Find on YouTube</button></div><div id="yts"></div></div><div id="pvw"></div><div class="f"><label for="by">Counter by</label><input id="by" maxlength="80" value="'+E(o.by||'')+'"></div>';
 h+='<div class="f"><div class="lbl">TYPE</div><div class="pill" role="group" aria-label="Type"><button type="button" id="tN">NaN</button><button type="button" id="tA2">Alternate</button></div><p class="note" id="tnote"></p></div>';
-h+='<div class="f"><label for="prec">Precision (σ/s)<span class="opt">optional</span></label><input id="prec" type="number" step="0.01" min="0" max="10000000000" placeholder="Leave empty if not measured" value="'+E(o.prec==null?'':o.prec)+'"></div>';
+h+='<div class="f"><label for="prec">Precision (σ/s)<span class="opt">optional</span></label><input id="prec" type="number" step="0.01" min="0" max="10000000000" placeholder="None" value="'+E(o.prec==null?'':o.prec)+'"></div>';
 if(!o.fixed)h+='<div class="f"><label class="lbl" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pstar" style="width:18px;min-height:18px"'+(o.star?' checked':'')+'>ADD AN ASTERISK (*) TO THE PRECISION</label><p class="note">Use this when the score is very deceptive. It shows as 412.57* and a warning appears under it on the list.</p></div>';
+if(!o.fixed)h+='<div class="f"><label><input type="checkbox" id="cbf" style="width:auto;min-height:0"'+(o.cbf?' checked':'')+'> CBF was on</label></div><div class="f"><label for="cnotes">Level notes</label><textarea id="cnotes" maxlength="1000">'+E(o.notes||'')+'</textarea></div>';
 if(!o.nofw)h+='<div class="f"><div class="lbl">FRAME WINDOWS</div><div id="fw"></div><p class="note">Each row is a frame count (1:), a range (0-1:) or open-ended (12+:, press +). Pick a colour per row or leave Auto. Order is automatic, lowest first.</p></div>';
 if(!o.nofw)h+='<div class="f"><div class="lbl">DOT COLOUR (GRAPH)</div>'+C.colHTML('dc','Default (by reliability)')+'</div>';
 h+='<div class="f"><div class="lbl">RELIABILITY<output id="relo"></output></div>'
@@ -343,6 +344,10 @@ var o={a:+a,b:(p||b===''||+b===+a)?null:+b,n:+n};if(p)o.p=true;
 var c=C.colGet(r.querySelector('.col'));if(c)o.c=c;out.push(o)});
 return ok?C.fwSort(out):null}
 function preview(){var p=$('pvw');if(!p||!$('vurl'))return;var u=$('vurl').value.trim(),id=C.ytId(u);p.innerHTML=id?pvHTML(id):(u?'<p class="note">No inline preview for this link type. It will still be saved.</p>':'')}
+function fwPresets(){var n={};allRows().forEach(function(r){if(!C.hasFW(r))return;var k=JSON.stringify(C.fwSort(r.windows).map(function(w){return {a:w.a,b:w.b,p:w.p}}));n[k]=(n[k]||0)+1});
+var top=Object.keys(n).sort(function(a,b){return n[b]-n[a]}).slice(0,6);if(!top.length)return;
+var s=document.createElement('select');s.innerHTML='<option value="">Table preset (most used)</option>'+top.map(function(k,i){return '<option value="'+i+'">'+E(JSON.parse(k).map(C.fwLabel).join(' · '))+' ('+n[k]+')</option>'}).join('');
+s.onchange=function(){if(s.value==='')return;$('fw').innerHTML='';JSON.parse(top[s.value]).forEach(function(w){w.n='';addFW(w)});fwEnsure()};$('fw').before(s)}
 function bindCtl(){
 var lid=ctxId();
 function others(f){return (CT[lid]||[]).filter(function(r){return f(r)&&(!editing||r.id!==editing.id)})}
@@ -377,7 +382,7 @@ if(v&&ty==='nan'&&!nr&&!nm[v]){ty='alt';paint();$('tnote').textContent='Switched
 $('prec').oninput=paintPv;if($('by'))$('by').oninput=function(){paintPv();autoAlt()};if($('pstar'))$('pstar').onchange=paintPv;
 if($('by'))C.creatorPick($('by'),C.creators(allRows()));
 if($('vurl')){$('vurl').oninput=preview;$('yb').onclick=ytSearch}
-if($('fw')){((editing&&editing.windows)||[]).forEach(function(w){addFW(w)});fwEnsure()}
+if($('fw')){((editing&&editing.windows)||[]).forEach(function(w){addFW(w)});fwEnsure();fwPresets()}
 if(document.querySelector('.col.dc'))C.colSet(document.querySelector('.col.dc'),editing&&editing.colour);
 paint();if(mode==='S')autoAlt()}
 function ytSearch(){
@@ -409,7 +414,7 @@ if(!FOUNDER&&rs.length)h+='<p class="note">You can edit counters. Only founders 
 if(nr)h+=cardH(nr,null,false,false);
 if(many)h+='<p class="note" style="margin-top:14px">Alternates are shown in this order on the site (Alt 1 first, and Alt 1\'s precision is used on the list bar). Drag the ⠿ handle, or use ▲ ▼, to change the priority.</p>';
 h+='<div id="altl">'+alts.map(function(r,i){return cardH(r,i+1,true,many)}).join('')+'</div>';
-h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,star:editing.precision_star,rel:editing.reliability}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
+h+='<section class="card"><h2>'+(editing?'Edit counter':'Add a counter')+'</h2>'+ctl(editing?{vurl:editing.video_url,by:editing.counter_by,prec:editing.precision,star:editing.precision_star,rel:editing.reliability,cbf:editing.cbf,notes:editing.notes}:{})+annHTML(!editing)+'<div class="row"><button class="btn pri" type="button" id="save">'+(editing?'Save changes':'Add counter')+'</button>'+(editing?'<button class="btn" type="button" id="cancel">Cancel</button>':'')+'</div></section>';
 return h}
 async function saveOrder(ids){
 var rs=rows(cur),alts=C.sortAlts(rs.filter(function(r){return !isNan(r)}));
@@ -435,7 +440,7 @@ var ws=readFW();
 if(!ws)return toast('Frame windows: every row needs a "from" and an amount, and "to" can\'t be lower than "from".',true);
 var pv=$('prec').value.trim(),pn=pv===''?null:parseFloat(pv);
 if(pv!==''&&isNaN(pn))return toast('Precision must be a number, or empty.',true);
-var row={aredl_level_id:cur.id,gd_level_id:cur.level_id||null,level_name:cur.name,source:ty,video_url:$('vurl').value.trim(),counter_by:$('by').value.trim(),precision:pn,precision_star:pn!==null&&!!($('pstar')&&$('pstar').checked),reliability:rv,windows:ws,colour:C.colGet(document.querySelector('.col.dc'))};
+var row={aredl_level_id:cur.id,gd_level_id:cur.level_id||null,level_name:cur.name,source:ty,video_url:$('vurl').value.trim(),counter_by:$('by').value.trim(),precision:pn,precision_star:pn!==null&&!!($('pstar')&&$('pstar').checked),reliability:rv,windows:ws,colour:C.colGet(document.querySelector('.col.dc')),cbf:$('cbf').checked,notes:$('cnotes').value.trim()||null};
 if(!row.video_url||!row.counter_by)return toast('Fill in the link and who made it.',true);
 if(!safeUrl(row.video_url))return toast('The video link must start with https://',true);
 var go=annOn(),note=annNote(),was=!!editing,prev=editing,x;
@@ -444,7 +449,7 @@ else x=await sb.from('counters').insert(row).select().single();
 if(x.error)return toast(x.error.message,true);
 var nm=cur.name;
 if(was){
-var old={source:prev.source,video_url:prev.video_url,counter_by:prev.counter_by,precision:prev.precision,precision_star:prev.precision_star,reliability:prev.reliability,windows:prev.windows,colour:prev.colour};
+var old={source:prev.source,video_url:prev.video_url,counter_by:prev.counter_by,precision:prev.precision,precision_star:prev.precision_star,reliability:prev.reliability,windows:prev.windows,colour:prev.colour,cbf:prev.cbf,notes:prev.notes};
 delete LK[prev.id];
 pushUndo('Edit on '+nm,async function(){chk(await sb.from('counters').update(old).eq('id',prev.id))})}
 else if(FOUNDER&&x.data&&x.data.id){var nid=x.data.id;pushUndo('Add counter on '+nm,async function(){chk(await sb.from('counters').delete().eq('id',nid))})}
@@ -466,7 +471,7 @@ function sugWin(s){return Array.isArray(s.suggested_windows)?C.fwSort(s.suggeste
 function suggPanel(){
 var s=curS,l=lvlOf(s.aredl_level_id),id=C.ytId(s.video_url);
 return '<p class="kick">'+(l?E(lblOf(l)):'SUGGESTION')+'</p><h1>'+E(s.level_name||'Unknown level')+'</h1><div class="sgrid"><div>'+(id?pvHTML(id):'')+'<p class="note"><a href="'+E(safeUrl(s.video_url)?s.video_url:'#')+'" target="_blank" rel="noopener noreferrer">'+E(s.video_url)+'</a></p></div><div>'
-+'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p>'+'<p class="note">Suggested by <b>'+E(who(s))+'</b></p>'+creatorNote(s.counter_by)+'<p class="note">Precision they gave: '+(C.hasPrec(s.precision)?Number(s.precision).toFixed(2)+' σ/s':'not given')+'</p><p class="note">Reliability they suggest: '+(sugTier(s)?E(sugTier(s).name):'not given')+'</p>'+(sugWin(s).length?'<p class="note">Frame windows they gave: '+E(sugWin(s).map(function(w){return C.fwLabel(w)+': '+w.n}).join(' · '))+'</p>':'')+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
++'<div class="card" style="margin-top:0"><p style="margin:0"><b>'+E(s.counter_by)+'</b> · '+E(new Date(s.created_at).toLocaleString())+'</p>'+'<p class="note">Suggested by <b>'+E(who(s))+'</b></p>'+creatorNote(s.counter_by)+(s.cbf?'<p class="note"><b>CBF on</b></p>':'')+'<p class="note">Precision they gave: '+(C.hasPrec(s.precision)?Number(s.precision).toFixed(2)+' σ/s':'not given')+'</p><p class="note">Reliability they suggest: '+(sugTier(s)?E(sugTier(s).name):'not given')+'</p>'+(sugWin(s).length?'<p class="note">Frame windows they gave: '+E(sugWin(s).map(function(w){return C.fwLabel(w)+': '+w.n}).join(' · '))+'</p>':'')+(s.notes?'<p class="note">Notes: '+E(s.notes)+'</p>':'')+'</div>'
 +'<div class="card"><h2>Approve as</h2>'+ctl({fixed:true,nofw:true,prec:s.precision,rel:sugTier(s)?C.tierVal(sugTier(s),ty):null})+'<div class="f"><label for="anote">Note to the submitter (optional, shown in their notifications)</label><input id="anote" maxlength="200"></div>'+annHTML(true)+'<p class="note">You will be taken to the new counter afterwards to add frame windows and a colour.</p><div class="row"><button class="btn pri" type="button" id="ok">Approve</button></div></div>'
 +'<div class="card"><h2>Or reject</h2><label for="why" class="lbl">REASON (SHOWN TO THE SUBMITTER)</label><input id="why" maxlength="200" style="margin-top:6px"><div class="row"><button class="btn" type="button" id="no">Reject</button></div></div></div></div>'}
 function bindSugg(){
@@ -480,6 +485,7 @@ var posted=go?await post('approved',{level_name:sg.level_name,precision:a.p_prec
 if(posted!==false)toast('Approved'+(posted?' and posted to Discord':'')+'. Add frame windows and a colour below.');
 var lv=lvlOf(lid);mode='L';if(lv)syncList(lv.list||'aredl');cur=lv||cur;editing=null;await load();
 var rs=CT[lid]||[],made=rs.filter(function(r){return before.indexOf(r.id)<0})[0];
+if(made&&sg.cbf){await sb.from('counters').update({cbf:true}).eq('id',made.id);made.cbf=true}
 if(made&&sugWin(sg).length&&!(made.windows&&made.windows.length)){var uw=await sb.from('counters').update({windows:sugWin(sg)}).eq('id',made.id);if(!uw.error)made.windows=sugWin(sg)}
 if(FOUNDER&&made){var mid=made.id;pushUndo('Approval of '+(sg.level_name||'suggestion'),async function(){chk(await sb.from('counters').delete().eq('id',mid));chk(await sb.from('suggestions').update({status:'pending',review_note:null,reviewed_at:null}).eq('id',sg.id))})}
 if(rs.length){editing=made||rs[rs.length-1];ty=editing.source;renderRail();renderMain();if($('fwadd'))$('fwadd').scrollIntoView({behavior:'smooth',block:'center'})}};
@@ -627,7 +633,7 @@ if(!r)return h+'<div class="empty big">'+(RP.length?'Pick a report on the left.'
 var l=lvlOf(r.aredl_level_id),c=rpFind(r);
 h+='<section class="card"><p class="kick">'+(l?E(lblOf(l)):'LEVEL')+'</p><h2 style="margin:0">'+E(r.level_name||'Unknown level')+'</h2>'
 +'<p style="margin:12px 0 0"><span class="tag w">'+E(RK[r.kind]||r.kind)+'</span> <span class="note">'+E(new Date(r.created_at).toLocaleString())+'</span></p>'
-+(r.details?'<p style="margin:10px 0 0;overflow-wrap:anywhere">'+E(r.details)+'</p>':'<p class="note">No details given.</p>')
++(r.details?'<p style="margin:10px 0 0;overflow-wrap:anywhere">'+E(r.details)+'</p>':'<p class="note">No details given.</p>')+'<div class="row" id="rimg"></div>'
 +'<p class="note">Counter by <b>'+E((c&&c.counter_by)||r.counter_by||'?')+'</b>'+(c?' · '+(isNan(c)?'NaN':'Alternate')+' · '+(C.hasPrec(c.precision)?C.precText(c.precision,c.precision_star)+' σ/s':'no precision'):' · this counter no longer exists')+'</p>'
 +(safeUrl(r.video_url)?'<p class="note"><a href="'+E(r.video_url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--a);border-bottom:1px solid var(--a)">'+E(r.video_url.length>70?r.video_url.slice(0,67)+'…':r.video_url)+'</a></p>':'')
 +'<div class="row">'+(l&&c?'<button class="btn pri" type="button" id="rpe">Open counter to edit</button>':'')+'</div></section>'
@@ -635,6 +641,7 @@ h+='<section class="card"><p class="kick">'+(l?E(lblOf(l)):'LEVEL')+'</p><h2 sty
 return h}
 function bindRp(){
 var r=curR;if(!r)return;
+if(r.images&&r.images.length)sb.storage.from('report-images').createSignedUrls(r.images,3600).then(function(x){if(curR===r&&$('rimg'))$('rimg').innerHTML=(x.data||[]).map(function(i){return '<a href="'+E(i.signedUrl)+'" target="_blank" rel="noopener"><img src="'+E(i.signedUrl)+'" alt="Report screenshot" style="max-width:180px"></a>'}).join('')});
 if($('rpe'))$('rpe').onclick=function(){var l=lvlOf(r.aredl_level_id),c=rpFind(r);if(!l||!c)return;mode='L';syncList(l.list||'aredl');cur=l;editing=c;ty=c.source;renderRail();renderMain();if($('vurl'))$('vurl').scrollIntoView({behavior:'smooth',block:'center'})};
 async function fin(st){
 var x=await sb.from('reports').update({status:st,review_note:$('rpn').value.trim()||null,reviewed_at:new Date().toISOString(),reviewed_by:uid}).eq('id',r.id);
@@ -842,5 +849,6 @@ else{sb=C.sb();
 sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(enter,0)});
 enter()}
 </script>
+<script src="/admin-ui.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Profile – FWCDL</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#ececec;font-family:Barlow,sans-serif;color-scheme:dark}a{color:inherit;text-decoration:none}
+main{--k:#00e5ff;max-width:920px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,.num{font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(40px,8vw,72px);line-height:.95;margin:0;overflow-wrap:anywhere}h2{font-size:28px;margin:36px 0 12px}
+small,.mute{color:#8d8d8d;font-size:13px}
+.card{position:relative;overflow:hidden;border:1px solid #262626;border-radius:18px;padding:26px;background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--k) 24%,transparent),transparent 58%),#090909}
+.mark{position:absolute;right:-8px;top:-30px;font:800 190px/1 'Barlow Condensed',sans-serif;color:var(--k);opacity:.08;pointer-events:none}
+.who{display:flex;gap:20px;align-items:center;flex-wrap:wrap;position:relative}
+.face{width:104px;height:104px;border-radius:24px;border:3px solid var(--k);box-shadow:0 0 30px -6px var(--k);object-fit:cover;background:#111}
+.who>div{flex:1;min-width:200px}
+.role{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--k);font-weight:600}.role img{width:22px;height:22px;object-fit:contain}
+main button,.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #333;background:#0b0b0b;color:#ececec;font:600 14px Barlow,sans-serif;display:inline-flex;align-items:center;cursor:pointer}
+main button:hover,.btn:hover{border-color:var(--k)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:14px;border-block:1px solid #222}
+.nums div{padding:14px 6px}.num{display:block;font-size:44px;line-height:1}
+.game{border:1px solid #262626;border-radius:14px;padding:20px;background:#090909}.game h3{margin:0;font:800 30px 'Barlow Condensed',sans-serif;text-transform:uppercase}.game p{margin:6px 0 14px;color:#b5b5b5}
+.sqs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.sqs i{width:30px;height:30px;border-radius:6px;background:#1c1c1c}
+.trio{display:flex;gap:32px;flex-wrap:wrap;margin:14px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:36px 0 12px}main .tabs button[aria-pressed="true"]{background:var(--k);border-color:var(--k);color:#000}
+.it{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #1c1c1c}
+.it img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none}
+.it>span{flex:1;min-width:0;overflow-wrap:anywhere}.it b{display:block}
+.st{flex:none;font-weight:600;font-size:13px;text-transform:capitalize}
+.empty{padding:26px 0;color:#8d8d8d}.empty a{color:var(--k);border-bottom:1px solid}
+:focus-visible{outline:2px solid #00e5ff;outline-offset:2px}
+@media(max-width:560px){.card{padding:18px}.face{width:76px;height:76px}.it img{width:68px}}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="m">Loading your profile…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
+<script>
+var C=window.FWCDL,E=C.esc,m=document.getElementById('m');C.mountHeader('profile');
+var ROLES={founder:['Co-Founder','#3b82f6'],head:['Head List Admin','#ef4444'],admin:['List Admin','#fca5a5'],verifier:['List Verifier','#22c55e']};
+function item(href,title,sub,right,col,video){var id=C.ytId(video);
+return '<a class="it" href="'+E(href)+'">'+(id?'<img alt="" loading="lazy" src="https://i.ytimg.com/vi/'+E(id)+'/mqdefault.jpg">':'')+'<span><b>'+E(title)+'</b><small>'+E(sub)+'</small></span><span class="st" style="color:'+col+'">'+E(right)+'</span></a>'}
+function day(d){return d?new Date(d).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}):''}
+/* Guess the Window. Stats come from the database, so every device shows the same thing. */
+async function games(sb,box){
+var head='<div class="game"><h3>Guess the Window</h3>';
+if(!C.gamesAvailable){box.innerHTML=head+'<p>Coming very soon. Seven inputs a day, guess each frame window. Your scores and streak will show up here.</p><div class="sqs" aria-hidden="true">'+[1,2,3,4,5,6,10].map(function(v){return '<i style="background:'+C.bandCol(v)+'"></i>'}).join('')+'</div></div>';return}
+var res=await sb.rpc('my_games');
+if(res.error){box.innerHTML=head+'<p>Your game stats could not be loaded. Try again shortly.</p></div>';return}
+var iso=function(t){return new Date(t).toISOString().slice(0,10)},now=Date.now(),DAY=864e5,today=iso(now),done={},onDay={},sum=0,best=0,count=0,perfect=0;
+(res.data||[]).forEach(function(d){perfect+=d.perfect;if(d.rounds_done<7)return;done[d.play_date]=d.score;if(d.on_day)onDay[d.play_date]=1;count++;sum+=d.score;best=Math.max(best,d.score)});
+var streak=0,t=onDay[today]?now:now-DAY;while(onDay[iso(t)]){streak++;t-=DAY}
+var top=0,run=0,prev=0;Object.keys(onDay).sort().forEach(function(d){var v=Date.parse(d);run=v-prev===DAY?run+1:1;prev=v;top=Math.max(top,run)});
+var week='';for(var i=13;i>=0;i--){var d=iso(now-i*DAY),v=done[d];week+='<i title="'+d+': '+(v===undefined?'not finished':v+' / 700')+'" style="'+(v===undefined?'':'background:'+(v>=560?'#22c55e':v>=420?'#facc15':v>=280?'#f97316':'#ef4444'))+'"></i>'}
+box.innerHTML=head+'<div class="trio">'+[[streak,'Day streak'],[top,'Best streak'],[count,'Puzzles finished'],[count?Math.round(sum/count):'—','Average score'],[count?best:'—','Best score'],[perfect,'Dead on guesses']].map(function(n){return '<div><span class="num">'+n[0]+'</span><small>'+n[1]+'</small></div>'}).join('')+'</div><small>Last 14 days</small><div class="sqs">'+week+'</div>'+(done[today]!==undefined?'<p>Today: <b>'+done[today]+' / 700</b></p>':'')+'<a class="btn" href="/games/guessthewindow">'+(done[today]!==undefined?'View today’s result':'Play today’s puzzle')+'</a></div>'}
+(async function(){
+try{
+var sb=C.sb(),u=((await sb.auth.getSession()).data.session||{}).user;
+if(!u||u.is_anonymous){m.innerHTML='<div class="card"><h1>Your counter card</h1><p>Sign in to see your points, games and submissions.</p><button id="in">Sign in with Discord</button></div>';
+document.getElementById('in').onclick=function(){sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+'/profile'}})};return}
+var r=await Promise.all([sb.rpc('my_role'),sb.rpc('is_admin'),sb.rpc('my_creators'),sb.rpc('contributors'),sb.from('suggestions').select('level_name,aredl_level_id,video_url,status,review_note,created_at').eq('user_id',u.id).order('created_at',{ascending:false}),sb.rpc('my_reports'),sb.from('counters').select('*'),C.levels().catch(function(){return[]})]);
+var bad=r.filter(function(x){return x.error})[0];if(bad)throw bad.error;
+var md=u.user_metadata||{},name=(md.custom_claims&&md.custom_claims.global_name)||md.full_name||'You';
+var role=ROLES[r[0].data],keys=r[2].data||[],board=r[3].data||[],sug=r[4].data||[],rep=r[5].data||[],pos={};
+r[7].forEach(function(l){pos[l.id]=l.position});
+var mine=(r[6].data||[]).filter(function(c){return keys.indexOf(C.creatorKey(c.counter_by))>-1});
+var at=board.map(function(p){return p.id}).indexOf(u.id),cp=at<0?0:board[at].points;
+var ok=sug.filter(function(s){return s.status!=='pending'&&s.status!=='rejected'}).length,judged=sug.filter(function(s){return s.status!=='pending'}).length;
+var fixed=rep.filter(function(x){return x.status==='resolved'}).length,score=C.creatorScore(mine,pos),nans=mine.filter(function(c){return c.source==='nan'}).length;
+
+var av=/^https:\/\/cdn\.discordapp\.com\//.test(md.avatar_url||'')?'<img class="face" alt="" src="'+E(md.avatar_url)+'">':'';
+
+var h='<div class="card"'+(role?' style="--k:'+role[1]+'"':'')+'><span class="mark" aria-hidden="true">'+(at>-1?'#'+(at+1):'FW')+'</span><div class="who">'+av+'<div><h1>'+E(name)+'</h1><span class="role">'+(role?'<img src="/crowns/'+E(r[0].data)+'.svg" alt="">'+role[0]:'Member')+'</span></div>'
++'<span>'+(r[1].data===true?'<a class="btn" href="/admin">Admin page</a> ':'')+'<button id="out">Sign out</button></span></div>'
++'</div>';
+
+var nums=[[cp,'Contribution points'],[at<0?'—':'#'+(at+1),'of '+board.length+' contributors'],[judged?Math.round(ok/judged*100)+'%':'—','Acceptance rate']];
+if(keys.length)nums.push([score,'Reliability points'],[mine.length,'Counters made']);
+h+='<div class="nums">'+nums.map(function(n){return '<div><span class="num">'+E(n[0])+'</span><small>'+E(n[1])+'</small></div>'}).join('')+'</div>';
+h+='<h2>Games</h2><div id="games"></div>';
+
+var SC={pending:'#facc15',open:'#facc15',rejected:'#ef4444',dismissed:'#8d8d8d'};
+var link=function(id){return pos[id]?'/list#'+pos[id]:'/list'};
+var lists={
+Suggestions:[sug.map(function(s){return item(link(s.aredl_level_id),s.level_name,s.review_note||day(s.created_at),s.status,SC[s.status]||'#4ade80',s.video_url)}),'No suggestions yet. <a href="/queue">Find a level that needs a counter</a>'],
+Reports:[rep.map(function(s){return item('/list',s.level_name,String(s.kind).replace(/_/g,' '),s.status,SC[s.status]||'#4ade80')}),'No reports yet. Spot a wrong number? Use Report on the level.']};
+if(keys.length)lists.Counters=[mine.sort(function(a,b){return (pos[a.aredl_level_id]||1e9)-(pos[b.aredl_level_id]||1e9)}).map(function(c){return item(link(c.aredl_level_id),c.level_name,(c.source==='nan'?'NaN':'Alternate')+' counter',C.hasPrec(c.precision)?C.precText(c.precision,c.precision_star)+' σ/s':'No score',C.rowColor(c.source,c.reliability),c.video_url)}),'No counters linked yet.'];
+h+='<div class="tabs">'+Object.keys(lists).map(function(k){return '<button type="button" data-t="'+k+'">'+k+' '+lists[k][0].length+'</button>'}).join('')+'</div><div id="list"></div>';
+if(!keys.length)h+='<p class="mute">Made a counter? Ask a founder on Discord to link your creator name.</p>';
+m.innerHTML=h;
+games(sb,document.getElementById('games'));
+var tabs=m.querySelectorAll('[data-t]');
+function show(k){[].forEach.call(tabs,function(b){b.setAttribute('aria-pressed',b.dataset.t===k)});document.getElementById('list').innerHTML=lists[k][0].join('')||'<p class="empty">'+lists[k][1]+'</p>'}
+[].forEach.call(tabs,function(b){b.onclick=function(){show(b.dataset.t)}});
+show('Suggestions');
+document.getElementById('out').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+}catch(e){m.textContent='Could not load your profile: '+(e.message||e)}
+})();
+</script>
+</body>
+</html>

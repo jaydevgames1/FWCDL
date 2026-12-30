@@ -154,6 +154,22 @@ if(RM)return;
 var d=document.createElement('div'),c=['#ff6b8a','#fb923c','#fde047','#4ade80','#22d3ee','#60a5fa','#a78bfa'],h='';d.className='cf';
 for(var i=0;i<70;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+c[i%7]+';animation-delay:'+(Math.random()*.7).toFixed(2)+'s;animation-duration:'+(1.6+Math.random()*1.4).toFixed(2)+'s"></i>';
 d.innerHTML=h;document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
+/* ---------- account sync ---------- */
+async function me(){var u=((await sb.auth.getSession()).data.session||{}).user;return u&&!u.is_anonymous?u:null}
+async function saveGuesses(date,list){
+if(!list.length||!await me())return;
+var r=await sb.from('gtw_guesses').upsert(list,{onConflict:'user_id,play_date,round',ignoreDuplicates:true});
+if(r.error)toast('Could not sync your score: '+r.error.message,true)}
+async function syncGuesses(){
+var local=lsGet(),date=DATE;
+if(!await me())return local;
+var r=await sb.from('gtw_guesses').select('round,guess').eq('play_date',date);
+if(r.error)return local;
+var db={};r.data.forEach(function(x){db[x.round]=+x.guess});
+var out=[],add=[];
+for(var i=0;i<N;i++){var v=db[i]!=null?db[i]:local[i];if(v==null)break;out.push(v);if(db[i]==null)add.push({play_date:date,round:i,guess:v})}
+await saveGuesses(date,add);
+return out}
 /* ---------- scoring ---------- */
 function judge(r,g,a){
 var span=r.max-r.min,ds=Math.round(Math.abs(g-a)/stepOf(r)),d=ds*stepOf(r),ra=d/span,v;
@@ -175,7 +191,7 @@ var r=await sb.rpc('gtw_get',{p_date:d});
 if(r.error){$('play').innerHTML='<p class="note bad">Could not load: '+E(r.error.message)+'. Has the games SQL been run?</p>';return}
 PZ=r.data;
 if(!PZ||!Array.isArray(PZ.rounds)||PZ.rounds.length<N){PZ=null;$('play').innerHTML='<div class="card"><b>No puzzle for '+E(d)+' yet.</b><p class="note">Check back another time, or pick an earlier date from above.</p></div>';return}
-G=lsGet();RV=[];
+G=await syncGuesses();lsSet();RV=[];
 try{await Promise.all(G.map(function(g,i){return reveal(i).then(function(x){RV[i]=x})}))}catch(e){G=[];RV=[];lsSet()}
 cur=Math.min(G.length,N);draw()}
 function setSV(r,v,quiet){
@@ -212,7 +228,7 @@ $('dn').onclick=function(){setSV(r,SV-stepOf(r))};$('up').onclick=function(){set
 $('lock').onclick=async function(){
 var i=cur;this.disabled=true;this.textContent='Checking…';G[i]=SV;lsSet();
 var sh=$('shot');if(sh&&!RM)sh.classList.add('snap');
-try{var out=await Promise.all([reveal(i),new Promise(function(ok){setTimeout(ok,RM?0:280)})]);RV[i]=out[0];FRESH=true}
+try{var out=await Promise.all([reveal(i),new Promise(function(ok){setTimeout(ok,RM?0:280)})]);RV[i]=out[0];FRESH=true;saveGuesses(DATE,[{play_date:DATE,round:i,guess:G[i]}])}
 catch(e){G.length=i;lsSet();toast('Could not check that guess: '+(e.message||e),true);draw();return}
 draw()};
 return}
@@ -236,14 +252,14 @@ el.textContent='Next puzzle in '+p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/6
 function finish(){
 var rs=results(),t=total(),h='<div class="card res go">'+pips()+'<p class="kick" style="margin-top:16px">'+E(DATE)+(PZ.title?' · '+E(PZ.title):'')+'</p><h2>You scored <span id="fs">0</span> / '+(N*100)+'</h2><p class="rkt">'+titleOf(t)+'</p><div class="em" aria-label="Round results">'+rs.map(function(x,i){return '<i class="sq" style="background:'+VC[x.k]+';--i:'+i+'"></i>'}).join('')+'</div>';
 h+=PZ.rounds.map(function(r,i){return '<div class="rl">'+(okImg(r.img)?'<img src="'+E(r.img)+'" alt="">':'')+'<div class="t">Round '+(i+1)+': you '+fmt(r,G[i])+', answer '+fmt(r,RV[i].answer)+' '+E(r.unit||'')+'</div><b>'+rs[i].pts+'</b></div>'}).join('');
-h+='<div class="row"><button class="btn pri" type="button" id="shr">Share result</button><button class="btn" type="button" id="rpl">Clear my answers</button></div><p class="note">Sharing copies the bar pattern and scores only, with no answers.</p>'+(DATE===TODAY?'<p class="note" id="nxt"></p>':'')+'</div>';
+h+='<div class="row"><button class="btn pri" type="button" id="shr">Share result</button></div><p class="note">Sharing copies the bar pattern and scores only, with no answers.</p>'+(DATE===TODAY?'<p class="note" id="nxt"></p>':'')+'</div>';
 $('play').innerHTML=h;
 countUp($('fs'),0,t,900);
 if(t/(N*100)>=.8)later(confetti,500);
 if($('nxt')){tickNext();nxT=setInterval(tickNext,1000)}
 $('shr').onclick=function(){var b=this,x=shareText();if(navigator.share&&TOUCH){navigator.share({text:x}).catch(function(){});return}
 (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(function(){b.textContent='Copied!'},function(){prompt('Copy your result',x)}).finally(function(){setTimeout(function(){b.textContent='Share result'},1500)})};
-$('rpl').onclick=function(){if(!confirm('Clear your answers for this puzzle and play it again?'))return;G=[];RV=[];lsSet();cur=0;shown=-1;draw()}}
+}
 /* ---------- tutorial (opens once for new players, "How to play" opens it again) ---------- */
 var TK='fwcdl_gtw_tut',TI=0,SES=false;
 function tutSeen(){try{return localStorage.getItem(TK)==='1'}catch(e){return SES}}
@@ -253,7 +269,7 @@ band=[['≤1',C.FWB[0][1]],['≤2',C.FWB[1][1]],['≤3',C.FWB[2][1]],['≤4',C.F
 return [
 {t:'Read the snapshot',b:'<div class="mock">'+logo+'<span class="vf"></span></div><p>Every round shows a snapshot of one input from a Geometry Dash level. Look closely at the picture and read the caption if there is one.</p><p>Your job is to guess its <b>frame timing</b>, the number the slider asks for.</p>'},
 {t:'Slide, then fine-tune',b:'<div class="sw" style="margin-top:8px"><div class="bub" id="dbub"></div><input type="range" id="drg" min="0" max="12" step="0.5" value="6" aria-label="Practice slider"></div><div class="tk"><span>0</span><span>12</span></div><div class="key">'+band.map(function(x){return '<div><i style="background:'+x[1]+'"></i>'+x[0]+'</div>'}).join('')+'</div><p>Try the slider. The colour tells you which frame band you are in, from <b>pink</b> (1 frame or less) up to <b>purple</b> (10+). Use the arrows or type a number for exact values.</p>'},
-{t:'Lock in and score',b:'<p>Hit <b>Lock in guess</b> and the answer is revealed. Closer is better, and every round is worth up to 100 points, so seven rounds make 700.</p><ul class="vl"><li><i style="background:'+VC.g+'"></i><b>Dead on</b>exact answer, 100 points</li><li><i style="background:'+VC.g+'"></i><b>So close</b>a hair away</li><li><i style="background:'+VC.y+'"></i><b>Nice read</b>good eye</li><li><i style="background:'+VC.o+'"></i><b>Not quite</b>in the area</li><li><i style="background:'+VC.r+'"></i><b>Way off</b>shake it off</li></ul><p>Your guesses stay on this device. Sharing copies only the colour bar and scores, never the answers. A new puzzle drops at 00:00 UTC and older ones are in the menu.</p>'}]}
+{t:'Lock in and score',b:'<p>Hit <b>Lock in guess</b> and the answer is revealed. Closer is better, and every round is worth up to 100 points, so seven rounds make 700.</p><ul class="vl"><li><i style="background:'+VC.g+'"></i><b>Dead on</b>exact answer, 100 points</li><li><i style="background:'+VC.g+'"></i><b>So close</b>a hair away</li><li><i style="background:'+VC.y+'"></i><b>Nice read</b>good eye</li><li><i style="background:'+VC.o+'"></i><b>Not quite</b>in the area</li><li><i style="background:'+VC.r+'"></i><b>Way off</b>shake it off</li></ul><p>Sign in with Discord to keep your stats on every device. Sharing copies only the colour bar and scores, never the answers. A new puzzle drops at 00:00 UTC and older ones are in the menu.</p>'}]}
 function initDemo(){
 var d=$('drg');if(!d)return;
 d.style.setProperty('--track',C.bandGrad(0,12));

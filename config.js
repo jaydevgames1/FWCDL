@@ -5,7 +5,8 @@ window.FWCDL = {
   // ====== usually i think you'd leave these alone unless aredl has a meltdown or discord also has a meltdown lol======
   AREDL_BASE: 'https://api.aredl.net/v2/api/aredl',
   DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
-  VERSION: '2.0.1',
+  VERSION: '2.1',
+  APPLY: { open: false, url: 'https://example.com', closes: '2027-01-31' },
   gamesAvailable: false,   // needed to add this cause making GTW levels SUCK
   LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded) update: it doesn't work, legacy levels are included for some unbeknownst reason
 };
@@ -324,6 +325,7 @@ window.FWCDL = {
     ['advsearch', 'Adv Search', '/advsearch', null, 'Beta'],
     ['queue', 'Queue', '/queue'],
     ['creators', 'Creators', '/creator'],
+    ['contributors', 'Contributors', '/contributors'],
     ['credits', 'Credits', '/credits'],
     ['games', 'Games', '/games/guessthewindow']
   ];
@@ -392,6 +394,8 @@ window.FWCDL = {
     ft.innerHTML = '<span class="ftx"><span class="lg">FWCDL is a fan-made project and is not affiliated with or endorsed by RobTop Games AB, AREDL, ILL, CL or Pointercrate or any related party.</span><span class="sm">Not affiliated with RobTop Games AB, AREDL or Pointercrate.</span></span><b>Version ' + C.esc(C.VERSION) + '</b>';
     document.body.appendChild(ft);
     C.mountTip();
+    var fx = document.createElement('script'); fx.src = '/fx.js'; fx.defer = true; document.head.appendChild(fx);
+    var ex = document.createElement('script'); ex.src = '/extras.js'; ex.defer = true; document.head.appendChild(ex);
     var el = document.getElementById('hdr');
     el.className = 'bar';
     el.innerHTML = '<a class="brand" href="/home" aria-label="FWCDL home">' + C.LOGO + '<b>FWC<i>DL</i></b></a><nav class="nav" aria-label="Pages">' +
