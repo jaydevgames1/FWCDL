@@ -7,7 +7,7 @@ window.FWCDL = {
   DISCORD_URL: 'https://discord.gg/GMFSbhKhMy',
   VERSION: '2.1',
   APPLY: { open: false, url: 'https://example.com', closes: '2027-01-31' },
-  gamesAvailable: false,   // needed to add this cause making GTW levels SUCK
+  gamesAvailable: true,   // needed to add this cause making GTW levels SUCK
   LIST_SIZE: 100000         // cap on levels shown (legacy levels are always excluded) update: it doesn't work, legacy levels are included for some unbeknownst reason
 };
 (function (C) {
